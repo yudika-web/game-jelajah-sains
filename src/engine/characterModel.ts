@@ -20,6 +20,7 @@ function color(value: string) {
   return materials.get(key)!;
 }
 const palettes = {
+  ratri:{skin:'#c79168',hair:'#392c29',coat:'#e6eee8',shirt:'#537b79',pants:'#485767',boots:'#534237',bag:'#ac9158'},
   mira:{skin:'#dba478',hair:'#372e2b',coat:'#a6657f',shirt:'#f3e6cd',pants:'#41566b',boots:'#68523d',bag:'#b28c48'},
   raka:{skin:'#dba478',hair:'#372e2b',coat:'#467c9e',shirt:'#e8debd',pants:'#3f4e5a',boots:'#68523d',bag:'#b28c48'},
   bima: {skin:'#dba478',hair:'#372e2b',coat:'#c28b38',shirt:'#dce6df',pants:'#445361',boots:'#68523d',bag:'#b28c48'},
@@ -155,7 +156,7 @@ export function buildReferenceCharacter(kind: CharacterKind, placeId?: string, s
     // Band is a flat patch on the same rear hair silhouette.
     const band=drawing('hair-band',c=>{c.fillStyle=p.bag;c.fillRect(0,0,512,512);},p.bag);
     mesh(pony,geometry('band-plane',()=>new THREE.PlaneGeometry(.40,.10)),band,0,.22,-.213).rotation.y=Math.PI;
-  } else if(kind==='nara'||kind==='sari') box(head,[.46,.43,.43],p.hair,.07,.25,-.65).name='hair-bun';
+  } else if(kind==='nara'||kind==='sari'||kind==='ratri') box(head,[.46,.43,.43],p.hair,.07,.25,-.65).name='hair-bun';
   }
   if(kind==='bima'||kind==='raka') {box(head,[1.18,.30,1.0],'#e3b344',0,.67,-.02).name='technician-helmet';box(head,[1.25,.08,1.12],'#f2cd69',0,.54,.04).name='helmet-brim';}
   if(kind==='wira'||kind==='sari'||kind==='damar') {
@@ -190,6 +191,7 @@ export function buildReferenceCharacter(kind: CharacterKind, placeId?: string, s
     }
     cosmetics={hair,headwear,facewear,backpack,outfitDetails,equipment,crown,fringe,mode:'none'};
   }
+  if(kind==='ratri')box(torso,[.23,.14,.04],'#67948d',.34,.26,.35).name='educator-badge';
   if(kind==='mira'){box(head,[.49,.44,.43],p.hair,0,.20,-.63).name='mira-bun';box(torso,[.82,.90,.07],'#e1b9a3',0,-.15,.37).name='tailor-apron';box(torso,[.45,.25,.09],'#9b6175',0,-.35,.42);}
 
   if(kind==='raka'){box(torso,[.40,.46,.09],'#e8ddb6',.38,-.15,.39).name='field-notebook';box(torso,[.05,.46,.11],'#375c72',.16,-.15,.39).name='notebook-spine';}

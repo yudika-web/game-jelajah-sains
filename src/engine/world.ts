@@ -1,3 +1,4 @@
+import { healthBench } from '../data/healthContent';
 import { cellLabObstacles } from '../data/cellLab';
 import { cargoFrameDelta } from '../game/cargoMotion';
 import { initialCargo, type CargoProgress } from '../game/cargoMission';
@@ -393,7 +394,7 @@ export class World {
     ctx.fillText(text, c.width/2, c.height/2+1);
     const texture = new THREE.CanvasTexture(c); texture.colorSpace = THREE.SRGBColorSpace;
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthTest: true, toneMapped: false }));
-    sprite.position.set(x, y, z); const npcLabel=id==='cosmeticShop'||id==='nara'||id==='warga'||id==='sari'||id==='damar'||id==='lestari'||id==='bima';
+    sprite.position.set(x, y, z); const npcLabel=id==='cosmeticShop'||id==='nara'||id==='warga'||id==='ratri'||id==='sari'||id==='damar'||id==='lestari'||id==='bima';
     sprite.scale.set(id&&marketPlaces.some(p=>p.id===id)?1.9:terminalLabel?.55:plantLabel?.65:npcLabel?2:3.5,id&&marketPlaces.some(p=>p.id===id)?.356:terminalLabel?.275:plantLabel?.325:npcLabel?.375:.66,1);
     sprite.userData.plantLabel = plantLabel; sprite.userData.terminalLabel=terminalLabel; this.regionLabels.push(sprite);
     sprite.userData.place = id; this.regionRoot.add(sprite); return sprite;
@@ -420,8 +421,8 @@ export class World {
     for(const o of shopCameraObstacles)this.collisionBoxes.push(new THREE.Box3(new THREE.Vector3(o.x-o.width/2,0,o.z-o.depth/2),new THREE.Vector3(o.x+o.width/2,o.height,o.z+o.depth/2)));
     for(const house of townBuildings.filter(h=>h.id!=='home'))this.collisionBoxes.push(new THREE.Box3(new THREE.Vector3(house.x-house.w/2,0,house.z-house.d/2),new THREE.Vector3(house.x+house.w/2,house.h+.95,house.z+house.d/2)));
     for (const place of places) {
-      if (place.id === 'nara' || place.id === 'warga' || place.id==='cosmeticShop') {
-        const rig = createCharacter(place.id==='cosmeticShop'?'mira':place.id === 'nara' ? 'nara' : 'wira', place.id);
+      if (place.id === 'nara' || place.id === 'warga' || place.id==='cosmeticShop' || place.id==='ratri') {
+        const rig = createCharacter(place.id==='cosmeticShop'?'mira':place.id==='warga'?'wira':place.id, place.id);
         rig.root.position.set(place.x, 0, place.id==='cosmeticShop'?4.05:place.z);
         this.npcs.push({ id: place.id, rig, animator: new CharacterAnimator(rig, place.id === 'nara' ? 1.3 : 3.8), timer: 0 });
         s.add(rig.root);
@@ -438,7 +439,7 @@ export class World {
         this.npcLabels.set(place.id, this.label(place.short, place.x, this.npcLabelPosition.y, place.z, place.id));
       } else this.label(place.id==='observatory'?'Observatorium':place.short, place.x, 2.1, place.z, place.id);
     }
-    this.marketView=buildMarket(s);for(const o of [...marketObstacles, ...cellLabObstacles])this.collisionBoxes.push(new THREE.Box3(new THREE.Vector3(o.x-o.width/2,townTableCamera.minY,o.z-o.depth/2),new THREE.Vector3(o.x+o.width/2,townTableCamera.maxY,o.z+o.depth/2)));
+    this.marketView=buildMarket(s);for(const o of [...marketObstacles, ...cellLabObstacles, healthBench])this.collisionBoxes.push(new THREE.Box3(new THREE.Vector3(o.x-o.width/2,townTableCamera.minY,o.z-o.depth/2),new THREE.Vector3(o.x+o.width/2,townTableCamera.maxY,o.z+o.depth/2)));
     // Stylized distant hills, all local geometry.
     for (let i = 0; i < 7; i++) {
       const hill = new THREE.Mesh(new THREE.ConeGeometry(8 + i % 3, 9 + i % 4, 4), new THREE.MeshLambertMaterial({ color: i % 2 ? '#97b49a' : '#abc1a2' }));

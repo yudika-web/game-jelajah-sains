@@ -1,3 +1,4 @@
+import { healthBench } from '../data/healthContent';
 import { cellLabPlaces, cellWorkbenchOffset } from '../data/cellLab';
 import {buildCosmeticShop} from './cosmeticShopWorld';
 import * as THREE from 'three';
@@ -97,6 +98,12 @@ export function buildTownEnvironment(root:THREE.Group){
    b(.63,.024,.33,'#efe9ce',x,1.08,front);
   }
  }
+ const {x:hx,z:hz,width:hw,depth:hd}=healthBench;
+ b(hw,.14,hd,'#e6d3af',hx,.88,hz);
+ for(const side of [-.50,.50]) b(.11,.78,.40,'#56796e',hx+side,.43,hz);
+ b(.62,.05,.41,'#75928f',hx-.22,.98,hz);
+ for(const offset of [-.24,0,.24]) b(.18,.023,.15,'#efe9ce',hx+offset,1.02,hz+.07);
+ sign('POS WARGA SEHAT',hx,2.05,hz-.26,2.18);
  // Landmark over the already non-walkable river: no new obstacle in the route to M01.
  for(const dx of [-.8,.8])for(const dz of [-.8,.8])b(.15,4.9,.15,'#75928f',14+dx,2.05,-15+dz);
  cylinder(1.25,1.25,1.8,'#79b4c2',14,5.0,-15);cylinder(1.4,1.4,.16,'#3d627e',14,4.13,-15);shape(new THREE.ConeGeometry(1.4,.65,12),'#edbe64',14,6.22,-15);
