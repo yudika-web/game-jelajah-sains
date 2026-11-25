@@ -102,7 +102,7 @@ test('M08 observes both slides, matches model parts and finishes from the packag
   const download=page.waitForEvent('download');
   await tap(page,'export');
   const save=JSON.parse(readFileSync((await (await download).path())!,'utf8'));
-  expect(save.version).toBe(27);
+  expect(save.version).toBe(28);
   expect(save.missions.M08.observations).toEqual({
     onion:{slide:'onion',magnification:400,focus:1,feature:'wall-row'},
     cheek:{slide:'cheek',magnification:400,focus:-1,feature:'irregular-nucleus'},

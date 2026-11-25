@@ -1,3 +1,4 @@
+import { liftBench } from '../data/liftContent';
 import {EnvironmentKit} from './environmentKit';
 import {addGround,groundSlabs} from './groundLayout';
 import * as THREE from 'three';
@@ -38,9 +39,18 @@ export function buildWorkshop({root,box:b,label,npc}:Builder):WorkshopView {
  for(const p of workshopPlaces.filter(p=>p.x<16&&p.z>-16&&p.z<20)){
   if(p.id==='bima')npc(p.x,p.z);
   else if(p.id!=='workshopTownGate'){
-   if(p.id!=='circuitBoard'){
+   if(p.id==='liftBench'){
+    const {x,z,width,depth}=liftBench;
+    b(width,.14,depth,'#ac9069',x,.84,z);
+    for(const side of [-1.55,1.55])b(.12,.76,.12,'#7f7057',x+side,.39,z);
+    k.box(1.28,.08,.42,'#c7ae73',x-.95,1.08,z,0,0,.24);
+    for(const side of [.17,1.43])b(.07,.70,.08,'#618982',x+side,1.26,z);
+    b(1.38,.07,.13,'#618982',x+.80,1.61,z);
+    k.cylinder(.13,.052,'#b9a06b',x+.80,1.44,z,Math.PI/2);
+    b(.32,.27,.30,'#759da0',x+.80,1.05,z);
+   }else if(p.id!=='circuitBoard'){
     b(1.5,.13,.65,'#ac9069',p.x,.84,p.z-.7);for(const dx of [-.55,.55])b(.12,.8,.12,'#7f7057',p.x+dx,.4,p.z-.7);
-    if(p.id==='circuitBook'||p.id==='faultNotes'){b(.6,.1,.44,p.color,p.x,.98,p.z-.7);b(.50,.05,.4,'#fff0cb',p.x,1.05,p.z-.7);}
+    if(p.id==='circuitBook'||p.id==='faultNotes'||p.id==='liftBook'){b(.6,.1,.44,p.color,p.x,.98,p.z-.7);b(.50,.05,.4,'#fff0cb',p.x,1.05,p.z-.7);}
     if(p.id==='componentRack'){b(1.5,1.8,.28,'#9c7d55',p.x,1.4,p.z-.8);for(const y of [1,1.5,2])b(1.5,.1,.6,'#d7bb83',p.x,y,p.z-.65);for(const x of [-.4,0,.4])b(.12,.08,.4,'#d6ac4d',p.x+x,1.6,p.z-.6);}
     if(p.id==='circuitSource'){b(.65,.45,.4,'#b69a53',p.x,1.13,p.z-.7);label('3 V DC',p.x,1.65,p.z-.7,p.id);}
     if(p.id==='circuitSwitch')b(.65,.14,.35,'#587b7b',p.x,.98,p.z-.7);

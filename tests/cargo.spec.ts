@@ -275,7 +275,7 @@ test('M04 full drive, brake practice, A and B, delivery and one durable reward',
   const exportEvent=page.waitForEvent('download');
   await click(page,'export');
   const file=await exportEvent;
-  expect(file.suggestedFilename()).toContain('v27');
+  expect(file.suggestedFilename()).toContain('v28');
   const backup=JSON.parse(readFileSync((await file.path())!,'utf8'));
   expect(backup.missions.M04).toEqual(first.M04);
   await click(page,'close-panel');

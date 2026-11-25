@@ -569,3 +569,13 @@ body.dive-mode .mission-card,body.dive-mode #run-toggle,body.dive-mode #interact
 .health-breath svg { display: block; width: min(100%, 25rem); height: auto; }
 .health-breath svg text { font: 12px system-ui, sans-serif; fill: #294437; }
 .health-route { line-height: 1.6; }
+
+.lift-diagram { margin: .8rem 0; }
+.lift-diagram svg { display: block; width: min(100%, 26rem); height: auto; margin: 0 auto .45rem; }
+.lift-diagram svg text { font: 13px system-ui, sans-serif; fill: #31574e; }
+.lift-diagram figcaption { color: var(--muted); }
+.lift-tools, .lift-meter { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 7.5rem),1fr)); gap: .5rem; }
+.lift-tools button { min-height: 46px; }
+.lift-tools button[aria-pressed="true"] { outline: 3px solid #427164; outline-offset: 2px; }
+.lift-meter div { padding: .45rem .6rem; border-radius: .55rem; background: #eaf0df; }
+.lift-meter dd { margin: 0; font-weight: 700; }

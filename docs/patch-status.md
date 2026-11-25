@@ -1,6 +1,6 @@
 # Status patch lanjutan Jelajah Sains
 
-Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjutan Misi dan Fitur**. Tahap 00–03 telah diterapkan pada rangkaian cabang pengembangan.
+Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjutan Misi dan Fitur**. Tahap 00–04 telah diterapkan pada rangkaian cabang pengembangan.
 
 | Tahap | Hasil |
 | --- | --- |
@@ -8,12 +8,12 @@ Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjut
 | 01 | M06 Jaring Kehidupan. [Laporan](forest-food-web-review.md) |
 | 02 | M08 Kota Kecil Bernama Sel. [Laporan](cell-lab-review.md) |
 | 03 | M09 Pos Warga Sehat, E1–E4. [Laporan](health-m09-review.md) |
+| 04 | M10 Angkat Tandon, bidang miring dan katrol bergerak. [Laporan](lift-m10-review.md) |
 
-## 17 tahap tersisa
+## 16 tahap tersisa
 
 | Tahap | Pekerjaan yang belum diterapkan |
 | --- | --- |
-| 04 | **M10 Angkat Tandon**. Uji bidang miring dan katrol dengan beban serta tinggi sama, lalu bandingkan gaya, jarak dan usaha. |
 | 05 | **M11 Mercusuar dan Pesan Hilang**. Ukur periode ayunan, bandingkan frekuensi bunyi, dan arahkan cahaya dengan cermin. |
 | 06 | **M12 Air untuk Laboratorium**. Kelompokkan partikel dan uji pengendapan, filtrasi, atau penguapan. |
 | 07 | **M15 Pusat Kendali Tubuh**. Episode saraf dan indra, reproduksi manusia, serta homeostasis. |
