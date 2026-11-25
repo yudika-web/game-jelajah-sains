@@ -538,3 +538,8 @@ body.dive-mode .mission-card,body.dive-mode #run-toggle,body.dive-mode #interact
 }
 .cargo-driving[data-mode='hp'] .mission-card { visibility: hidden; }
 .cargo-driving #toast { top: 87px; bottom: auto; }
+
+.album-scope { margin: 0 0 1rem; }
+.album-scope svg { display: block; width: min(100%, 24rem); height: auto; max-height: 34vh; margin: 0 auto .5rem; }
+.album-scope svg text { font: 15px system-ui, sans-serif; fill: #294437; }
+.album-scope figcaption { color: var(--muted); }

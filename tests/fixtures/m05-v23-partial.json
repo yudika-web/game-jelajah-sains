@@ -1,0 +1,615 @@
+{
+  "version": 23,
+  "economy": {
+    "version": 2,
+    "profileId": "ca9cfd7d-14b5-41f0-ae40-88c7c633944b",
+    "balance": 0,
+    "ledger": [],
+    "owned": []
+  },
+  "appearance": {
+    "version": 1,
+    "base": "student-boy",
+    "outfit": "outfit-teal",
+    "hair": "hair-sweep",
+    "headwear": "head-none",
+    "facewear": "face-none",
+    "backpack": "pack-mustard"
+  },
+  "missions": {
+    "M01": {
+      "version": 1,
+      "accepted": false,
+      "hypothesis": false,
+      "sources": {
+        "book": false,
+        "rain": false
+      },
+      "plan": false,
+      "samples": {},
+      "trial": null,
+      "attempts": [],
+      "completed": false,
+      "reward": 0,
+      "savedAt": null
+    },
+    "M14": {
+      "version": 1,
+      "accepted": false,
+      "sources": {
+        "needs": false,
+        "fair": false
+      },
+      "plan": false,
+      "supplies": false,
+      "planted": {
+        "A": false,
+        "B": false
+      },
+      "day": 0,
+      "can": 0,
+      "tank": 5000,
+      "watered": [
+        {
+          "A": false,
+          "B": false
+        },
+        {
+          "A": false,
+          "B": false
+        },
+        {
+          "A": false,
+          "B": false
+        },
+        {
+          "A": false,
+          "B": false
+        },
+        {
+          "A": false,
+          "B": false
+        },
+        {
+          "A": false,
+          "B": false
+        }
+      ],
+      "measurements": [],
+      "attempts": [],
+      "reflection": "",
+      "completed": false,
+      "reward": 0,
+      "firstCompletedAt": null
+    },
+    "W03-LOG01": {
+      "version": 1,
+      "episode": "W03-LOG01",
+      "revision": 0,
+      "accepted": false,
+      "sources": {
+        "map": false,
+        "capacity": false,
+        "supply": false,
+        "habitat": false
+      },
+      "inspected": {
+        "A": false,
+        "B": false,
+        "C": false
+      },
+      "total": null,
+      "bucketTaken": false,
+      "parts": false,
+      "repaired": false,
+      "cOpen": false,
+      "activeTool": null,
+      "armed": null,
+      "source": 40000,
+      "bucket": 0,
+      "cart": 0,
+      "targets": {
+        "A": 0,
+        "B": 0,
+        "C": 0
+      },
+      "transfers": [],
+      "trips": [],
+      "attempts": [],
+      "concluded": false,
+      "report": false,
+      "restoration": null,
+      "completed": false,
+      "reflection": "",
+      "reward": 0,
+      "firstCompletedAt": null
+    },
+    "S13": {
+      "version": 1,
+      "mission": "S13",
+      "revision": 0,
+      "accepted": false,
+      "sources": {
+        "observation": false,
+        "procedure": false,
+        "limits": false
+      },
+      "rod": false,
+      "plan": false,
+      "plans": [],
+      "records": [],
+      "fishAttempts": [],
+      "conclusions": [],
+      "completed": false,
+      "reward": 0,
+      "firstCompletedAt": null,
+      "reflection": ""
+    },
+    "S14": {
+      "version": 1,
+      "mission": "S14",
+      "revision": 0,
+      "accepted": false,
+      "source": false,
+      "practice": false,
+      "predictions": [],
+      "records": [],
+      "attempts": [],
+      "completed": false,
+      "reflection": "",
+      "reward": 0,
+      "firstCompletedAt": null
+    },
+    "S15": {
+      "version": 1,
+      "mission": "S15",
+      "revision": 0,
+      "accepted": false,
+      "sources": {
+        "flow": false,
+        "duration": false,
+        "barrier": false,
+        "notes": false
+      },
+      "tutorial": {
+        "boarded": false,
+        "arrived": false,
+        "landed": false,
+        "distanceMm": 0
+      },
+      "inspected": false,
+      "records": [],
+      "hypotheses": [],
+      "hypothesis": false,
+      "tools": false,
+      "cleaned": false,
+      "cleanAfterOrder": null,
+      "attempts": [],
+      "completed": false,
+      "reflection": "",
+      "reward": 0,
+      "firstCompletedAt": null
+    },
+    "M17-E1": {
+      "version": 1,
+      "mission": "M17-E1",
+      "epoch": 0,
+      "revision": 0,
+      "accepted": false,
+      "sources": {
+        "loop": false,
+        "switch": false,
+        "inspect": false,
+        "notes": false
+      },
+      "hypotheses": [],
+      "inspected": {
+        "source": false,
+        "switch": false,
+        "wire": false,
+        "lamp": false
+      },
+      "continuity": false,
+      "spareWire": false,
+      "sourceConnected": true,
+      "switchClosed": true,
+      "repaired": false,
+      "tests": {
+        "before": null,
+        "after": null
+      },
+      "observed": false,
+      "connections": [],
+      "wiringAttempts": [],
+      "attempts": [],
+      "completed": false,
+      "reflection": "",
+      "reward": 0,
+      "firstCompletedAt": null,
+      "rewardProof": null,
+      "history": []
+    },
+    "M17-E2": {
+      "version": 1,
+      "mission": "M17-E2",
+      "epoch": 0,
+      "revision": 0,
+      "accepted": false,
+      "sources": {
+        "magnet": false,
+        "bima": false,
+        "current": false
+      },
+      "predictions": [],
+      "observations": [],
+      "observationAttempts": [],
+      "plans": [],
+      "plan": false,
+      "core": false,
+      "coil": null,
+      "connections": [],
+      "checked": false,
+      "sourceOn": false,
+      "switchClosed": false,
+      "wiringAttempts": [],
+      "trial": null,
+      "coilRecords": [],
+      "transportModule": null,
+      "crane": {
+        "position": 0,
+        "elevation": 1,
+        "motion": null,
+        "clips": {
+          "K1": "sample",
+          "K2": "tray",
+          "K3": "tray",
+          "K4": "tray",
+          "K5": "tray",
+          "K6": "tray"
+        },
+        "lifts": [],
+        "deliveries": []
+      },
+      "attempts": [],
+      "completed": false,
+      "reflection": "",
+      "reward": 0,
+      "firstCompletedAt": null,
+      "rewardProof": null,
+      "history": []
+    },
+    "M17-E3": {
+      "version": 1,
+      "mission": "M17-E3",
+      "epoch": 0,
+      "revision": 0,
+      "accepted": false,
+      "sources": {
+        "power": false,
+        "solar": false,
+        "wind": false,
+        "battery": false,
+        "needs": false
+      },
+      "predictions": [],
+      "records": [],
+      "connections": [],
+      "checked": false,
+      "supplyOn": false,
+      "trial": null,
+      "batteryMWh": 2000,
+      "attempts": [],
+      "answers": [],
+      "completed": false,
+      "reflection": "",
+      "reward": 0,
+      "firstCompletedAt": null,
+      "rewardProof": null,
+      "history": []
+    },
+    "S16": {
+      "version": 1,
+      "mission": "S16",
+      "epoch": 0,
+      "revision": 0,
+      "accepted": false,
+      "sources": {
+        "energy": false,
+        "food": false,
+        "limits": false
+      },
+      "records": [],
+      "observationAttempts": [],
+      "links": [],
+      "linkAttempts": [],
+      "scenario": false,
+      "answers": [],
+      "reflection": "",
+      "completed": false,
+      "reward": 0,
+      "firstCompletedAt": null,
+      "rewardProof": null,
+      "history": []
+    },
+    "M16-E1": {
+      "version": 1,
+      "mission": "M16-E1",
+      "epoch": 0,
+      "revision": 0,
+      "accepted": false,
+      "sources": {
+        "water": false,
+        "plan": false
+      },
+      "sensor": false,
+      "sensorChecked": false,
+      "zero": false,
+      "plans": [],
+      "plan": false,
+      "tutorial": {
+        "move": false,
+        "depth": false,
+        "stable": false,
+        "recover": false
+      },
+      "deployed": false,
+      "returned": false,
+      "predictions": [],
+      "records": [],
+      "trial": null,
+      "answers": [],
+      "completed": false,
+      "reflection": "",
+      "reward": 0,
+      "firstCompletedAt": null,
+      "rewardProof": null,
+      "history": []
+    },
+    "M16-E2": {
+      "version": 1,
+      "mission": "M16-E2",
+      "epoch": 0,
+      "revision": 0,
+      "accepted": false,
+      "sources": {
+        "pressure": false,
+        "tradeoff": false,
+        "needs": false
+      },
+      "inspected": false,
+      "plans": [],
+      "plan": false,
+      "installed": null,
+      "predictions": [],
+      "records": [],
+      "attempts": [],
+      "trial": null,
+      "answers": [],
+      "reflection": "",
+      "completed": false,
+      "reward": 0,
+      "firstCompletedAt": null,
+      "rewardProof": null,
+      "history": []
+    },
+    "M16-E3": {
+      "version": 1,
+      "mission": "M16-E3",
+      "epoch": 0,
+      "revision": 0,
+      "accepted": false,
+      "sources": {
+        "force": false,
+        "area": false,
+        "needs": false
+      },
+      "inspected": false,
+      "measured": {
+        "A": false,
+        "B": false,
+        "C": false
+      },
+      "plans": [],
+      "plan": false,
+      "installed": null,
+      "predictions": [],
+      "records": [],
+      "attempts": [],
+      "trial": null,
+      "answers": [],
+      "reflection": "",
+      "completed": false,
+      "reward": 0,
+      "firstCompletedAt": null,
+      "rewardProof": null,
+      "history": []
+    },
+    "M16-E4": {
+      "version": 1,
+      "mission": "M16-E4",
+      "epoch": 0,
+      "revision": 0,
+      "accepted": false,
+      "sources": {
+        "up": false,
+        "scale": false,
+        "reserve": false
+      },
+      "inspected": false,
+      "needs": false,
+      "plans": [],
+      "plan": false,
+      "selected": null,
+      "predictions": [],
+      "springRecords": [],
+      "pontoonRecords": [],
+      "trial": null,
+      "cargo": "rack",
+      "delivery": "parked",
+      "attempts": [],
+      "delivered": false,
+      "answers": [],
+      "reflection": "",
+      "completed": false,
+      "reward": 0,
+      "firstCompletedAt": null,
+      "rewardProof": null,
+      "history": []
+    },
+    "M13": {
+      "version": 1,
+      "mission": "M13",
+      "epoch": 0,
+      "revision": 0,
+      "accepted": false,
+      "sources": {
+        "layers": false,
+        "plates": false,
+        "landscape": false,
+        "situation": false
+      },
+      "layers": [],
+      "layerAttempts": [],
+      "predictions": [],
+      "records": [],
+      "observations": [],
+      "trial": null,
+      "exercise": false,
+      "signs": {
+        "A": false,
+        "B": false,
+        "C": false
+      },
+      "routes": [],
+      "routeChosen": false,
+      "arrived": false,
+      "arrival": null,
+      "answers": [],
+      "reflection": "",
+      "completed": false,
+      "reward": 0,
+      "firstCompletedAt": null,
+      "rewardProof": null,
+      "history": []
+    },
+    "M07": {
+      "version": 1,
+      "mission": "M07",
+      "epoch": 0,
+      "revision": 0,
+      "accepted": false,
+      "sources": {
+        "spin": false,
+        "orbit": false,
+        "moon": false,
+        "model": false
+      },
+      "predictions": [],
+      "rotation": [],
+      "revolution": [],
+      "phases": [],
+      "rotationExplained": false,
+      "revolutionProof": null,
+      "explanations": [],
+      "attempts": [],
+      "trial": null,
+      "answers": [],
+      "reflection": "",
+      "completed": false,
+      "reward": 0,
+      "firstCompletedAt": null,
+      "rewardProof": null,
+      "history": []
+    },
+    "M02": {
+      "version": 1,
+      "mission": "M02",
+      "epoch": 0,
+      "revision": 0,
+      "accepted": false,
+      "sources": {
+        "matter": false,
+        "evaporation": false,
+        "density": false,
+        "needs": false
+      },
+      "inspected": false,
+      "predictions": [],
+      "changes": [],
+      "observationAttempts": [],
+      "density": [],
+      "comparisons": [],
+      "plan": false,
+      "plans": [],
+      "containers": [],
+      "choices": [],
+      "selected": null,
+      "trial": null,
+      "parcel": {
+        "id": "M02-ICE-001",
+        "state": "rack",
+        "module": null,
+        "iceG": 0,
+        "liquidG": 0,
+        "distanceMm": 0,
+        "checked": false
+      },
+      "deliveries": [],
+      "answers": [],
+      "reflection": "",
+      "completed": false,
+      "reward": 0,
+      "firstCompletedAt": null,
+      "rewardProof": null,
+      "history": []
+    },
+    "M03": {
+      "version": 1,
+      "accepted": false,
+      "book": false,
+      "notes": false,
+      "borrowed": false,
+      "checked": false,
+      "insideC": null,
+      "outsideC": null,
+      "records": [],
+      "conclusion": null,
+      "completed": false,
+      "reflection": "",
+      "reward": 0,
+      "firstCompletedAt": null,
+      "rewardProof": null
+    },
+    "M04": {
+      "version": 1,
+      "accepted": false,
+      "book": false,
+      "notes": false,
+      "practice": null,
+      "prediction": null,
+      "records": [],
+      "decision": null,
+      "delivered": null,
+      "completed": false,
+      "reflection": "",
+      "reward": 0,
+      "firstCompletedAt": null,
+      "rewardProof": null
+    },
+    "M05": {
+      "version": 1,
+      "accepted": true,
+      "observations": [
+        "albumMoss"
+      ],
+      "classification": null,
+      "completed": false,
+      "reward": 0,
+      "firstCompletedAt": null
+    }
+  },
+  "world": {
+    "region": "town",
+    "activeMission": "M01"
+  }
+}

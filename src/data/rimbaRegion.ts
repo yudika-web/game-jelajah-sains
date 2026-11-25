@@ -1,3 +1,4 @@
+import { albumPlaces } from './albumContent';
 import {environmentObstacles} from './environmentLayout';
 import {solidPlaces,solidObstacles} from './solidRegion';
 import { guardHut, researchHut, rimbaBounds, rimbaTrailBlockers, rimbaZonePlaces } from './rimbaTrails';
@@ -5,7 +6,7 @@ import type { Place, PlaceId } from './content';
 import type { NavigationArea } from '../engine/navigation';
 export const cartParking = {x:2,z:8};
 export const rimbaPlaces: Place[] = [
- ...rimbaZonePlaces, ...solidPlaces,
+ ...rimbaZonePlaces, ...solidPlaces, ...albumPlaces,
   {id:'damar',name:'Pak Damar · penjaga hutan',short:'Pak Damar',action:'Bicara',x:-78,z:5,color:'#687c42'},
   {id:'forestMap',name:'Papan peta jalur aman',short:'Peta aman',action:'Baca peta',x:-74,z:10,color:'#71916b'},
   {id:'capacityBook',name:'Buku Kapasitas dan Volume',short:'Kapasitas & volume',action:'Baca',x:-12,z:3,color:'#5d91a2'},
