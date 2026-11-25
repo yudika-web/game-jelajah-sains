@@ -7,8 +7,9 @@ Misi utama gerak dan gaya untuk kelas VII SMP. Branch `feat/m04-cargo-motion` di
 1. Pilih **M04 · Kiriman ke Dermaga** pada Misi aktif. Terima tugas dari Pak Wira di Kota Sains, masuk W04 Sungai dan Danau, lalu baca **Buku gerak** dan **Catatan kiriman** pada dua meja. Peta menampilkan kedua lintasan dan pangkalan.
 2. Di pangkalan, pilih **Siapkan latihan** dan **Naik kendaraan**. Laptop memakai W/↑ untuk pendorong, A/D atau ←/→ untuk belok, dan S/↓, Spasi, atau **Rem** untuk mengerem. Melepaskan pendorong membiarkan kendaraan meluncur dengan hambatan. Tekan E atau **Turun** ketika kendaraan berhenti di petak yang sah. Analog HP membawa fungsi yang sama, sementara jari lain dapat menyeret kamera. Pada IFP, pilih **Peta → Pandu ke petak dermaga**. **Pandu** juga tersedia di HUD dan memperagakan pelepasan pendorong dan rem untuk latihan.
 3. Di petak dermaga, pilih **Parkir** dan **Turun**, lalu catat latihan. Pilih **Siapkan perjalanan berikutnya** untuk mengembalikan kendaraan ke pangkalan. Setelah membaca rute, simpan prediksi. Muat peti latihan untuk A dan B secara bergantian, tempuh masing-masing, parkir, turun, periksa, lalu pilih **Catat hasil**.
-4. Bandingkan tabel. Simpan rute pilihan dan alasan, lalu muat paket `M04-RISET-001`. Kendarai kendaraan ke petak dermaga, parkir, dan turun. Berjalan ke Kak Lestari dan sampaikan kesimpulan dari dua hasil yang dicatat. Jawaban tentang rute tercepat mengikuti waktu pengukuran pemain. Refleksi bebas bersifat opsional.
-5. Menu dan tab tersembunyi membekukan kendaraan dan jam. Tombol **Rem** ketika berada di jalan menghentikan kendaraan sambil membiarkan jam terus berjalan. Peta kendaraan menawarkan **Batalkan perjalanan dan pulihkan**. Bukti yang telah disahkan tetap tersimpan.
+4. Bandingkan tabel. Simpan rute pilihan dan alasan. Pilih **Dekati paket kiriman**, lalu **Ambil paket**. Paket `M04-RISET-001` terlihat di depan avatar. Bawa ke pangkalan dan pilih **Muat di bak**, lalu naik kendaraan.
+5. Tempuh rute pilihan, parkir di petak dermaga, dan turun. Pilih **Bongkar dari bak**, lalu bawa paket kepada Kak Lestari. Sampaikan kesimpulan dari dua hasil yang dicatat. Jawaban tentang rute tercepat mengikuti waktu pengukuran pemain. Refleksi bebas bersifat opsional.
+6. Menu dan tab tersembunyi membekukan kendaraan dan jam. Tombol **Rem** ketika berada di jalan menghentikan kendaraan sambil membiarkan jam terus berjalan. Peta kendaraan menawarkan **Batalkan perjalanan dan pulihkan**. Bukti yang telah disahkan tetap tersimpan.
 
 ## Lintasan dan pengukuran
 
@@ -30,13 +31,17 @@ Belokan menggunakan kontrol arcade. Pandu mengarahkan badan kendaraan ke titik l
 - OpenStax *College Physics 2e* mendefinisikan jarak tempuh sebagai panjang lintasan, perpindahan sebagai perubahan posisi, dan kelajuan rata-rata sebagai total jarak dibagi waktu berlalu. [Displacement](https://github.com/openstax/osbooks-college-physics-bundle/blob/main/modules/m42033/index.cnxml) · [Time, Velocity, and Speed](https://github.com/openstax/osbooks-college-physics-bundle/blob/main/modules/m42096/index.cnxml)
 - OpenStax *College Physics 2e* menjelaskan keadaan berkecepatan tetap saat resultan gaya nol serta hubungan percepatan, massa, dan gaya total. [Newton’s First Law](https://github.com/openstax/osbooks-college-physics-bundle/blob/main/modules/m42130/index.cnxml) · [Newton’s Second Law](https://github.com/openstax/osbooks-college-physics-bundle/blob/main/modules/m42073/index.cnxml)
 
+Telaah guru untuk alur Tahap 00 masih terbuka.
+
 ## Paket dan penyimpanan
 
-Hanya ada satu paket kiriman. Sebelum pemuatan paket terlihat di pangkalan, saat perjalanan terlihat di bak, dan setelah penyerahan terlihat di pos penerima. Peti uji memiliki model dan keadaan tersendiri. Kak Lestari menerima paket jika kendaraan benar-benar terparkir, pemain sudah turun dan mendekat, serta kedua uji dan kesimpulan tersedia.
+Satu paket kiriman berpindah dari titik ambil ke avatar, bak, avatar lagi, dan pos penerima. Peti uji memiliki model dan keadaan tersendiri. Penyerahan membutuhkan kedua uji, bukti parkir, pembongkaran, kedekatan dengan Kak Lestari, dan kesimpulan yang sesuai.
 
-Memuat ulang mengembalikan kendaraan ke pangkalan. Paket yang belum diterima kembali ke tempat pemuatan. Pencatatan M04, receipt XP, dan hadiah **100 Koin Sains** memakai transaksi IndexedDB yang sama. Reset M04 meminta konfirmasi dan mempertahankan hadiah pertama, pembelian, dan misi lain. S10 dan S12 tidak diselesaikan oleh M04. Cadangan v22 menambahkan M04, dan v1–v21 mempertahankan progres M04 yang sudah ada pada profil yang sama. IndexedDB tetap skema 2.
+Muat ulang ketika paket dipegang memulihkan paket pada avatar di posisi awal wilayah. Perjalanan aktif yang belum disahkan di petak dermaga kembali ke pangkalan dengan paket tetap di bak. Setelah pemain parkir dan turun, kendaraan dan paket di bak dipulihkan di dermaga. Setelah bongkar, bukti parkir tetap tersimpan dan paket kembali terlihat pada avatar. Kiriman yang sudah diterima tetap di pos penerima.
 
-Paket Windows siap main disimpan di [unduhan/JS-Windows.zip](../unduhan/JS-Windows.zip). Ekstrak ke folder pendek, buka `JS`, lalu klik `JALANKAN_JELAJAH_SAINS.bat`. Node.js 24 LTS disarankan.
+Pencatatan M04, bukti hadiah XP, dan hadiah **100 Koin Sains** memakai transaksi IndexedDB yang sama. Reset M04 meminta konfirmasi dan mempertahankan hadiah pertama, pembelian, dan misi lain. Cadangan v22 dari cabang sumber ini menyimpan tahap paket sebagai kolom opsional. Cadangan lama tanpa tahap paket mempertahankan penyerahan yang sah. Jika paket belum diterima, pemain melanjutkan dari bukti perjalanan dan pilihan rute yang sudah tercatat. Cadangan v1–v21 tetap mempertahankan progres M04 yang sudah ada pada profil yang sama. IndexedDB tetap skema 2.
+
+Paket Windows yang diterbitkan sebelum Tahap 00 tersedia di [unduhan/JS-Windows.zip](../unduhan/JS-Windows.zip). Untuk mencoba alur Tahap 00 dari sumber, jalankan `npm run dev` atau bangun ulang paket mengikuti [panduan peluncur](windows-launcher.md).
 
 ## Cuplikan dan contoh pengukuran
 
@@ -55,7 +60,13 @@ Pada contoh uji dengan pandu, A mencatat **10,81 m, 5,43 s, dan 1,99 m/s**. B me
 
 [HP potret](evidence/cargo/hp-390.jpg) · [HP lanskap](evidence/cargo/hp-844.jpg) · [IFP](evidence/cargo/ifp-1920.jpg)
 
-## Hasil verifikasi
+## Verifikasi Tahap 00
+
+Build produksi, 908 tes unit, dan 16 tes peluncur lulus. Pada build produksi, Chromium menuntaskan latihan dan dua rute. Uji memuat ulang saat paket dipegang, saat kendaraan sedang membawa paket, dan setelah parkir serta turun. Uji juga mencoba penyerahan sebelum bongkar dan kesimpulan keliru, lalu memperbaikinya. Hadiah hanya tercatat sekali. Cadangan v21 mempertahankan M04, sementara ekspor serta impor v22 memulihkan kiriman yang sudah diterima.
+
+Kelima skenario Chromium lulus pada build produksi. Uji HP mencakup orientasi potret dan lanskap. Uji IFP 1920×1080 mencakup pandu kendaraan serta ambil dan muat dengan satu sentuhan. HP dan IFP diuji lewat emulasi browser. [Paket di tangan](evidence/cargo/stage-00/paket-dibawa-ifp.jpg) · [Paket di bak](evidence/cargo/stage-00/paket-di-bak-ifp.jpg) · [Kiriman diterima](evidence/cargo/stage-00/paket-diterima.jpg)
+
+## Hasil verifikasi sebelum Tahap 00
 
 | Pemeriksaan | Hasil |
 | --- | --- |

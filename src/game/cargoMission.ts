@@ -10,6 +10,8 @@ interface Handover {
   trip: CargoReading;
   parkMm: [number, number];
 }
+type Parcel = { phase: 'held-depot' | 'loaded' } |
+  { phase: 'parked' | 'held-bay'; arrival: Handover };
 interface CargoEvidence {
   accepted: boolean;
   book: boolean;
@@ -22,6 +24,7 @@ interface CargoEvidence {
 }
 export interface CargoProgress extends CargoEvidence {
   version: 1;
+  parcel?: Parcel;
   completed: boolean;
   reflection: string;
   reward: 0 | 100;
@@ -39,12 +42,14 @@ export const twoCargoReadings = (p: CargoEvidence) => p.records.length === 2;
 export const cargoFastest = (p: CargoEvidence) => twoCargoReadings(p) ? fasterCargo(p.records[0], p.records[1]) : null;
 
 export function cargoSteps(p: CargoProgress) {
+  const phase = p.parcel?.phase;
   return [
     { place: 'warga', title: 'Terima tugas dari Pak Wira', detail: 'Kirim perlengkapan penelitian ke Kak Lestari.', done: p.accepted },
     { place: p.book ? 'cargoNotes' : 'cargoBook', title: 'Baca buku dan catatan', detail: 'Keduanya ada di W04 Sungai dan Danau.', done: p.book && p.notes },
     { place: 'cargoDepot', title: 'Latihan mengemudi', detail: 'Berbelok, lepas pendorong, rem, parkir, dan turun.', done: !!p.practice },
     { place: 'cargoDepot', title: 'Bandingkan perjalanan A dan B', detail: 'Prediksi, tempuh kedua rute, dan catat pengukuran.', done: twoCargoReadings(p) },
-    { place: p.decision ? 'lestari' : 'cargoDepot', title: 'Kirim paket M04-RISET-001', detail: 'Pilih rute dari data, muat paket, dan serahkan setelah parkir.', done: p.completed },
+    { place: p.completed || phase === 'held-bay' ? 'lestari' : phase === 'parked' ? 'cargoUnload' : p.decision && !phase ? 'cargoParcel' : 'cargoDepot',
+      title: 'Kirim paket M04-RISET-001', detail: 'Ambil, bawa ke bak dan muat. Sesudah parkir, turun, bongkar, lalu serahkan.', done: p.completed },
   ] as const;
 }
 
@@ -75,7 +80,7 @@ function validDelivery(d: Handover | null, decision: Decision | null) {
 }
 
 export type CargoEvent =
-  | { type: 'accept' | 'practice' | 'record' | 'reset' }
+  | { type: 'accept' | 'practice' | 'record' | 'reset' | 'pickup' | 'load' | 'arrive' | 'unload' }
   | { type: 'read'; source: 'book' | 'notes' }
   | { type: 'predict'; prediction: Prediction }
   | { type: 'decide'; route: CargoRoute; reason: Reason }
@@ -108,32 +113,54 @@ export function cargoTransition(p: CargoProgress, event: CargoEvent, truck: Carg
       return result(true, `Uji ${reading.route} tercatat.`, { ...p, records: [...p.records, reading] });
     }
     case 'decide': {
-      if (truck.run?.kind === 'delivery' || p.completed) return result(false, 'Siapkan ulang paket sebelum mengganti pilihan rute.');
+      if (p.parcel || p.completed) return result(false, 'Pilihan rute disimpan sejak paket diambil.');
       const decision = { route: event.route, reason: event.reason };
       return validDecision(p, decision) ? result(true, 'Pilihan kiriman dicatat.', { ...p, decision }) :
         result(false, 'Cocokkan alasan dengan jarak, waktu, atau lebar jalan yang dipilih.');
     }
+    case 'pickup':
+      if (!p.decision || p.parcel || p.completed || truck.aboard || truck.parked !== 'depot' || truck.run) {
+        return result(false, 'Selesaikan dua uji dan pilih rute kiriman sebelum mengambil paket di pangkalan.');
+      }
+      return result(true, 'Paket dipegang. Bawa ke bak di pangkalan.', { ...p, parcel: { phase: 'held-depot' } });
+    case 'load':
+      if (p.parcel?.phase !== 'held-depot' || truck.aboard || truck.parked !== 'depot' || truck.run) {
+        return result(false, 'Ambil paket terlebih dahulu, lalu dekati bak di pangkalan.');
+      }
+      return result(true, 'Paket dimuat di bak. Kendaraan siap dinaiki.', { ...p, parcel: { phase: 'loaded' } });
+    case 'arrive': {
+      const trip = truck.reading;
+      if (p.parcel?.phase !== 'loaded' || truck.run?.kind !== 'delivery' || truck.aboard || !trip || truck.parked !== 'bay') {
+        return result(false, 'Parkir di petak dermaga dan turun sebelum membongkar paket.');
+      }
+      const arrival: Handover = { id: cargoPackageId, trip, parkMm: [Math.round(truck.position.x * 1000), Math.round(truck.position.z * 1000)] };
+      return validDelivery(arrival, p.decision)
+        ? result(true, 'Paket tiba di dermaga. Bongkar dari sisi bak.', { ...p, parcel: { phase: 'parked', arrival } })
+        : result(false, 'Bukti rute atau parkir belum sesuai.');
+    }
+    case 'unload':
+      if (p.parcel?.phase !== 'parked' || truck.aboard || truck.parked !== 'bay') {
+        return result(false, 'Bawa paket ke petak dermaga, parkir, lalu turun.');
+      }
+      return result(true, 'Paket dipegang. Bawa dan serahkan kepada Kak Lestari.',
+        { ...p, parcel: { ...p.parcel, phase: 'held-bay' } });
     case 'deliver': {
       if (p.completed) return result(true, 'Paket sudah diterima Kak Lestari.');
-      const trip = truck.reading;
-      if (truck.run?.kind !== 'delivery' || truck.aboard || !trip || truck.parked !== 'bay' || cargoDistanceFromBay(truck) > cargoBayRadius) {
-        return result(false, 'Antarkan paket, parkir di petak dermaga, lalu turun.');
+      if (p.parcel?.phase !== 'held-bay' || truck.aboard) {
+        return result(false, 'Bongkar paket dari bak dan bawa kepada Kak Lestari.');
       }
       if (event.fastest !== cargoFastest(p) || event.explanation !== 'both') return result(false, 'Baca waktu kedua rute dan perhatikan perbedaan lintasan serta batas kelajuan.');
       if (event.reflection.length > 1000) return result(false, 'Refleksi maksimal 1.000 karakter.');
-      const delivered: Handover = { id: cargoPackageId, trip, parkMm: [Math.round(truck.position.x * 1000), Math.round(truck.position.z * 1000)] };
+      const delivered = p.parcel.arrival;
       if (!validDelivery(delivered, p.decision)) return result(false, 'Paket dan bukti parkir belum sesuai.');
       const { accepted, book, notes, practice, prediction, records, decision } = p;
+      const { parcel, ...rest } = p;
       return result(true, p.reward ? 'Paket diterima. Hadiah pertama sudah tercatat.' : 'Paket diterima! 100 XP dan 100 Koin Sains.',
-        { ...p, delivered, completed: true, reflection: event.reflection, reward: 100,
+        { ...rest, delivered, completed: true, reflection: event.reflection, reward: 100,
           firstCompletedAt: p.firstCompletedAt ?? new Date().toISOString(),
           rewardProof: p.rewardProof ?? { accepted, book, notes, practice, prediction, records, decision, delivered } });
     }
   }
-}
-
-function cargoDistanceFromBay(truck: CargoController) {
-  return Math.hypot(truck.position.x - cargoBay.x, truck.position.z - cargoBay.z);
 }
 
 function validEvidence(p: CargoEvidence) {
@@ -147,9 +174,25 @@ function validEvidence(p: CargoEvidence) {
   return p.delivered === null || validDelivery(p.delivered, p.decision);
 }
 
+function validParcel(p: CargoProgress) {
+  if (p.parcel === undefined) return true; // Saves before the parcel checkpoints used only route evidence.
+  if (!p.parcel || !p.decision || p.completed) return false;
+  switch (p.parcel.phase) {
+    case 'held-depot':
+    case 'loaded':
+      return true;
+    case 'parked':
+    case 'held-bay':
+      return validDelivery(p.parcel.arrival, p.decision);
+    default:
+      return false;
+  }
+}
+
 export function parseCargo(raw: unknown): CargoProgress {
   const p = raw as CargoProgress;
   if (!p || p.version !== 1 || !validEvidence(p) || typeof p.completed !== 'boolean' || p.completed !== !!p.delivered ||
+    !validParcel(p) ||
     typeof p.reflection !== 'string' || p.reflection.length > 1000 || (!p.completed && p.reflection !== '') ||
     (p.completed && p.reward !== 100) || (p.reward === 100 ?
       typeof p.firstCompletedAt !== 'string' || !Number.isFinite(Date.parse(p.firstCompletedAt)) ||

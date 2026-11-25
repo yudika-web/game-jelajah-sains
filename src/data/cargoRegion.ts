@@ -30,6 +30,8 @@ export const cargoPlaces = [
   { id: 'cargoBook', name: 'Buku gerak dan gaya', short: 'Buku gerak', action: 'Baca', x: -11.9, z: 14, color: '#4b7c9b' },
   { id: 'cargoNotes', name: 'Catatan pengiriman dermaga', short: 'Catatan kiriman', action: 'Periksa', x: -8.6, z: 13.85, color: '#a27b46' },
   { id: 'cargoDepot', name: 'Pangkalan kargo listrik', short: 'Pangkalan kargo', action: 'Siapkan kendaraan', ...cargoDepot, color: '#aa7043' },
+  { id: 'cargoParcel', name: 'Paket kiriman M04', short: 'Paket kiriman', action: 'Periksa paket', x: -16.09, z: 19.32, color: '#aa7043' },
+  { id: 'cargoUnload', name: 'Sisi bak di petak dermaga', short: 'Bongkar paket', action: 'Periksa bak', ...cargoFoot.bay, color: '#aa7043' },
 ] as const satisfies readonly Place[];
 
 export type CargoPlace = typeof cargoPlaces[number]['id'];

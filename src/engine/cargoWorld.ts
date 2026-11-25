@@ -3,6 +3,7 @@ import { cargoBay, cargoDepot, cargoDistance, cargoFinish, cargoFoot, cargoPacka
 import type { Point } from './navigation';
 import { EnvironmentKit } from './environmentKit';
 import type { CargoController } from './cargoController';
+import type { CargoProgress } from '../game/cargoMission';
 
 const laneColor = { A: '#a59367', B: '#77989a' };
 
@@ -40,7 +41,7 @@ export function buildCargoWorld(parent: THREE.Group) {
   env.sign('B · LAPANG', -9.8, .70, 21.6, 1.65);
   env.sign('PARKIR DERMAGA', cargoBay.x - 1.25, .65, cargoBay.z - .25, 1.8);
   for (const p of cargoPlaces) {
-    if (p.id !== 'cargoDepot') env.book(p.id, p.x, p.z - .55, p.color, p.id === 'cargoNotes');
+    if (p.id === 'cargoBook' || p.id === 'cargoNotes') env.book(p.id, p.x, p.z - .55, p.color, p.id === 'cargoNotes');
   }
   const truck = new THREE.Group();
   truck.name = 'm04-cargo-vehicle';
@@ -87,8 +88,9 @@ export function buildCargoWorld(parent: THREE.Group) {
     return packageView;
   };
   const load = crate(truck, '#7f9fa3', 0, .73, -.77);
-  const dispatch = crate(env.root, '#bd724a', cargoDepot.x - 1.34, .01, cargoDepot.z + 1.32);
-  const receipt = crate(env.root, '#bd724a', -6.7, .01, 9.35);
+  const source = cargoPlaces.find(place => place.id === 'cargoParcel')!;
+  const parcel = crate(env.root, '#bd724a', source.x, .01, source.z);
+  parcel.name = cargoPackageId;
   env.sign(cargoPackageId, cargoDepot.x - 1.23, .66, cargoDepot.z + 1.73, 1.85);
   const arrows = new THREE.Group();
   truck.add(arrows);
@@ -96,13 +98,15 @@ export function buildCargoWorld(parent: THREE.Group) {
   const drag = new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-.76, .54, 0), 1, '#ad6343', .23, .20);
   arrows.add(drive, drag);
   env.finish();
-  let tagged = false;
+  let truckPlace: string | undefined;
+  let parcelTagged = false;
   return {
-    update(cargo: CargoController, delivered: boolean) {
-      const atDepot = cargo.parked === 'depot' && !cargo.aboard;
-      if (atDepot !== tagged) {
-        truck.traverse(node => { node.userData.place = atDepot ? 'cargoDepot' : undefined; });
-        tagged = atDepot;
+    update(cargo: CargoController, progress: CargoProgress, player: THREE.Object3D, carrying: boolean) {
+      const phase = progress.parcel?.phase;
+      const place = cargo.aboard ? undefined : cargo.parked === 'depot' ? 'cargoDepot' : phase === 'parked' ? 'cargoUnload' : undefined;
+      if (place !== truckPlace) {
+        truck.traverse(node => { if (!parcel.getObjectById(node.id)) node.userData.place = place; });
+        truckPlace = place;
       }
       truck.position.set(cargo.position.x, .11, cargo.position.z);
       truck.rotation.y = cargo.yaw;
@@ -112,11 +116,22 @@ export function buildCargoWorld(parent: THREE.Group) {
       }
       steering.rotation.z = cargo.steer * 1.45;
       const task = cargo.run ?? cargo.staged;
-      load.visible = !!task && !(delivered && task.kind === 'delivery') && task.kind !== 'practice';
-      const color = task?.kind === 'delivery' ? '#bd724a' : '#7f9fa3';
-      (load.children[0] as THREE.Mesh).material = env.mat(color);
-      dispatch.visible = !delivered && task?.kind !== 'delivery';
-      receipt.visible = delivered;
+      const inBed = phase === 'loaded' || phase === 'parked';
+      load.visible = task?.kind === 'test';
+      const parent = inBed ? truck : env.root;
+      if (parcel.parent !== parent) parent.add(parcel);
+      parcel.visible = carrying || (phase !== 'held-depot' && phase !== 'held-bay');
+      parcel.rotation.y = carrying ? player.rotation.y : 0;
+      if (inBed) parcel.position.set(0, .73, -.77);
+      else if (carrying) parcel.position.set(player.position.x + Math.sin(player.rotation.y) * .49,
+        player.position.y + .63, player.position.z + Math.cos(player.rotation.y) * .49);
+      else if (progress.completed) parcel.position.set(-6.7, .01, 9.35);
+      else parcel.position.set(source.x, .01, source.z);
+      const tagParcel = !phase && !progress.completed;
+      if (tagParcel !== parcelTagged) {
+        parcel.traverse(node => { node.userData.place = tagParcel ? 'cargoParcel' : undefined; });
+        parcelTagged = tagParcel;
+      }
       arrows.visible = cargo.aboard && Math.abs(cargo.steer) < .05 && cargo.forces.contact === 0;
       drive.visible = cargo.forces.drive > .01;
       drag.visible = cargo.forces.drag + cargo.forces.brake > .01;

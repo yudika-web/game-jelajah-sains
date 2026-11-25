@@ -1,4 +1,5 @@
 import { cargoFrameDelta } from '../game/cargoMotion';
+import { initialCargo, type CargoProgress } from '../game/cargoMission';
 import { CargoController } from './cargoController';
 import { buildCargoWorld } from './cargoWorld';
 import { cargoDistance, cargoFoot } from '../data/cargoRegion';
@@ -89,7 +90,22 @@ export type InputMode = 'laptop' | 'hp' | 'ifp';
 export class World {
   readonly cargo = new CargoController();
   private cargoView: ReturnType<typeof buildCargoWorld> | null = null;
-  cargoDelivered = false;
+  private cargoProgress = initialCargo();
+  setCargo(progress: CargoProgress) {
+    this.cargoProgress = progress;
+    if (this.region !== 'river' || this.cargo.run || this.cargo.parked !== 'depot') return;
+    const parcel = progress.parcel;
+    if (parcel?.phase === 'loaded' && progress.decision) this.cargo.prepare('delivery', progress.decision.route);
+    if (parcel?.phase === 'parked' || parcel?.phase === 'held-bay') {
+      const [x, z] = parcel.arrival.parkMm;
+      this.cargo.position = { x: x / 1000, z: z / 1000 };
+      this.cargo.yaw = Math.PI;
+      this.cargo.parked = 'bay';
+    }
+  }
+  get carryingCargo() {
+    return this.region === 'river' && (this.cargoProgress.parcel?.phase === 'held-depot' || this.cargoProgress.parcel?.phase === 'held-bay');
+  }
   onCargoFrame = () => {};
   boardCargo() {
     if (this.region !== 'river' || this.swimming || this.boat.aboard || this.rov.active || this.dive.controlled ||
@@ -264,7 +280,10 @@ export class World {
   get places() {return this.region==='coast'&&this.dive.active?divePointPlaces:this.region==='space'&&this.expedition.phase==='preparation'?preparationPlaces:this.region==='space'&&this.expedition.outside?evaPlaceList:regions[this.region].places;}
   get navigation() {if(this.region==='space'&&this.expedition.phase==='preparation')return preparationNavigation; if(this.region==='geopark')return geoNavigation(this.geoProgress.exercise);if(this.boat.aboard)return this.region==='coast'?coastalBoatNavigation:boatNavigation;if(this.swimming)return poolSwimmingNavigation;return this.region==='rimba'?rimbaNavigation(this.rimbaProgress.cOpen,this.pushing):regions[this.region].navigation; }
   get interactionRadius() {return this.pushing?rimbaCartConfig.interaction:characterConfig.interactionRadius;}
-  approach(id:PlaceId) {return this.pushing?rimbaCartConfig.approach:1.4;}
+  approach(id:PlaceId) {
+    if (id === 'cargoParcel' || id === 'cargoUnload') return .65;
+    return this.pushing ? rimbaCartConfig.approach : 1.4;
+  }
   canPushCart() {return this.region==='rimba'&&this.rimbaProgress.repaired&&Math.hypot(this.position.x-cartParking.x,this.position.z-cartParking.z)<3.25&&walkable(this.position,rimbaNavigation(this.rimbaProgress.cOpen,true));}
   setPushing(value:boolean) {if(value&&!this.canPushCart())return false;this.stop();this.pushing=value;this.playerAnimator.pushing=value;if(this.region==='rimba')this.updateRimbaCamera();return true;}
   private npcs: { id: PlaceId; rig: CharacterRig; animator: CharacterAnimator; timer: number }[] = [];
@@ -787,7 +806,14 @@ export class World {
       this.canvas.dataset.heatFlapAngle = this.greenhouseView.flapAngle.toFixed(2);
       this.canvas.dataset.heatInsideReading = this.greenhouseView.insideReading;
     }
-    this.cargoView?.update(this.cargo, this.cargoDelivered);
+    const carryingCargo = this.carryingCargo && this.locomotionMode === 'land';
+    if (carryingCargo) {
+      this.playerRig.leftArm.shoulder.rotation.set(-.83, 0, 0);
+      this.playerRig.rightArm.shoulder.rotation.set(-.83, 0, 0);
+      Object.values(this.playerRig.tools).forEach(tool => { tool.visible = false; });
+    }
+    this.cargoView?.update(this.cargo, this.cargoProgress, this.player, carryingCargo);
+    this.canvas.dataset.cargoCarryVisible = String(carryingCargo);
     this.onCargoFrame();
     this.gardenView?.frame(activityDelta(dt,this.paused,document.hidden,document.hasFocus(),!!this.interacting&&this.playerAnimator.pose==='water'), this.reducedMotion);
     this.ambientView?.frame(dt,!this.paused&&!document.hidden&&document.hasFocus()&&(this.region!=='space'||this.expedition.showInterior&&!this.spaceFocus),this.reducedMotion,this.lowQuality,this.position);

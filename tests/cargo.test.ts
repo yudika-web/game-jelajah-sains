@@ -115,7 +115,10 @@ describe('M04 cargo motion and route gates', () => {
   });
   it('keeps pedestrian approaches and both dismount points walkable', () => {
     for (const foot of Object.values(cargoFoot)) expect(walkable(foot, riverNavigation)).toBe(true);
-    for (const place of cargoPlaces) expect(findPath({ x: -2,z: 9 }, { x: place.x, z: place.z + 1.4 }, riverNavigation).length, place.id).toBeGreaterThan(0);
+    for (const place of cargoPlaces) {
+      const approach = place.id === 'cargoParcel' || place.id === 'cargoUnload' ? .65 : 1.4;
+      expect(findPath({ x: -2,z: 9 }, { x: place.x, z: place.z + approach }, riverNavigation).length, place.id).toBeGreaterThan(0);
+    }
   });
 });
 
@@ -151,9 +154,27 @@ describe('M04 evidence and atomic save inputs', () => {
     expect(lab.send({ type: 'decide', route: 'B', reason: 'wide' })).toBe(true);
     const finish = { type:'deliver', fastest, explanation:'both', reflection:'Jadwal rute berubah jika saya berhenti.' } as const;
     expect(lab.send(finish)).toBe(false);
+    expect(lab.send({ type: 'load' })).toBe(false);
+    expect(lab.send({ type: 'pickup' })).toBe(true);
+    const carried = lab.state;
+    expect(parseCargo(carried)).toEqual(carried);
+    expect(lab.send({ type: 'pickup' })).toBe(false);
+    expect(lab.state).toBe(carried);
+    expect(lab.send({ type: 'load' })).toBe(true);
+    expect(lab.send({ type: 'load' })).toBe(false);
     expect(lab.send(finish, approach('test', 'B'))).toBe(false);
+    expect(lab.send({ type: 'arrive' }, approach('test', 'B'))).toBe(false);
+    expect(lab.send({ type: 'unload' })).toBe(false);
     const delivered = approach('delivery', 'B');
     expect(delivered.prepare('delivery', 'B')).toBe(false);
+    expect(lab.send({ type: 'arrive' }, delivered)).toBe(true);
+    expect(parseCargo(lab.state)).toEqual(lab.state);
+    const badArrival = structuredClone(lab.state);
+    if (badArrival.parcel?.phase === 'parked') badArrival.parcel.arrival.parkMm[0] = 0;
+    expect(() => parseCargo(badArrival)).toThrow('M04');
+    expect(lab.send(finish, delivered)).toBe(false);
+    expect(lab.send({ type: 'unload' }, delivered)).toBe(true);
+    expect(lab.send({ type: 'unload' }, delivered)).toBe(false);
     expect(lab.send(finish, delivered)).toBe(true);
     const complete = lab.state;
     expect(complete.delivered?.id).toBe(cargoPackageId);
@@ -168,7 +189,12 @@ describe('M04 evidence and atomic save inputs', () => {
   it('preserves M03, appearance and the one-time M04 payment through v21 import and reset', () => {
     const lab = evidence();
     lab.send({ type:'decide',route:'B',reason:'wide' });
-    lab.send({ type:'deliver',fastest:fasterCargo(lab.state.records[0],lab.state.records[1]), explanation:'both',reflection:'' }, approach('delivery','B'));
+    lab.send({ type:'pickup' });
+    lab.send({ type:'load' });
+    const truck = approach('delivery', 'B');
+    lab.send({ type:'arrive' }, truck);
+    lab.send({ type:'unload' }, truck);
+    lab.send({ type:'deliver',fastest:fasterCargo(lab.state.records[0],lab.state.records[1]), explanation:'both',reflection:'' }, truck);
     const game = initialGame();
     game.M03.accepted = true;
     game.M03.book = true;

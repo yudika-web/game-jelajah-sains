@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { initialGame, makeBackup } from '../src/game/gameState';
 import { fasterCargo, type CargoReading } from '../src/game/cargoMotion';
+import { cargoRoutes } from '../src/data/cargoRegion';
 
 const capture = !!process.env.CAPTURE_CARGO;
 const output = 'docs/evidence/cargo';
@@ -124,7 +125,7 @@ async function nextRun(page: Page) {
   await go(page,'cargoDepot','Pangkalan kargo listrik');
 }
 
-test('M04 full drive, brake practice, A and B, delivery and one durable reward', async ({page,context})=>{
+test('M04 full drive, brake practice, A and B, delivery and one durable reward', async ({page,context}, testInfo)=>{
   test.setTimeout(360_000);
   await page.setViewportSize({width:1280,height:900});
   const errors:string[]=[],external:string[]=[];
@@ -207,30 +208,61 @@ test('M04 full drive, brake practice, A and B, delivery and one durable reward',
     await page.locator('#cargo-choice [name=route]').selectOption(choice==='tie'?'A':choice);
     await page.locator('#cargo-choice [name=reason]').selectOption('time');
     await page.locator('#cargo-choice button').click();
+    await expect(button(page,'cargo-load-delivery')).toHaveCount(0);
+    await click(page,'cargo-go-parcel');
+    await expect(button(page,'panel-title')).toHaveText('Paket kiriman M04');
+    await click(page,'cargo-pickup');
+    await expect(truck(page)).toHaveAttribute('data-cargo-carry-visible','true');
+    expect((await saved(page)).M04.parcel.phase).toBe('held-depot');
+    await page.reload();await page.locator('#start:not([disabled])').click();
+    await expect(truck(page)).toHaveAttribute('data-cargo-carry-visible','true');
+    await go(page,'cargoDepot','Pangkalan kargo listrik');
     await click(page,'cargo-load-delivery');
+    await expect(truck(page)).toHaveAttribute('data-cargo-carry-visible','false');
+    await expect(truck(page)).toHaveAttribute('data-cargo-load','M04-RISET-001');
+    expect((await saved(page)).M04.parcel.phase).toBe('loaded');
+    await page.screenshot({path:testInfo.outputPath('paket-di-bak.jpg'),type:'jpeg'});
     await shot(page,'06-muat');
     await click(page,'cargo-board');
     await click(page,'cargo-guide');
     await expect.poll(()=>amount(page,'distance')).toBeGreaterThan(800);
     await page.reload();await page.locator('#start:not([disabled])').click();
     await expect(truck(page)).toHaveAttribute('data-cargo-parked','depot');
-    await expect(truck(page)).toHaveAttribute('data-cargo-load','empty');
+    await expect(truck(page)).toHaveAttribute('data-cargo-load','M04-RISET-001');
     expect((await saved(page)).M04.records).toEqual(results);
     await go(page,'lestari','Kak Lestari · Petak dermaga');
     await go(page,'cargoDepot','Pangkalan kargo listrik');
-    await board(page,'cargo-load-delivery');
+    await click(page,'cargo-board');
+    await expect(truck(page)).toHaveAttribute('data-cargo-aboard','true');
     await expect(truck(page)).toHaveAttribute('data-cargo-load','M04-RISET-001');
     await click(page,'cargo-guide');
     await parkAndExit(page);
     await shot(page,'07-parkir');
+    expect((await saved(page)).M04.parcel.phase).toBe('parked');
+    await page.reload();await page.locator('#start:not([disabled])').click();
+    await expect(truck(page)).toHaveAttribute('data-cargo-parked','bay');
+    await go(page,'lestari','Kak Lestari · Petak dermaga');
+    await expect(page.locator('#cargo-report')).toHaveCount(0);
+    await click(page,'cargo-go-unload');
+    await expect(button(page,'panel-title')).toHaveText('Petak parkir dermaga');
+    await click(page,'cargo-unload');
+    await expect(truck(page)).toHaveAttribute('data-cargo-carry-visible','true');
+    await expect(truck(page)).toHaveAttribute('data-cargo-load','empty');
+    expect((await saved(page)).M04.parcel.phase).toBe('held-bay');
+    await page.screenshot({path:testInfo.outputPath('paket-dibongkar.jpg'),type:'jpeg'});
     await click(page,'cargo-go-lestari');
     await expect(button(page,'panel-title')).toHaveText('Kak Lestari · Terima kiriman',{timeout:18_000});
     await page.locator('#cargo-report [name=fastest]').selectOption(choice);
+    await page.locator('#cargo-report [name=explanation]').selectOption('one');
+    await page.locator('#cargo-report button').click();
+    await expect(button(page,'panel-title')).toHaveText('Kak Lestari · Terima kiriman');
+    expect((await saved(page)).M04.parcel.phase).toBe('held-bay');
     await page.locator('#cargo-report [name=explanation]').selectOption('both');
     await page.locator('#cargo-report textarea').fill('Saya memilih dari waktu terukur.');
     await page.locator('#cargo-report button').click();
     await expect(page.locator('.success-banner')).toContainText('M04 selesai');
     await expect(button(page,'coin-balance')).toHaveText(String(previous.economy.balance+100));
+    await page.screenshot({path:testInfo.outputPath('paket-diterima.jpg'),type:'jpeg'});
     await shot(page,'08-hadiah');
     filmed=true;
   } finally { await stop(filmed); }
@@ -259,6 +291,40 @@ test('M04 full drive, brake practice, A and B, delivery and one durable reward',
   expect(restored.economy).toEqual(first.economy);
   expect(errors).toEqual([]);
   expect(external).toEqual([]);
+});
+
+test('M04 pickup and loading with single-touch IFP controls', async ({browser}, testInfo) => {
+  test.setTimeout(150_000);
+  const context = await browser.newContext({viewport:{width:1920,height:1080},deviceScaleFactor:.8,hasTouch:true});
+  const page = await context.newPage();
+  const game = initialGame();
+  const a = { route:'A', distanceMm:10810, elapsedMs:5430, gates:cargoRoutes.A.points.length-2 } as const;
+  const b = { route:'B', distanceMm:16930, elapsedMs:5390, gates:cargoRoutes.B.points.length-2 } as const;
+  game.world = { region:'river', activeMission:'M04' };
+  Object.assign(game.M04,{accepted:true,book:true,notes:true,practice:a,prediction:'A',records:[a,b],decision:{route:'B',reason:'time'}});
+  await boot(page,'ifp');
+  await load(page,makeBackup(game));
+  await click(page,'settings');
+  await button(page,'reduced-motion').check();
+  await click(page,'close-panel');
+  await button(page,'map').tap();
+  await page.locator('[data-destination=cargoParcel]').tap();
+  await expect(button(page,'panel-title')).toHaveText('Paket kiriman M04',{timeout:85_000});
+  await button(page,'cargo-pickup').tap();
+  await expect(button(page,'panel')).not.toBeVisible();
+  await expect(truck(page)).toHaveAttribute('data-cargo-carry-visible','true');
+  await button(page,'rotate-right').tap();
+  await button(page,'rotate-right').tap();
+  await page.screenshot({path:testInfo.outputPath('paket-dibawa-ifp.jpg'),type:'jpeg'});
+  await button(page,'map').tap();
+  await page.locator('[data-destination=cargoDepot]').tap();
+  await expect(button(page,'panel-title')).toHaveText('Pangkalan kargo listrik',{timeout:45_000});
+  await button(page,'cargo-load-delivery').tap();
+  await expect(truck(page)).toHaveAttribute('data-cargo-load','M04-RISET-001');
+  await expect(truck(page)).toHaveAttribute('data-cargo-carry-visible','false');
+  await button(page,'close-panel').tap();
+  await page.screenshot({path:testInfo.outputPath('paket-di-bak-ifp.jpg'),type:'jpeg'});
+  await context.close();
 });
 
 for(const [mode,width,height] of [['hp',390,844],['hp',844,390],['ifp',1920,1080]] as const){

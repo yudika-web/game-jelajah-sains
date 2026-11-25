@@ -1,6 +1,6 @@
 # Jelajah Sains
 
-**W04 / M04 — Kiriman ke Dermaga.** Temui Pak Wira di Kota Sains, lalu baca dua sumber di Sungai dan Danau. Latih kendali kargo, catat perjalanan A dan B, pilih rute dari data, dan serahkan paket kepada Kak Lestari. Satu hadiah **100 XP dan 100 Koin Sains**. [Cara bermain, model, dan bukti](docs/cargo-motion-review.md).
+**W04 / M04 — Kiriman ke Dermaga.** Temui Pak Wira di Kota Sains, lalu baca dua sumber di Sungai dan Danau. Catat perjalanan A dan B, pilih rute dari data, ambil paket, dan muat di bak. Sesudah parkir dan turun, bongkar paket dan bawa kepada Kak Lestari. Satu hadiah **100 XP dan 100 Koin Sains**. [Cara bermain, pemulihan paket, dan bukti](docs/cargo-motion-review.md).
 
 **Paket terbaru** pada branch `feat/m04-cargo-motion` tersedia di [unduhan/JS-Windows.zip](unduhan/JS-Windows.zip). Ekstrak ke folder pendek, buka `JS`, lalu klik `JALANKAN_JELAJAH_SAINS.bat`. [Panduan paket](unduhan/README.md).
 

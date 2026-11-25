@@ -54,7 +54,14 @@ export function createCargoUI(o: Options) {
   const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
   const bind = (id: string, fn: () => void) => { const e = get(id); if(e) e.onclick = fn; };
   const open = (title: string, html: string) => o.open(title, html);
-  const returnDepot = () => { o.world()?.recoverCargo(true); o.close(); frame(); o.toast('Kendaraan siap di pangkalan. Bukti yang dicatat tetap tersimpan.'); };
+  const returnDepot = () => {
+    const world = o.world();
+    world?.recoverCargo(true);
+    world?.setCargo(o.get());
+    o.close();
+    frame();
+    o.toast('Kendaraan siap di pangkalan. Bukti yang dicatat tetap tersimpan.');
+  };
 
   function mentor() {
     const p = o.get();
@@ -70,10 +77,25 @@ export function createCargoUI(o: Options) {
     const p = o.get(), book = id === 'cargoBook';
     open(book ? 'Buku gerak dan gaya' : 'Catatan pengiriman dermaga', book
       ? '<p>Jarak adalah panjang seluruh lintasan. Perpindahan menunjukkan perubahan posisi dari awal ke akhir. Bagilah total jarak dengan total waktu untuk mendapat kelajuan rata-rata.</p><p>Resultan gaya dapat mengubah kelajuan atau arah. Jika kendaraan melaju lurus dengan kelajuan tetap, gaya pendorong seimbang dengan gaya yang melawan gerak.</p>'
-      : `<p>Mulai dan selesai di gerbang yang sama. Gunakan kendaraan dan peti latihan yang sama. Sesudah kedua uji, muat paket ${cargoPackageId} dan serahkan kepada Kak Lestari setelah turun di petak dermaga.</p>${diagram()}${routeInfo()}`);
+      : `<p>Mulai dan selesai di gerbang yang sama. Gunakan kendaraan dan peti latihan yang sama. Sesudah kedua uji, ambil paket ${cargoPackageId} di pangkalan dan bawa ke bak. Parkir di petak dermaga, turun, bongkar paket, lalu bawa kepada Kak Lestari.</p>${diagram()}${routeInfo()}`);
     const content = get('panel-content')!;
     content.insertAdjacentHTML('beforeend', button('cargo-read', p[book ? 'book' : 'notes'] ? 'Sudah dicatat' : 'Catat bacaan', p[book ? 'book' : 'notes']));
     bind('cargo-read', () => { if (o.send({ type: 'read', source: book ? 'book' : 'notes' }, id)) source(id); });
+  }
+
+  function parcel() {
+    const p = o.get();
+    const canPickUp = !!p.decision && !p.parcel && !p.completed;
+    open('Paket kiriman M04', `<p>Paket perlengkapan penelitian ${cargoPackageId}.</p>` +
+      (canPickUp ? button('cargo-pickup', 'Ambil paket') :
+        p.parcel?.phase === 'held-depot' ? '<p>Paket dipegang. Bawa ke bak di pangkalan.</p>' :
+          p.decision ? '<p>Paket sudah meninggalkan tempat pemuatan.</p>' :
+            '<p>Catat kedua uji dan pilih rute di pangkalan terlebih dahulu.</p>') +
+      button('cargo-go-depot', 'Menuju pangkalan'));
+    bind('cargo-pickup', () => {
+      if (o.send({ type: 'pickup' }, 'cargoParcel')) { o.close(); frame(); }
+    });
+    bind('cargo-go-depot', () => o.navigate('cargoDepot'));
   }
 
   function depot() {
@@ -86,12 +108,12 @@ export function createCargoUI(o: Options) {
       bind('cargo-next', () => o.navigate(!p.accepted ? 'warga' : !p.book ? 'cargoBook' : 'cargoNotes'));
       return;
     }
-    if (truck.run) {
+    if (truck.run && p.parcel?.phase !== 'parked' && p.parcel?.phase !== 'held-bay') {
       open('Pangkalan kargo listrik', '<p>Pulihkan kendaraan sebelum menyiapkan perjalanan berikutnya.</p>' + button('cargo-recover', 'Pulihkan kendaraan'));
       bind('cargo-recover', returnDepot);
       return;
     }
-    const staged = truck.staged;
+    const staged = truck.parked === 'depot' && !truck.run ? truck.staged : null;
     let html = '<p>W atau ↑ memberi daya. A/D atau ←/→ membelok. Lepaskan pendorong untuk meluncur, lalu rem dengan Spasi atau tombol Rem. Pada HP gunakan analog. Pandu otomatis tersedia untuk semua mode.</p>';
     if (!p.practice) html += '<p>Latihan menggunakan rute A. Gerakkan kendaraan, belok, lepas pendorong, rem, parkir, lalu turun. Pandu latihan akan memperagakan urutannya.</p>' +
       button('cargo-prepare-practice', 'Siapkan latihan', staged?.kind === 'practice');
@@ -105,12 +127,17 @@ export function createCargoUI(o: Options) {
             p.records.some(r => r.route === key) || staged?.kind === 'test' && staged.route === key)).join('') + '</div>';
       } else {
         html += '<p>Jarak dan batas kelajuan kedua rute berbeda. Pilih rute berdasarkan prioritas pengiriman.</p>';
-        if (!p.decision || !staged) html += `<form id="cargo-choice"><label>Rute kiriman<select name="route" required><option value="">Pilih…</option>${routes}</select></label>
+        if (!p.parcel) html += `<form id="cargo-choice"><label>Rute kiriman<select name="route" required><option value="">Pilih…</option>${routes}</select></label>
           <label>Alasan<select name="reason" required><option value="">Pilih…</option><option value="time">Waktu terukur lebih singkat atau hampir sama</option>
           <option value="distance">Jarak terukur lebih pendek atau hampir sama</option><option value="wide">Saya memilih ruang gerak di jalur lapang B</option></select></label>
           <button class="primary">Simpan pilihan kiriman</button></form>`;
-        if (p.decision) html += `<p>Pilihan kiriman: rute ${p.decision.route}.</p>` +
-          button('cargo-load-delivery', `Muat paket ${cargoPackageId}`, staged?.kind === 'delivery');
+        if (p.decision) {
+          html += `<p>Pilihan kiriman: rute ${p.decision.route}.</p>`;
+          if (!p.parcel) html += button('cargo-go-parcel', 'Dekati paket kiriman');
+          if (p.parcel?.phase === 'held-depot') html += button('cargo-load-delivery', 'Muat di bak');
+          if (p.parcel?.phase === 'parked') html += button('cargo-go-unload', 'Kembali ke petak dermaga untuk bongkar');
+          if (p.parcel?.phase === 'held-bay') html += button('cargo-go-lestari', 'Bawa ke Kak Lestari');
+        }
       }
     }
     if (staged) html += `<p>Rute ${staged.route} siap. ${staged.kind === 'practice' ? 'Kabinnya kosong untuk latihan.' :
@@ -119,7 +146,10 @@ export function createCargoUI(o: Options) {
     const prepare = (kind: CargoRunKind, route: CargoRoute) => { if (truck.prepare(kind, route)) depot(); };
     bind('cargo-prepare-practice', () => prepare('practice', 'A'));
     for (const key of cargoRouteIds) bind('cargo-load-' + key, () => prepare('test', key));
-    bind('cargo-load-delivery', () => { if (p.decision) prepare('delivery', p.decision.route); });
+    bind('cargo-go-parcel', () => o.navigate('cargoParcel'));
+    bind('cargo-go-unload', () => o.navigate('cargoUnload'));
+    bind('cargo-go-lestari', () => o.navigate('lestari'));
+    bind('cargo-load-delivery', () => { if (o.send({ type: 'load' }, 'cargoDepot')) depot(); });
     bind('cargo-predict', () => {
       const prediction = get<HTMLSelectElement>('cargo-guess')!.value as 'A' | 'B' | 'tie';
       if (o.send({ type: 'predict', prediction }, 'cargoDepot')) depot();
@@ -137,6 +167,23 @@ export function createCargoUI(o: Options) {
     });
   }
 
+  function unload() {
+    const p = o.get();
+    if (p.parcel?.phase === 'parked') {
+      open('Petak parkir dermaga', `<p>Paket ${cargoPackageId} ada di bak.</p>${table([p.parcel.arrival.trip])}` +
+        button('cargo-unload', 'Bongkar dari bak'));
+      bind('cargo-unload', () => {
+        if (o.send({ type: 'unload' }, 'cargoUnload')) unload();
+      });
+    } else {
+      const holding = p.parcel?.phase === 'held-bay';
+      open('Petak parkir dermaga', holding
+        ? '<p>Paket dipegang. Bawa ke Kak Lestari.</p>' + button('cargo-go-lestari', 'Bawa ke Kak Lestari')
+        : '<p>Bawa paket ke petak dermaga, parkir, dan turun sebelum membongkar.</p>');
+      bind('cargo-go-lestari', () => o.navigate('lestari'));
+    }
+  }
+
   function result() {
     const world = o.world(), truck = world?.cargo;
     if (!truck?.run) return;
@@ -148,14 +195,15 @@ export function createCargoUI(o: Options) {
     }
     const p = o.get(), kind = truck.run.kind;
     const recorded = kind === 'practice' ? !!p.practice : p.records.some(r => r.route === reading.route);
+    if (kind === 'delivery') {
+      if (o.send({ type: 'arrive' })) unload();
+      return;
+    }
     const explanation = kind === 'practice' ? (truck.practicePassed ? 'Belok, lepas pendorong, rem, parkir dan turun teramati.' :
-      'Ulangi untuk memperagakan setiap langkah. Pandu dapat membantu.') : kind === 'test' ?
-      'Periksa jarak dan waktu, lalu catat hasil rute.' : `Paket ${cargoPackageId} ada di bak yang terparkir. Temui Kak Lestari untuk menyerahkannya.`;
-    open('Petak parkir dermaga', `<p>${explanation}</p>${table([reading])}` + (kind === 'delivery'
-      ? button('cargo-go-lestari', 'Menuju Kak Lestari')
-      : button('cargo-record', recorded ? 'Sudah dicatat' : 'Catat hasil', recorded || kind === 'practice' && !truck.practicePassed)) +
-      (kind !== 'delivery' || !p.completed ? button('cargo-next-run', recorded ? 'Siapkan perjalanan berikutnya' : 'Pulihkan tanpa mencatat') : ''));
-    bind('cargo-go-lestari', () => o.navigate('lestari'));
+      'Ulangi untuk memperagakan setiap langkah. Pandu dapat membantu.') : 'Periksa jarak dan waktu, lalu catat hasil rute.';
+    open('Petak parkir dermaga', `<p>${explanation}</p>${table([reading])}` +
+      button('cargo-record', recorded ? 'Sudah dicatat' : 'Catat hasil', recorded || kind === 'practice' && !truck.practicePassed) +
+      button('cargo-next-run', recorded ? 'Siapkan perjalanan berikutnya' : 'Pulihkan tanpa mencatat'));
     bind('cargo-record', () => { if (o.send({ type: kind === 'practice' ? 'practice' : 'record' })) result(); });
     bind('cargo-next-run', returnDepot);
   }
@@ -167,9 +215,13 @@ export function createCargoUI(o: Options) {
       open('Kiriman diterima Kak Lestari', `<div class="success-banner">M04 selesai · 100 XP dan 100 Koin Sains sekali</div><p>Paket ${cargoPackageId} diterima.</p>${table(p.records)}`);
       return;
     }
-    if (truck.run?.kind !== 'delivery' || truck.parked !== 'bay' || truck.aboard) {
-      open('Kak Lestari · Petak dermaga', '<p>Siapkan kendaraan di pangkalan. Setelah dua uji, bawa paket ke petak dermaga, parkir, lalu turun untuk menyerahkannya.</p>' +
-        button('cargo-go-depot', 'Menuju pangkalan'));
+    if (p.parcel?.phase !== 'held-bay') {
+      const parked = p.parcel?.phase === 'parked';
+      open('Kak Lestari · Petak dermaga', parked
+        ? '<p>Paket masih di bak. Bongkar di petak dermaga, lalu bawa kemari.</p>' + button('cargo-go-unload', 'Kembali ke bak')
+        : '<p>Setelah dua uji, ambil paket di pangkalan dan muat. Parkir di petak dermaga, turun, lalu bongkar.</p>' +
+          button('cargo-go-depot', 'Menuju pangkalan'));
+      bind('cargo-go-unload', () => o.navigate('cargoUnload'));
       bind('cargo-go-depot', () => o.navigate('cargoDepot'));
       return;
     }
@@ -232,7 +284,9 @@ export function createCargoUI(o: Options) {
     canvas.dataset.cargoDistance = String(Math.round((run?.distance ?? 0) * 1000));
     canvas.dataset.cargoTime = String(Math.round((run?.elapsed ?? 0) * 1000));
     canvas.dataset.cargoGates = String(run?.nextGate ?? 0);
-    canvas.dataset.cargoLoad = o.get().completed ? 'received' : (run ?? truck.staged)?.kind === 'delivery' ? cargoPackageId :
+    const p = o.get(), phase = p.parcel?.phase;
+    canvas.dataset.cargoParcel = p.completed ? 'received' : phase ?? 'depot';
+    canvas.dataset.cargoLoad = p.completed ? 'received' : phase === 'loaded' || phase === 'parked' ? cargoPackageId :
       (run ?? truck.staged)?.kind === 'test' ? 'practice-crate' : 'empty';
     if (!truck.aboard || !run) return;
     const brakeLabel = world.mode === 'ifp' ? 'Berhenti' : 'Rem';
@@ -261,5 +315,5 @@ export function createCargoUI(o: Options) {
     bind('cargo-map-guide', () => { o.close(); guide(); });
     bind('cargo-map-recover', returnDepot);
   }
-  return { mentor, source, depot, receiver, journal, frame, map, exit };
+  return { mentor, source, depot, parcel, unload, receiver, journal, frame, map, exit };
 }

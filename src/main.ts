@@ -287,8 +287,8 @@ function navigate(id: PlaceId, running?: boolean) {
   if(world.region==='river'&&world.swimming&&id!=='poolRamp'&&id!=='poolBuoy'){toast('Keluar melalui ramp atau Kembali ke Tepian dahulu.');id='poolRamp';}
   if(id==='poolBuoy'&&!world.swimming&&!world.boat.aboard&&world.position.x<=15){closePanel();world.goTo(poolEntry,()=>world?.goTo(poolMarker,()=>interactAt('poolBuoy')));return;}
   if(world.boat.aboard){const d:DockId=world.region==='coast'?(id==='coastBoatObservation'||id==='coastFishPoint'?'irrigation':'research'):(world.places.find(p=>p.id===id)?.x??0)>15?'irrigation':'research';closePanel();if(running!==undefined)world.running=running;world.sailTo(d,()=>{toast('Tiba di tanda sandar. Pilih Sandar, lalu Turun.');});return;}
-  if(world.region==='river'&&((id==='boatObservation'||id==='irrigationScreen'||id==='cleaningRack'||id==='P1'||id==='P2'||id==='P3')!== (world.position.x>15)) && !['lestari','boatStart','flowBook','irrigationNotes','fishBook','samplingNotes','fishingA','fishingB','fishTable','fishResults','cargoBook','cargoNotes','cargoDepot','riverTownGate','riverCoastDock'].includes(id)){id=world.position.x>15?'boatObservation':'boatStart';toast('Gunakan perahu untuk berpindah tepian.');}
-  if(world.region==='river'&&world.position.x>15&&['lestari','boatStart','flowBook','irrigationNotes','fishBook','samplingNotes','fishingA','fishingB','fishTable','fishResults','cargoBook','cargoNotes','cargoDepot','riverTownGate','riverCoastDock'].includes(id)){id='boatObservation';toast('Gunakan perahu untuk kembali ke pos riset.');}
+  if(world.region==='river'&&((id==='boatObservation'||id==='irrigationScreen'||id==='cleaningRack'||id==='P1'||id==='P2'||id==='P3')!== (world.position.x>15)) && !['lestari','boatStart','flowBook','irrigationNotes','fishBook','samplingNotes','fishingA','fishingB','fishTable','fishResults','cargoBook','cargoNotes','cargoDepot','cargoParcel','cargoUnload','riverTownGate','riverCoastDock'].includes(id)){id=world.position.x>15?'boatObservation':'boatStart';toast('Gunakan perahu untuk berpindah tepian.');}
+  if(world.region==='river'&&world.position.x>15&&['lestari','boatStart','flowBook','irrigationNotes','fishBook','samplingNotes','fishingA','fishingB','fishTable','fishResults','cargoBook','cargoNotes','cargoDepot','cargoParcel','cargoUnload','riverTownGate','riverCoastDock'].includes(id)){id='boatObservation';toast('Gunakan perahu untuk kembali ke pos riset.');}
   if(world.region==='coast'&&((id==='coastFishPoint'||id==='coastBoatObservation')!==(world.position.x>18))){id=world.position.x>18?'coastBoatObservation':'coastBoatStart';toast('Gunakan perahu untuk berpindah dermaga.');}
   if(id==='receiverC'&&!rimba.cOpen){toast('Jalur C masih ditutup. Minta konfirmasi Pak Damar.');id='damar';}
   closePanel(); if (running !== undefined) world.running = running;
@@ -333,11 +333,13 @@ function interactAt(id: PlaceId) {
   if(world.region==='town'&&id==='warga'&&travel.activeMission==='M04'){
     world.beginInteraction(id,'greet');cargoUI.mentor();return;
   }
-  if(world.region==='river'&&(isCargoPlace(id)||id==='lestari'&&(travel.activeMission==='M04'||world.cargo.run?.kind==='delivery'&&world.cargo.parked==='bay'))){
+  if(world.region==='river'&&(isCargoPlace(id)||id==='lestari'&&travel.activeMission==='M04')){
     travel.activeMission='M04';updateMission();
-    world.beginInteraction(id,id==='lestari'?'greet':id==='cargoDepot'?'none':'read');
+    world.beginInteraction(id,id==='lestari'?'greet':id==='cargoBook'||id==='cargoNotes'?'read':'none');
     if(id==='lestari')cargoUI.receiver();
     else if(id==='cargoDepot')cargoUI.depot();
+    else if(id==='cargoParcel')cargoUI.parcel();
+    else if(id==='cargoUnload')cargoUI.unload();
     else cargoUI.source(id);
     return;
   }
@@ -498,7 +500,7 @@ function updateRegionUI() {
   $('mini-map').innerHTML=`${regionMapSvg()}<span>${icon('map')} Peta wilayah <kbd>M</kbd></span>`;
   $('world').setAttribute('aria-label',`Dunia 3D ${r.name}. Gunakan WASD atau kontrol sentuh untuk berjalan.`);
 }
-function refreshWorld() {if(world)world.cargoDelivered=cargo.completed;refreshGreenhouse();world?.setMarket(market);world?.setSpace(space);world?.setGeopark(geopark);world?.setPontoon(pontoon);world?.setSolid(solid);world?.setHydraulic(hydraulic);world?.setPressureChecked(pressure.sensorChecked);world?.setCoastal(coastal);world?.setEnergy(energy);world?.setElectromagnet(electromagnet);world?.setWorkshop(workshop);world?.setIrrigation(irrigation);world?.setTrial(progress.trial===35);world?.setGarden(garden);world?.setRimba(rimba);}
+function refreshWorld() {world?.setCargo(cargo);refreshGreenhouse();world?.setMarket(market);world?.setSpace(space);world?.setGeopark(geopark);world?.setPontoon(pontoon);world?.setSolid(solid);world?.setHydraulic(hydraulic);world?.setPressureChecked(pressure.sensorChecked);world?.setCoastal(coastal);world?.setEnergy(energy);world?.setElectromagnet(electromagnet);world?.setWorkshop(workshop);world?.setIrrigation(irrigation);world?.setTrial(progress.trial===35);world?.setGarden(garden);world?.setRimba(rimba);}
 async function changeRegion(target: RegionId) {
   if(!world||travelling||world.region===target||world.cargo.aboard) return;
   greenhouseUI.recover();
@@ -515,15 +517,20 @@ async function changeRegion(target: RegionId) {
 }
 function dispatchCargo(event: CargoEvent, place?: PlaceId) {
   if (!world || world.cargo.aboard || importBusy || storageBlocked) return false;
+  if (event.type !== 'reset' && (world.boat.aboard || world.swimming)) return false;
   if (place) {
     const target = world.places.find(p => p.id === place);
-    if (!target || Math.hypot(world.position.x-target.x,world.position.z-target.z)>world.interactionRadius+.05) return false;
+    const radius = event.type === 'pickup' || event.type === 'unload' ? 1.15 : world.interactionRadius + .05;
+    if (!target || Math.hypot(world.position.x-target.x,world.position.z-target.z)>radius) {
+      toast('Dekati paket atau sisi bak sebelum melanjutkan.');
+      return false;
+    }
   } else if (event.type !== 'reset' && (world.region !== 'river' ||
     Math.hypot(world.position.x-cargoBay.x,world.position.z-cargoBay.z)>2.3)) return false;
   const outcome = cargoTransition(cargo,event,world.cargo);
   if (outcome.progress !== cargo) {
     cargo = outcome.progress;
-    world.cargoDelivered = cargo.completed;
+    world.setCargo(cargo);
     updateMission();
     persist();
     missionToast(outcome.message);
@@ -719,7 +726,7 @@ function settings() {
   };
   $('wallet-open').onclick=()=>walletUI.show();
   $('appearance-open').onclick=()=>{closePanel();wardrobeUI.open();};
-  $('home').onclick = () => {greenhouseUI.recover();flushMarketCarry();market=settleMarket(market);world?.setMarket(market);persist();pontoonUI.pause();solidUI.pause();hydraulicUI.pause();returnRov('home'); energy=settleEnergy(energy);persist();world?.setEnergy(energy); if(world?.region==='workshop')dispatchElectromagnet({type:'recover'},undefined,true); if(world?.region==='rimba')rimbaSession.settle('home'); world?.resetPosition(); closePanel(); toast('Kembali ke Pos. Seluruh bukti misi tetap tersimpan.'); };
+  $('home').onclick = () => {greenhouseUI.recover();flushMarketCarry();market=settleMarket(market);world?.setMarket(market);persist();pontoonUI.pause();solidUI.pause();hydraulicUI.pause();returnRov('home'); energy=settleEnergy(energy);persist();world?.setEnergy(energy); if(world?.region==='workshop')dispatchElectromagnet({type:'recover'},undefined,true); if(world?.region==='rimba')rimbaSession.settle('home'); world?.resetPosition(); world?.setCargo(cargo); closePanel(); toast('Kembali ke Pos. Seluruh bukti misi tetap tersimpan.'); };
   $('fullscreen-button').onclick = fullscreen;
   $('export').onclick = async () => {
     await saveChain;if(importBusy)return;if(!economy){$('settings-feedback').textContent='Data belum dapat dibaca. Cadangan kosong tidak dibuat; data lama tetap disimpan.';return;}
