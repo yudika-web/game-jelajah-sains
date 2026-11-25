@@ -543,3 +543,11 @@ body.dive-mode .mission-card,body.dive-mode #run-toggle,body.dive-mode #interact
 .album-scope svg { display: block; width: min(100%, 24rem); height: auto; max-height: 34vh; margin: 0 auto .5rem; }
 .album-scope svg text { font: 15px system-ui, sans-serif; fill: #294437; }
 .album-scope figcaption { color: var(--muted); }
+
+.forest-food-figure { margin: 0 0 1rem; }
+.forest-food-figure svg { display: block; width: min(100%, 27rem); height: auto; margin: 0 auto .4rem; }
+.forest-food-figure svg text { font: 13px system-ui, sans-serif; fill: #294437; }
+.forest-food-figure figcaption { color: var(--muted); }
+.forest-food-nodes { display: flex; flex-wrap: wrap; gap: .45rem; margin: .6rem 0; }
+.forest-food-nodes button { flex: 1 1 8rem; min-height: 46px; }
+.forest-food-nodes button[aria-pressed="true"] { outline: 3px solid #4c7852; outline-offset: 2px; }
