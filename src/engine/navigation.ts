@@ -1,10 +1,11 @@
+import { cellLabObstacles } from '../data/cellLab';
 import {shopObstacles} from '../data/shopRegion';
 import {marketObstacles} from '../data/marketRegion';
 import { characterConfig } from './characterConfig';
 export interface Point { x: number; z: number; }
 export interface Obstacle { x: number; z: number; width: number; depth: number; }
 export const obstacles: Obstacle[] = [
-  ...marketObstacles,
+  ...marketObstacles, ...cellLabObstacles,
   {x:-10.5,z:0,width:1.25,depth:.6}, // actual wardrobe cabinet, not a whole new building
   {x:-2.8,z:-6,width:.3,depth:.3},{x:.8,z:-6,width:.3,depth:.3}, // W04 gate
 

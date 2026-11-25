@@ -1,3 +1,4 @@
+import { cellLabPlaces, cellWorkbenchOffset } from '../data/cellLab';
 import {buildCosmeticShop} from './cosmeticShopWorld';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -78,6 +79,22 @@ export function buildTownEnvironment(root:THREE.Group){
    b(.45,.13,3.0,'#917154',x+w/2+.18,.9,z);
    for(let i=0;i<5;i++)shape(new THREE.IcosahedronGeometry(.12,0),i%2?'#e2aa4e':'#cc7854',x+w/2+.28,1.08,z-1+i*.5);
    for(const dx of [-1.6,1.6]){b(.70,.50,.70,'#b99668',x+dx,.35,z);for(let i=0;i<3;i++)b(.73,.055,.04,'#edbe64',x+dx,.2+i*.15,z-.37);}
+  }
+ }
+ for (const {id, x, z, color} of cellLabPlaces) {
+  const front = z - cellWorkbenchOffset;
+  b(1.32,.14,.60,'#e6d3af',x,.88,front);
+  for (const offset of [-.51,.51]) b(.11,.78,.40,'#56796e',x+offset,.43,front);
+  if (id === 'cellScope') {
+   b(.60,.10,.36,'#476257',x,1,front);
+   b(.14,.47,.13,'#6d9f90',x-.19,1.25,front-.06);
+   b(.36,.10,.13,'#528875',x-.08,1.47,front-.04);
+   cylinder(.10,.07,.27,'#394b57',x+.08,1.40,front+.04,.36);
+   b(.25,.04,.19,'#8daabf',x+.08,1.08,front+.06);
+   sign('LABORATORIUM',x,2.0,front-.2,1.85);
+  } else {
+   b(.79,.10,.40,color,x,1.02,front);
+   b(.63,.024,.33,'#efe9ce',x,1.08,front);
   }
  }
  // Landmark over the already non-walkable river: no new obstacle in the route to M01.

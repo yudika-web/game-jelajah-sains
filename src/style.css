@@ -551,3 +551,13 @@ body.dive-mode .mission-card,body.dive-mode #run-toggle,body.dive-mode #interact
 .forest-food-nodes { display: flex; flex-wrap: wrap; gap: .45rem; margin: .6rem 0; }
 .forest-food-nodes button { flex: 1 1 8rem; min-height: 46px; }
 .forest-food-nodes button[aria-pressed="true"] { outline: 3px solid #4c7852; outline-offset: 2px; }
+
+.cell-view { margin: 0 0 .7rem; }
+.cell-view svg { display: block; width: min(100%, 29rem); height: auto; margin: 0 auto .45rem; }
+.cell-view svg text { font: 13px system-ui, sans-serif; }
+.cell-view figcaption { color: var(--muted); }
+.cell-scope { display: grid; gap: .8rem; }
+.cell-parts { display: flex; flex-wrap: wrap; gap: .45rem; margin: .6rem 0; }
+.cell-parts button { flex: 1 1 7rem; min-height: 46px; }
+.cell-parts button[aria-pressed="true"] { outline: 3px solid #8d693d; outline-offset: 2px; }
+@media (min-width: 900px) { .cell-scope { grid-template-columns: 1.15fr 1fr; } }
