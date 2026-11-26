@@ -204,6 +204,10 @@ export class World {
   sailTo(dock:DockId,arrive?:()=>void){return this.boat.aboard&&this.goTo(this.boat.docks[dock].water,arrive);}
   private coastalView:ReturnType<typeof buildCoastal>|null=null;
   coastalFocus:OrganismId|null=null;private coastalCameraPoint=new THREE.Vector3();
+  setLighthouseBeacon(lit: boolean) {
+    this.coastalView?.setBeacon(lit);
+    this.canvas.dataset.lighthouseLit = String(this.region === 'coast' && lit);
+  }
   setCoastal(p:CoastalProgress){this.coastalView?.update(p);this.canvas.dataset.coastRecords=String(p.records.length);this.canvas.dataset.coastLinks=String(p.links.length);this.canvas.dataset.coastScenario=String(p.scenario);}
   private pontoonView:ReturnType<typeof buildPontoon>|null=null;private pontoonProgress=initialPontoon();
   pontoonFraction=0;pontoonZ=24;pontoonFocus:'spring'|'pontoon'|null=null;private pontoonCameraPoint=new THREE.Vector3();

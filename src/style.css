@@ -579,3 +579,23 @@ body.dive-mode .mission-card,body.dive-mode #run-toggle,body.dive-mode #interact
 .lift-tools button[aria-pressed="true"] { outline: 3px solid #427164; outline-offset: 2px; }
 .lift-meter div { padding: .45rem .6rem; border-radius: .55rem; background: #eaf0df; }
 .lift-meter dd { margin: 0; font-weight: 700; }
+
+/* M11 virtual instruments and measurement journal */
+.lighthouse-panel { display: grid; gap: .75rem; }
+.lighthouse-panel p { margin: 0; }
+.lighthouse-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.lighthouse-actions button { min-height: 44px; }
+.lighthouse-actions [aria-pressed="true"] { background: #185b62; color: #fff; }
+.lighthouse-instrument {
+  display: grid; gap: .55rem; min-width: 0; padding: .8rem;
+  border: 1px solid #bdd4d5; border-radius: .75rem; background: #edf7f6;
+}
+.lighthouse-instrument h3 { margin: 0; }
+.lighthouse-graphic { display: block; width: 100%; height: auto; max-height: 190px; color: #123e46; }
+.lighthouse-graphic text { fill: currentColor; font: 15px system-ui, sans-serif; }
+.lighthouse-optics { max-height: 250px; }
+.lighthouse-reading { font-weight: 700; color: #15535b; }
+.lighthouse-sounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .65rem; }
+.lighthouse-log { margin: 0; display: grid; gap: .4rem .8rem; grid-template-columns: max-content 1fr; }
+.lighthouse-log dt { font-weight: 700; }
+.lighthouse-log dd { margin: 0; min-width: 0; }

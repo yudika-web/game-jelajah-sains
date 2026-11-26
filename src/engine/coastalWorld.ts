@@ -1,3 +1,4 @@
+import { beaconOffsetZ, lighthousePlaces } from '../data/lighthouseContent';
 import {createSeaSurface} from './seaSurface';
 import {divePlaces} from '../data/diving';
 import {pressurePlaces} from '../data/pressureRegion';
@@ -40,7 +41,25 @@ export function buildCoastal({root,box:b,label,npc}:Builder){
  b(.6,.4,.6,'#ecd175',10,0,2);b(.10,.8,.10,'#f4ebca',10,.4,2);
  for(const d of Object.values(coastalDocks)){const ring=new THREE.Mesh(new THREE.RingGeometry(.5,.64,24),new THREE.MeshBasicMaterial({color:'#ffe5a3',side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(d.water.x,-.13,d.water.z);root.add(ring);}
  const boat=buildResearchBoat(root);
- for(const p of coastalPlaces){if(p.id==='coastLestari')continue;if(divePlaces.some(q=>q.id===p.id)){label(p.short,p.x,2.2,p.z,p.id);continue;}if(pressurePlaces.some(q=>q.id===p.id)){label(p.short,p.x,2.15,p.z,p.id);continue;}
+ const [book, station]=lighthousePlaces;
+ b(1.4,.12,.8,'#987654',book.x,.87,book.z-.7);
+ b(.72,.08,.46,'#f6e6b9',book.x,.97,book.z-.7);
+ b(2.0,.13,.85,'#967254',station.x,.9,station.z-.7);
+ b(.45,.35,.34,'#4b777b',station.x-.53,1.12,station.z-.7);
+ b(.4,.5,.1,'#608e9e',station.x+.5,1.17,station.z-.7);
+ for (const p of lighthousePlaces) label(p.short,p.x,2.15,p.z,p.id);
+ // The practice beacon stands directly behind the virtual test bench.
+ const beaconZ=station.z-beaconOffsetZ;
+ b(1.2,.18,.65,'#9e7262',station.x,.09,beaconZ);
+ b(.64,1.65,.6,'#f4e9d1',station.x,.9,beaconZ);
+ b(.77,.25,.64,'#a14e39',station.x,1.19,beaconZ);
+ const beaconMat=new THREE.MeshBasicMaterial({color:'#6b8791'});
+ const beacon=new THREE.Mesh(new THREE.BoxGeometry(.58,.34,.52),beaconMat);
+ beacon.position.set(station.x,1.89,beaconZ);root.add(beacon);
+ b(.9,.15,.74,'#944b3a',station.x,2.12,beaconZ);
+ const glow=new THREE.PointLight('#ffd479',5,4);glow.position.set(station.x,1.9,beaconZ);
+ glow.visible=false;root.add(glow);
+ for(const p of coastalPlaces){if(p.id==='coastLestari'||lighthousePlaces.some(place=>place.id===p.id))continue;if(divePlaces.some(q=>q.id===p.id)){label(p.short,p.x,2.2,p.z,p.id);continue;}if(pressurePlaces.some(q=>q.id===p.id)){label(p.short,p.x,2.15,p.z,p.id);continue;}
   if(!['coastBook','coastNotes'].includes(p.id)){b(.10,1.1,.1,'#897451',p.x,.55,p.z-.7);b(1.4,.6,.10,p.color,p.x,1.25,p.z-.7);}label(p.short,p.x,2.15,p.z,p.id);
   if(['coastBook','coastNotes'].includes(p.id)){b(1.4,.10,.8,'#9f8055',p.x,.85,p.z-.7);b(.7,.08,.5,'#f4e7c8',p.x,.95,p.z-.7);}
  }
@@ -59,5 +78,5 @@ export function buildCoastal({root,box:b,label,npc}:Builder){
  const waves:THREE.Mesh[]=[];const waveGeo=new THREE.BoxGeometry(2,.015,.08),waveMat=new THREE.MeshLambertMaterial({color:'#a3d5ce'});
  for(let i=0;i<9;i++){const m=new THREE.Mesh(waveGeo,waveMat);m.position.set(5+i%3*4,-.14,-11+Math.floor(i/3)*8);root.add(m);waves.push(m);}
  let elapsed=0;
- return{boat,models,update(p:CoastalProgress){root.userData.coastScenario=p.scenario;const h=models.get('hunter')!;h.scale.setScalar(p.scenario?.65:1);h.userData.scenarioOnly=p.scenario;},frame(dt:number,reduced:boolean,state:BoatController){elapsed+=dt;boat.position.set(state.position.x,0,state.position.z);boat.rotation.y=state.yaw;if(!reduced){for(const [i,w]of waves.entries())w.position.x=5+i%3*4+Math.sin(elapsed*.5+i)*.2;for(const [id,m]of models)if(id!=='phyto'&&id!=='zoo')m.rotation.y=Math.sin(elapsed*.6+organismIds.indexOf(id))*.15;}},focus(id:OrganismId,target:THREE.Vector3){target.copy(models.get(id)!.position);target.y-=.6;}};
+ return{boat,models,setBeacon(lit:boolean){beaconMat.color.set(lit?'#ffda79':'#6b8791');glow.visible=lit;},update(p:CoastalProgress){root.userData.coastScenario=p.scenario;const h=models.get('hunter')!;h.scale.setScalar(p.scenario?.65:1);h.userData.scenarioOnly=p.scenario;},frame(dt:number,reduced:boolean,state:BoatController){elapsed+=dt;boat.position.set(state.position.x,0,state.position.z);boat.rotation.y=state.yaw;if(!reduced){for(const [i,w]of waves.entries())w.position.x=5+i%3*4+Math.sin(elapsed*.5+i)*.2;for(const [id,m]of models)if(id!=='phyto'&&id!=='zoo')m.rotation.y=Math.sin(elapsed*.6+organismIds.indexOf(id))*.15;}},focus(id:OrganismId,target:THREE.Vector3){target.copy(models.get(id)!.position);target.y-=.6;}};
 }

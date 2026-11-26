@@ -1,5 +1,7 @@
 # Jelajah Sains
 
+**W05 / M11 — Mercusuar dan Pesan Hilang.** Ukur periode bandul, bandingkan dua frekuensi bunyi, dan arahkan pantulan ke penerima untuk menyalakan penanda. [Panduan dan bukti](docs/lighthouse-m11-review.md) · [Status patch lanjutan](docs/patch-status.md).
+
 **W06 / M10 — Angkat Tandon.** Bandingkan gaya, jarak tarik, dan usaha pada bidang miring dan katrol bergerak. [Panduan dan bukti](docs/lift-m10-review.md) · [Status patch lanjutan](docs/patch-status.md).
 
 **W01 / M09 — Pos Warga Sehat.** Temui Bu Ratri dan uji empat sistem tubuh dalam episode mandiri. [Panduan dan bukti](docs/health-m09-review.md) · [Status patch lanjutan](docs/patch-status.md).
@@ -287,7 +289,7 @@ Kirim dengan penarik virtual: Ke Dermaga Penerima, Berhenti/Lanjutkan atau Kemba
 
 Progres disimpan otomatis ke **IndexedDB `jelajah-sains`, skema 2**, object store `saves`. Dua puluh empat rekaman misi/episode, dompet, penampilan dan wilayah disimpan dalam transaksi yang sama. Memuat ulang menempatkan pemain di pos aman wilayah terakhir, mempertahankan hari, petak, air, data dan hadiah M14, serta memulihkan peralatan M03 dan kendaraan M04 sambil mempertahankan catatan yang sudah disahkan.
 
-**Pengaturan → Ekspor cadangan / Impor cadangan** memakai format **v28**, yang menambahkan M10. Cadangan **v1–v27** tetap didukung dan mempertahankan M10 untuk profil yang sama. Cadangan v1–v26 juga mempertahankan M09. Cadangan v1–v25 juga mempertahankan M08. Cadangan v1–v24 juga mempertahankan M06. Impor v23 memulihkan bukti M05 lama. Cadangan v1–v22 mempertahankan M05 profil yang sama. Versi v1–v21 juga mempertahankan M04. Versi v1–v20 juga mempertahankan M03. Saat mengganti profil melalui konfirmasi, progres mengikuti profil yang dipulihkan. [Panduan versi, impor, dan ekonomi](docs/backup-economy.md).
+**Pengaturan → Ekspor cadangan / Impor cadangan** memakai format **v29**, yang menambahkan M11. Cadangan **v1–v28** mempertahankan M11 untuk profil yang sama. Cadangan v1–v27 juga mempertahankan M10. Cadangan v1–v26 juga mempertahankan M09. Cadangan v1–v25 juga mempertahankan M08. Cadangan v1–v24 juga mempertahankan M06. Impor v23 memulihkan bukti M05 lama. Cadangan v1–v22 mempertahankan M05 profil yang sama. Versi v1–v21 juga mempertahankan M04. Versi v1–v20 juga mempertahankan M03. Saat mengganti profil melalui konfirmasi, progres mengikuti profil yang dipulihkan. [Panduan versi, impor, dan ekonomi](docs/backup-economy.md).
 
 Status sukses tampil setelah transaksi selesai. Bila pembacaan penyimpanan gagal, data lama tidak ditimpa otomatis. Cadangkan sebelum membersihkan browser atau berganti alamat/origin. **Ulangi penyelidikan M01**, **Ulangi Percobaan M14**, dan **Ulangi Latihan Pos Rimba**, dan **Ulangi pengamatan S13** adalah tindakan terpisah dengan konfirmasi masing-masing.
 
@@ -401,7 +403,7 @@ Perjalanan selam W05: **Peta → Persiapan menyelam → Perlengkapan selam → M
 
 Buka ikon koin pada header atau Pengaturan → Dompet. Hadiah baru terlihat setelah transaksi berhasil; total XP bukan saldo koin. Hanya misi lengkap yang terdaftar memberi hadiah. Perlengkapan esensial dan starter lemari tetap gratis. Tahap 08 menambahkan pembelian kosmetik di butik Kota.
 
-Cadangan **v28** menyertakan M10, M09, M08, M06, M05, M04, M03, identitas profil, riwayat hadiah dan pembelian, kepemilikan, serta bukti. Seluruh format **v1–v27** tetap didukung. Cadangan lama tanpa ekonomi mempertahankan dompet aktif dan merekonsiliasi hak yang belum diberikan. Impor profil sama mempertahankan riwayat yang lebih baru; profil berbeda meminta konfirmasi pemulihan utuh, bukan penjumlahan saldo. [Petunjuk lengkap](docs/backup-economy.md).
+Cadangan **v29** menyertakan M11, M10, M09, M08, M06, M05, M04, M03, identitas profil, riwayat hadiah dan pembelian, kepemilikan, serta bukti. Seluruh format **v1–v28** tetap didukung. Cadangan lama tanpa ekonomi mempertahankan dompet aktif dan merekonsiliasi hak yang belum diberikan. Impor profil sama mempertahankan riwayat yang lebih baru; profil berbeda meminta konfirmasi pemulihan utuh, bukan penjumlahan saldo. [Petunjuk lengkap](docs/backup-economy.md).
 
 Skema IndexedDB naik dari **1 ke 2** untuk menolak penulis versi lama yang belum memeriksa revisi. Store/misi lama dipertahankan. Setelah pembaruan, tutup tab versi lama lalu buka ulang alamat yang sama. Gunakan satu tab permainan untuk menyimpan; tab usang diminta muat ulang. Jangan menghapus data browser untuk mengatasi konflik. Nomor skema database berbeda dari versi format cadangan.
 
