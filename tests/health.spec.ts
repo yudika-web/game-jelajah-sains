@@ -79,7 +79,7 @@ test('M09 opens E2 first, resumes after reload and awards once after all four in
   const download=page.waitForEvent('download');
   await tap(page,'export');
   const save=JSON.parse(readFileSync((await (await download).path())!,'utf8'));
-  expect(save.version).toBe(31);
+  expect(save.version).toBe(32);
   expect(Object.keys(save.missions.M09.episodes)).toEqual(['M09-E1','M09-E2','M09-E3','M09-E4']);
   expect(save.missions.M09.episodes['M09-E2'].observations[2].reading).toEqual({cycles:8,seconds:15,perMinute:32});
   expect(save.economy.ledger.map((receipt:{missionId:string})=>receipt.missionId)).toEqual(['M09']);
