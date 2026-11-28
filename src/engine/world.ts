@@ -1,3 +1,4 @@
+import { bodyControlBench } from '../data/bodyControlContent';
 import { healthBench } from '../data/healthContent';
 import { cellLabObstacles } from '../data/cellLab';
 import { cargoFrameDelta } from '../game/cargoMotion';
@@ -443,7 +444,7 @@ export class World {
         this.npcLabels.set(place.id, this.label(place.short, place.x, this.npcLabelPosition.y, place.z, place.id));
       } else this.label(place.id==='observatory'?'Observatorium':place.short, place.x, 2.1, place.z, place.id);
     }
-    this.marketView=buildMarket(s);for(const o of [...marketObstacles, ...cellLabObstacles, healthBench])this.collisionBoxes.push(new THREE.Box3(new THREE.Vector3(o.x-o.width/2,townTableCamera.minY,o.z-o.depth/2),new THREE.Vector3(o.x+o.width/2,townTableCamera.maxY,o.z+o.depth/2)));
+    this.marketView=buildMarket(s);for(const o of [...marketObstacles, ...cellLabObstacles, healthBench, bodyControlBench])this.collisionBoxes.push(new THREE.Box3(new THREE.Vector3(o.x-o.width/2,townTableCamera.minY,o.z-o.depth/2),new THREE.Vector3(o.x+o.width/2,townTableCamera.maxY,o.z+o.depth/2)));
     // Stylized distant hills, all local geometry.
     for (let i = 0; i < 7; i++) {
       const hill = new THREE.Mesh(new THREE.ConeGeometry(8 + i % 3, 9 + i % 4, 4), new THREE.MeshLambertMaterial({ color: i % 2 ? '#97b49a' : '#abc1a2' }));

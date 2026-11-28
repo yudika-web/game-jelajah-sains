@@ -1,6 +1,6 @@
 # Status patch lanjutan Jelajah Sains
 
-Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjutan Misi dan Fitur**. Tahap 00–06 telah diterapkan pada rangkaian cabang pengembangan.
+Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjutan Misi dan Fitur**. Tahap 00–07 telah diterapkan pada rangkaian cabang pengembangan.
 
 | Tahap | Hasil |
 | --- | --- |
@@ -11,12 +11,12 @@ Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjut
 | 04 | M10 Angkat Tandon, bidang miring dan katrol bergerak. [Laporan](lift-m10-review.md) |
 | 05 | M11 Mercusuar dan Pesan Hilang, pengukuran ayunan, frekuensi bunyi, dan pemantulan. [Laporan](lighthouse-m11-review.md) |
 | 06 | M12 Air untuk Laboratorium, model partikel dan pemisahan dua sampel. [Laporan](separation-m12-review.md) |
+| 07 | M15 Pusat Kendali Tubuh, tiga episode mandiri dan hadiah bab. [Laporan](body-control-m15-review.md) |
 
-## 14 tahap tersisa
+## 13 tahap tersisa
 
 | Tahap | Pekerjaan yang belum diterapkan |
 | --- | --- |
-| 07 | **M15 Pusat Kendali Tubuh**. Episode saraf dan indra, reproduksi manusia, serta homeostasis. |
 | 08 | **M18 Misteri Bengkel Berkarat**. Kendalikan variabel korosi, amati indikator reaksi, dan bandingkan laju. |
 | 09 | **M19 Benih dan Fermentasi**. Model peluang satu sifat dan fermentasi pangan dengan pembanding. |
 | 10 | **Fondasi simulasi lingkungan**. Audit model terkait dan buat skenario air kebun, limpasan saluran, serta pasokan energi. |

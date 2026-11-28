@@ -10,6 +10,7 @@ export interface CoinRule {
 /** Register only implemented missions. Episodes deliberately have no coin rule. */
 export const coinRules:readonly CoinRule[]=[
  {id:'M01',name:'Detektif Air Kota',kind:'main',coins:100,ruleVersion:1,records:['M01']},
+ {id:'M15',name:'Pusat Kendali Tubuh',kind:'main',coins:100,ruleVersion:1,records:['M15']},
  {id:'M12',name:'Air untuk Laboratorium',kind:'main',coins:100,ruleVersion:1,records:['M12']},
  {id:'M11',name:'Mercusuar dan Pesan Hilang',kind:'main',coins:100,ruleVersion:1,records:['M11']},
  {id:'M10',name:'Angkat Tandon',kind:'main',coins:100,ruleVersion:1,records:['M10']},
