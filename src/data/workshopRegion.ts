@@ -1,3 +1,4 @@
+import { separationPlaces } from './separationContent';
 import { liftBench, liftPlaces } from './liftContent';
 import {environmentObstacles} from './environmentLayout';
 import {hydraulicPlaces,hydraulicObstacles} from './hydraulicRegion';
@@ -8,6 +9,7 @@ import type { NavigationArea } from '../engine/navigation';
 export const workshopPlaces:Place[]=[
  {id:'geoTerminal',name:'Terminal kunjungan Geopark',short:'Ke Geopark',action:'Berangkat',x:8,z:15,color:'#688b8d'},
  ...liftPlaces,
+ ...separationPlaces,
  ...hydraulicPlaces,
  ...energyPlaces,
  ...electromagnetPlaces,

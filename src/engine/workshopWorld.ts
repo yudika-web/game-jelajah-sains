@@ -50,7 +50,17 @@ export function buildWorkshop({root,box:b,label,npc}:Builder):WorkshopView {
     b(.32,.27,.30,'#759da0',x+.80,1.05,z);
    }else if(p.id!=='circuitBoard'){
     b(1.5,.13,.65,'#ac9069',p.x,.84,p.z-.7);for(const dx of [-.55,.55])b(.12,.8,.12,'#7f7057',p.x+dx,.4,p.z-.7);
-    if(p.id==='circuitBook'||p.id==='faultNotes'||p.id==='liftBook'){b(.6,.1,.44,p.color,p.x,.98,p.z-.7);b(.50,.05,.4,'#fff0cb',p.x,1.05,p.z-.7);}
+    if(p.id==='circuitBook'||p.id==='faultNotes'||p.id==='liftBook'||p.id==='separationBook'){b(.6,.1,.44,p.color,p.x,.98,p.z-.7);b(.50,.05,.4,'#fff0cb',p.x,1.05,p.z-.7);}
+    if(p.id==='particleBench'){
+     b(1.08,.06,.42,'#d5dfdc',p.x,.94,p.z-.7);
+     for(const [i,tint] of ['#cc976e','#b4add4','#9cc3cf'].entries())k.cylinder(.09,.17,tint,p.x+(i-1)*.31,1.05,p.z-.7);
+    }
+    if(p.id==='separationBench'){
+     b(.33,.32,.32,'#98c3ca',p.x-.45,1.07,p.z-.7);
+     k.cylinder(.16,.28,'#cadac9',p.x,1.05,p.z-.7);
+     b(.36,.11,.39,'#877666',p.x+.45,.97,p.z-.7);
+     b(.32,.065,.30,'#d9e5e3',p.x+.45,1.05,p.z-.7);
+    }
     if(p.id==='componentRack'){b(1.5,1.8,.28,'#9c7d55',p.x,1.4,p.z-.8);for(const y of [1,1.5,2])b(1.5,.1,.6,'#d7bb83',p.x,y,p.z-.65);for(const x of [-.4,0,.4])b(.12,.08,.4,'#d6ac4d',p.x+x,1.6,p.z-.6);}
     if(p.id==='circuitSource'){b(.65,.45,.4,'#b69a53',p.x,1.13,p.z-.7);label('3 V DC',p.x,1.65,p.z-.7,p.id);}
     if(p.id==='circuitSwitch')b(.65,.14,.35,'#587b7b',p.x,.98,p.z-.7);
