@@ -1,3 +1,4 @@
+import { parseRestoration } from './restorationMission';
 import { parseSeeds } from './seedsMission';
 import { parseCorrosion } from './corrosionMission';
 import { parseBodyControl } from './bodyControlMission';
@@ -38,7 +39,7 @@ export const missionRecords = {
  'M17-E3':{property:'M17E3',parse:parseEnergy}, S16:{property:'S16',parse:parseCoastal},
  'M16-E1':{property:'M16E1',parse:parsePressure}, 'M16-E2':{property:'M16E2',parse:parseHydraulic},
  'M16-E3':{property:'M16E3',parse:parseSolid}, 'M16-E4':{property:'M16E4',parse:parsePontoon},
- M19:{property:'M19',parse:parseSeeds}, M18:{property:'M18',parse:parseCorrosion}, M15:{property:'M15',parse:parseBodyControl}, M12:{property:'M12',parse:parseSeparation}, M11:{property:'M11',parse:parseLighthouse}, M10:{property:'M10',parse:parseLift}, M09:{property:'M09',parse:parseHealth}, M08:{property:'M08',parse:parseCell}, M06:{property:'M06',parse:parseForestFood}, M05:{property:'M05',parse:parseAlbum}, M04:{property:'M04',parse:parseCargo}, M03:{property:'M03',parse:parseGreenhouse}, M13:{property:'M13',parse:parseGeo}, M07:{property:'M07',parse:parseSpace}, M02:{property:'M02',parse:parseMarket},
+ M20:{property:'M20',parse:parseRestoration}, M19:{property:'M19',parse:parseSeeds}, M18:{property:'M18',parse:parseCorrosion}, M15:{property:'M15',parse:parseBodyControl}, M12:{property:'M12',parse:parseSeparation}, M11:{property:'M11',parse:parseLighthouse}, M10:{property:'M10',parse:parseLift}, M09:{property:'M09',parse:parseHealth}, M08:{property:'M08',parse:parseCell}, M06:{property:'M06',parse:parseForestFood}, M05:{property:'M05',parse:parseAlbum}, M04:{property:'M04',parse:parseCargo}, M03:{property:'M03',parse:parseGreenhouse}, M13:{property:'M13',parse:parseGeo}, M07:{property:'M07',parse:parseSpace}, M02:{property:'M02',parse:parseMarket},
 } as const;
 export type RecordId=keyof typeof missionRecords;
 export function missionEntries(game:GameState):[RecordId,unknown][] {

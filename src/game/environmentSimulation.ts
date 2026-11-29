@@ -49,16 +49,20 @@ export function environmentReading(id: EnvironmentId, stored: number, action: En
       return waterBalance(stored, change ? doses.A : 0, 150, capacity);
     case 'runoff':
       return waterBalance(stored, 8000 * interval, flowBalance(change ? 'clear' : 'blocked').irrigation * interval, capacity);
-    case 'energySupply': {
-      const source = energyFromPower(sourcePower('solar', 'cloudy'), interval);
-      const demand = energyFromPower(change ? 2 : energyConfig.loadW, interval);
-      const balance = energyBalance(source, stored, demand, true, capacity);
-      return {
-        stored: balance.finalMWh, input: balance.sourceMWh, released: balance.servedMWh,
-        unmet: balance.unmetMWh, excess: balance.surplusMWh,
-      };
-    }
+    case 'energySupply':
+      return stationEnergyReading(stored, change ? 2 : energyConfig.loadW);
   }
+}
+
+export function stationEnergyReading(stored: number, loadW: number): EnvironmentReading {
+  const { interval, capacity } = environmentScenarios.energySupply;
+  const source = energyFromPower(sourcePower('solar', 'cloudy'), interval);
+  const demand = energyFromPower(loadW, interval);
+  const balance = energyBalance(source, stored, demand, true, capacity);
+  return {
+    stored: balance.finalMWh, input: balance.sourceMWh, released: balance.servedMWh,
+    unmet: balance.unmetMWh, excess: balance.surplusMWh,
+  };
 }
 
 export const storedValue = (id: EnvironmentId, run?: EnvironmentRun) =>

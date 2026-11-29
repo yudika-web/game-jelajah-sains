@@ -1,6 +1,6 @@
 # Status patch lanjutan Jelajah Sains
 
-Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjutan Misi dan Fitur**. Tahap 00–10 telah diterapkan pada rangkaian cabang pengembangan.
+Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjutan Misi dan Fitur**. Tahap 00–11 telah diterapkan pada rangkaian cabang pengembangan.
 
 | Tahap | Hasil |
 | --- | --- |
@@ -15,12 +15,12 @@ Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjut
 | 08 | M18 Misteri Bengkel Berkarat, indikator reaksi dan laju korosi terkontrol. [Laporan](corrosion-m18-review.md) |
 | 09 | M19 Benih dan Fermentasi, peluang satu sifat dan pembanding adonan. [Laporan](seeds-m19-review.md) |
 | 10 | Fondasi simulasi lingkungan. Tiga skenario, pratinjau, riwayat tersimpan, dan indikator 3D. [Audit dan bukti](environment-stage-10-review.md) |
+| 11 | M20 Pulihkan Wilayah Jelajah, audit tiga indikator, paket awal kelas, dan proyek dua intervensi. [Laporan](restoration-m20-review.md) |
 
-## 10 tahap tersisa
+## 9 tahap tersisa
 
 | Tahap | Pekerjaan yang belum diterapkan |
 | --- | --- |
-| 11 | **M20 Pulihkan Wilayah Jelajah**. Proyek audit sampah, air, dan energi dengan dua intervensi serta data awal dan akhir. |
 | 12 | **S01–S06 di Kota dan Kebun**. Pengukuran, wadah es, pencernaan, titik tanam, perawatan hewan, dan kompos. |
 | 13 | **S07–S12 di Rimba dan Bengkel**. Ciri organisme, penyebaran biji, restorasi, roda gerobak, magnet, dan bidang miring. |
 | 14 | **S17–S21 di Pesisir dan Geopark**. Tekanan, cahaya bawah air, batuan, pemuaian rel, dan kesiapsiagaan. |

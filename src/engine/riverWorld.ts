@@ -3,6 +3,7 @@ import {buildPool} from './poolWorld';
 import type {BuoyancyTrial} from '../game/buoyancyTrial';
 import { buildIrrigation,type IrrigationView } from './boatWorld';
 import * as THREE from 'three';
+import { wasteAuditPlace } from '../data/restorationContent';
 import { riverPlaces } from '../data/riverRegion';
 import { fishGroups, type FishGroup } from '../data/riverContent';
 import type { PlaceId } from '../data/content';
@@ -54,6 +55,13 @@ export function buildRiver({root,box:b,label,npc}:Builder):RiverView {
   }
   for(let i=0;i<4;i++){env.cylinder(.018,1.7,'#785d42',-2.5+i*.32,1.3,7.4,0,.08);env.box(.06,.28,.06,'#c7a35a',-2.5+i*.32,.63,7.4);}
   for(const x of [3,6,9])for(const z of [-8.6,-5.4])env.box(.11,1.1,.11,'#7c6449',x,-.30,z,.50,0,.20);
+  const auditZ=wasteAuditPlace.z-.7;
+  env.box(1.5,.15,.7,'#a08058',wasteAuditPlace.x,.85,auditZ);
+  for(const dx of [-.57,.57])env.box(.13,.78,.35,'#756346',wasteAuditPlace.x+dx,.4,auditZ);
+  for(const [dx,color] of [[-.38,'#88624f'],[.38,'#598576']] as const){
+   env.box(.53,.19,.42,color,wasteAuditPlace.x+dx,1,auditZ);
+   env.box(.31,.04,.25,'#e0d19f',wasteAuditPlace.x+dx,1.12,auditZ);
+  }
   env.finish();
   b(2,.14,1,'#a08058',-6,.84,-6.7);for(const x of [-6.8,-5.2])b(.12,.8,.12,'#756346',x,.4,-6.7);
   b(.65,.06,.5,'#f1e5bd',-6,.96,-6.7);b(.8,.025,.10,'#dfbd62',-6,1,-6.3);

@@ -95,7 +95,7 @@ test('M19 completes after both independent proofs and preserves the single rewar
   expect(rewarded.grants.map(grant => grant.missionId)).toEqual(['M19']);
   expect(reconcileCoins(rewarded.economy, final, 'mission-completion').grants).toHaveLength(0);
   const backup = makeBackup({ ...final, economy: rewarded.economy });
-  expect(backup.version).toBe(34);
+  expect(backup.version).toBe(35);
   expect(importBackup(backup, initialGame()).game.M19).toEqual(complete);
   const blank = makeBackup(initialGame());
   const { M19: omitted, ...missions } = blank.missions;
