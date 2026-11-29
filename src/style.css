@@ -676,3 +676,32 @@ body[data-mode='ifp'] .m15-option { font-size: 1.06rem; }
 .m18-definitions { margin: 0; display: grid; gap: .45rem .7rem; grid-template-columns: max-content 1fr; }
 .m18-definitions dt { font-weight: 700; }
 .m18-definitions dd { margin: 0; }
+
+.m19-panel, .m19-form, .m19-box { display: grid; gap: .65rem; }
+.m19-panel p, .m19-panel figure, #panel-content .m19-panel h3 { margin: 0; }
+.m19-panel button, .m19-panel select { min-height: 44px; }
+.m19-panel :focus-visible { outline: 3px solid #366e99; outline-offset: 2px; }
+.m19-actions, .m19-choices, .m19-flowers { display: flex; flex-wrap: wrap; gap: .5rem; }
+.m19-choices > label {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .6rem;
+  min-height: 44px; padding: .35rem .65rem; border: 1px solid #c5d5d3; border-radius: .5rem; cursor: pointer;
+}
+.m19-panel input { accent-color: #386e63; }
+.m19-form fieldset, .m19-box { margin: 0; padding: .65rem; min-width: 0; border: 1px solid #c5d5d3; border-radius: .6rem; }
+.m19-box { background: #eef4f0; }
+.m19-parents, .m19-figures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.m19-parents label, .m19-select { display: grid; gap: .35rem; }
+.m19-panel select { width: 100%; }
+.m19-figures figure { padding: .35rem; text-align: center; background: #e4eeea; border-radius: .5rem; }
+.m19-figures svg { display: block; width: 100%; height: auto; max-height: 88px; margin: auto; }
+.m19-flowers span { padding: .28rem .5rem; border: 1px solid #6f607e; text-align: center; border-radius: 1rem; }
+.m19-flowers .purple { background: #76528c; color: white; }
+.m19-flowers .pale { background: #fffdfa; color: #39303c; }
+.m19-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.m19-table caption { text-align: left; font-weight: 700; padding: .25rem 0; }
+.m19-table tr > * { text-align: left; border-bottom: 1px solid #cad9d5; padding: .3rem .24rem; }
+.m19-punnett { max-width: 19rem; }
+.m19-punnett tr > * { text-align: center; }
+.m19-definitions { display: grid; grid-template-columns: max-content 1fr; gap: .45rem .65rem; margin: 0; }
+.m19-definitions dt { font-weight: 700; }
+.m19-definitions dd { margin: 0; }

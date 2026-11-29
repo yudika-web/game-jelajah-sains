@@ -2,6 +2,7 @@ import {isGreenhousePlace} from '../data/greenhouseRegion';
 import {EnvironmentKit} from './environmentKit';
 import * as THREE from 'three';
 import { environmentDimensions } from './characterConfig';
+import { seedsPlaces } from '../data/seedsContent';
 import { gardenPlaces } from '../data/regions';
 import { heightsAt, type GardenProgress, type Group } from '../game/gardenMission';
 import type { PlaceId } from '../data/content';
@@ -88,6 +89,18 @@ export function buildGarden({root, box: b, label, npc}: Builder): GardenView {
   for(const y of [.4,1.05,1.65]){env.box(2.2,.10,1.2,'#b69763',5,y,5.8);for(const x of [4.4,5,5.6])env.box(.42,.27,.44,'#b68a51',x,y+.19,5.8);}
   env.sign('BENIH & ALAT PINJAMAN',5,2.03,6.1,2.8);
   for(const id of ['gardenBook','fairNotes'] as const){const p=gardenPlaces.find(p=>p.id===id)!;env.book(id,p.x,p.z-.6,p.color,id==='fairNotes');}
+  for(const p of seedsPlaces){
+    const z=p.z-.75;
+    if(p.id==='seedsBook'){env.book(p.id,p.x,z,p.color);continue;}
+    env.box(1.5,.12,.7,'#aa8155',p.x,top-.06,z);
+    for(const dx of [-.58,.58])env.box(.13,top-.12,.2,'#886a4b',p.x+dx,(top-.12)/2,z);
+    if(p.id==='inheritanceBench'){
+      env.box(.9,.07,.5,'#f3e7bf',p.x,top+.04,z);
+      for(const [i,color] of ['#8666a1','#f3e7bf','#8666a1'].entries())env.box(.14,.13,.14,color,p.x+(i-1)*.31,top+.13,z);
+    }else{
+      for(const dx of [-.26,.26])env.cylinder(.19,.24,'#cead72',p.x+dx,top+.13,z);
+    }
+  }
   env.finish();
   for(const p of gardenPlaces) {
     if (isGreenhousePlace(p.id)) continue;

@@ -124,7 +124,7 @@ test('M15 keeps independent evidence, accessible touch controls and one chapter 
   const download = page.waitForEvent('download');
   await tap(page, 'export');
   const saved = JSON.parse(readFileSync((await (await download).path())!, 'utf8'));
-  expect(saved.version).toBe(32);
+  expect(saved.version).toBe(33);
   expect(saved.missions.M15.explained).toEqual(['M15-E2', 'M15-E1', 'M15-E3']);
   expect(saved.missions.M15.reward).toBe(100);
   expect(saved.missions.M09.completed).toBe(false);
