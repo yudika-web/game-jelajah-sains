@@ -1,3 +1,4 @@
+import { environmentObstacle, environmentScenarios } from './environmentScenarios';
 import { corrosionPlaces } from './corrosionContent';
 import { separationPlaces } from './separationContent';
 import { liftBench, liftPlaces } from './liftContent';
@@ -10,6 +11,7 @@ import type { NavigationArea } from '../engine/navigation';
 export const workshopPlaces:Place[]=[
  {id:'geoTerminal',name:'Terminal kunjungan Geopark',short:'Ke Geopark',action:'Berangkat',x:8,z:15,color:'#688b8d'},
  ...liftPlaces,
+ environmentScenarios.energySupply.place,
  ...separationPlaces,
  ...corrosionPlaces,
  ...hydraulicPlaces,
@@ -29,9 +31,9 @@ export const workshopPlaces:Place[]=[
 ];
 export const workshopNavigation:NavigationArea={bounds:{minX:-17,maxX:33,minZ:-32,maxZ:36},obstacles:[
  ...environmentObstacles.workshop, {x:-11,z:-11,width:8,depth:5}, {x:10,z:-12,width:7,depth:5},
- ...hydraulicObstacles, liftBench,
+ ...hydraulicObstacles, liftBench, environmentObstacle('energySupply'),
  ...energyObstacles,
  ...electromagnetObstacles,
- ...workshopPlaces.filter(p=>p.id!=='workshopTownGate'&&p.id!=='liftBench'&&!electromagnetPlaces.includes(p)&&!energyPlaces.includes(p)&&!hydraulicPlaces.includes(p)).map(p=>p.id==='bima'?{x:p.x,z:p.z,width:.6,depth:.6}:p.id==='circuitBoard'?{x:p.x,z:1.9,width:5,depth:2.2}:{x:p.x,z:p.z-.7,width:1.5,depth:.65}),
+ ...workshopPlaces.filter(p=>p.id!=='workshopTownGate'&&p.id!=='liftBench'&&p.id!=='energySupplyModel'&&!electromagnetPlaces.includes(p)&&!energyPlaces.includes(p)&&!hydraulicPlaces.includes(p)).map(p=>p.id==='bima'?{x:p.x,z:p.z,width:.6,depth:.6}:p.id==='circuitBoard'?{x:p.x,z:1.9,width:5,depth:2.2}:{x:p.x,z:p.z-.7,width:1.5,depth:.65}),
  ...[[-15,13],[-15,-2],[15,12],[15,2]].map(([x,z])=>({x,z,width:.5,depth:.5})),
 ]};

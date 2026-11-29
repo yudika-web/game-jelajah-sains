@@ -48,7 +48,7 @@ export function buildWorkshop({root,box:b,label,npc}:Builder):WorkshopView {
     b(1.38,.07,.13,'#618982',x+.80,1.61,z);
     k.cylinder(.13,.052,'#b9a06b',x+.80,1.44,z,Math.PI/2);
     b(.32,.27,.30,'#759da0',x+.80,1.05,z);
-   }else if(p.id!=='circuitBoard'){
+   }else if(p.id!=='circuitBoard'&&p.id!=='energySupplyModel'){
     b(1.5,.13,.65,'#ac9069',p.x,.84,p.z-.7);for(const dx of [-.55,.55])b(.12,.8,.12,'#7f7057',p.x+dx,.4,p.z-.7);
     if(p.id==='circuitBook'||p.id==='faultNotes'||p.id==='liftBook'||p.id==='separationBook'||p.id==='corrosionBook'){b(.6,.1,.44,p.color,p.x,.98,p.z-.7);b(.50,.05,.4,'#fff0cb',p.x,1.05,p.z-.7);}
     if(p.id==='particleBench'){

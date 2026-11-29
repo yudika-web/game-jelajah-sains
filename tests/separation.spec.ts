@@ -111,7 +111,7 @@ test('M12 classifies particles and explains two valid separations after a checkp
   const download = page.waitForEvent('download');
   await tap(page, 'export');
   const save = JSON.parse(readFileSync((await (await download).path())!, 'utf8'));
-  expect(save.version).toBe(33);
+  expect(save.version).toBe(34);
   expect(save.missions.M12).toMatchObject({ completed: true, reward: 100 });
   expect(save.missions.M12.records.sandAndSalt).toMatchObject({ method: 'filter', reading: { dissolvedSaltG: 4, collectedSandG: 8 } });
   expect(save.missions.M12.records.saltwater).toMatchObject({ method: 'evaporate', reading: { vaporG: 100, solidSaltG: 4 } });

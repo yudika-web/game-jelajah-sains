@@ -1,3 +1,6 @@
+import { buildEnvironmentStation } from './environmentStation';
+import { environmentIds, environmentScenarios } from '../data/environmentScenarios';
+import { initialEnvironment, storedValue, type EnvironmentProgress } from '../game/environmentSimulation';
 import { bodyControlBench } from '../data/bodyControlContent';
 import { healthBench } from '../data/healthContent';
 import { cellLabObstacles } from '../data/cellLab';
@@ -169,6 +172,23 @@ export class World {
   onArrive: (() => void) | null = null;
   onUpdate: (near: PlaceId | null) => void = () => {};
   region: RegionId = 'town';
+  private environmentStation: ReturnType<typeof buildEnvironmentStation> | null = null;
+  private environmentProgress = initialEnvironment();
+  setEnvironment(progress: EnvironmentProgress) {
+    this.environmentProgress = progress;
+    const station = this.environmentStation;
+    if (!station) {
+      delete this.canvas.dataset.environmentModel;
+      delete this.canvas.dataset.environmentStored;
+      delete this.canvas.dataset.environmentFill;
+      return;
+    }
+    const value = storedValue(station.id, progress.runs[station.id]);
+    this.canvas.dataset.environmentModel = station.id;
+    this.canvas.dataset.environmentStored = String(value);
+    this.canvas.dataset.environmentFill = String(station.update(value));
+  }
+
   private regionRoot = Object.assign(new THREE.Group(),{name:'active-region'});private regionDisposals=0;
   swimming=false;private swimDistance=0;
   onSwimPractice:()=>void=()=>{};onBuoyancyFrame:(dt:number,active:boolean)=>void=()=>{};private buoyancyTrial:BuoyancyTrial|null=null;
@@ -528,6 +548,9 @@ export class World {
       }});
       this.rimbaView.update(this.rimbaProgress);
     }
+    const environmentId = environmentIds.find(id => environmentScenarios[id].region === region);
+    this.environmentStation = environmentId ? buildEnvironmentStation(this.regionRoot, environmentId) : null;
+    this.setEnvironment(this.environmentProgress);
     if(region==='garden') this.collisionBoxes.push(new THREE.Box3(new THREE.Vector3(-2.2,0,15.7),new THREE.Vector3(2.2,4.2,16.3)));
     if(fromGate&&region==='river'&&previous==='coast')this.boat.recover();
     if(region!=='town')this.ambientView=buildRegionalEnvironment(region==='space'?this.spaceInterior!:this.regionRoot,region);

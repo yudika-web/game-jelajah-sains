@@ -1,5 +1,7 @@
 # Jelajah Sains
 
+**Pratinjau simulasi lingkungan.** Buka **Pengaturan → Pratinjau skenario kelas** atau datangi model di Kebun, Sungai, dan Bengkel. Bandingkan satu perubahan pada cadangan air, tinggi genangan, atau energi. [Audit, panduan, dan bukti](docs/environment-stage-10-review.md) · [Status patch lanjutan](docs/patch-status.md).
+
 **W02 / M19 — Benih dan Fermentasi.** Prediksi peluang warna bunga, bandingkan tiga sampel, lalu uji adonan dengan dan tanpa ragi dalam simulasi. [Panduan dan bukti](docs/seeds-m19-review.md) · [Status patch lanjutan](docs/patch-status.md).
 
 **W06 / M18 — Misteri Bengkel Berkarat.** Atur sepasang kupon besi, ubah satu faktor, lalu bandingkan laju korosi dan amati tanda reaksi. [Panduan dan bukti](docs/corrosion-m18-review.md) · [Status patch lanjutan](docs/patch-status.md).
@@ -297,7 +299,7 @@ Kirim dengan penarik virtual: Ke Dermaga Penerima, Berhenti/Lanjutkan atau Kemba
 
 Progres disimpan otomatis ke **IndexedDB `jelajah-sains`, skema 2**, object store `saves`. Dua puluh empat rekaman misi/episode, dompet, penampilan dan wilayah disimpan dalam transaksi yang sama. Memuat ulang menempatkan pemain di pos aman wilayah terakhir, mempertahankan hari, petak, air, data dan hadiah M14, serta memulihkan peralatan M03 dan kendaraan M04 sambil mempertahankan catatan yang sudah disahkan.
 
-**Pengaturan → Ekspor cadangan / Impor cadangan** memakai format **v33**, yang menambahkan M19. Cadangan **v1–v32** mempertahankan M19 untuk profil yang sama. Cadangan v1–v31 juga mempertahankan M18. Cadangan v1–v30 juga mempertahankan M15. Cadangan v1–v29 juga mempertahankan M12. Cadangan v1–v28 juga mempertahankan M11. Cadangan v1–v27 juga mempertahankan M10. Cadangan v1–v26 juga mempertahankan M09. Cadangan v1–v25 juga mempertahankan M08. Cadangan v1–v24 juga mempertahankan M06. Impor v23 memulihkan bukti M05 lama. Cadangan v1–v22 mempertahankan M05 profil yang sama. Versi v1–v21 juga mempertahankan M04. Versi v1–v20 juga mempertahankan M03. Saat mengganti profil melalui konfirmasi, progres mengikuti profil yang dipulihkan. [Panduan versi, impor, dan ekonomi](docs/backup-economy.md).
+**Pengaturan → Ekspor cadangan / Impor cadangan** memakai format **v34**, yang menambahkan catatan simulasi lingkungan. Cadangan **v1–v33** mempertahankan simulasi lingkungan untuk profil yang sama. Cadangan v1–v32 juga mempertahankan M19. Cadangan v1–v31 juga mempertahankan M18. Cadangan v1–v30 juga mempertahankan M15. Cadangan v1–v29 juga mempertahankan M12. Cadangan v1–v28 juga mempertahankan M11. Cadangan v1–v27 juga mempertahankan M10. Cadangan v1–v26 juga mempertahankan M09. Cadangan v1–v25 juga mempertahankan M08. Cadangan v1–v24 juga mempertahankan M06. Impor v23 memulihkan bukti M05 lama. Cadangan v1–v22 mempertahankan M05 profil yang sama. Versi v1–v21 juga mempertahankan M04. Versi v1–v20 juga mempertahankan M03. Saat mengganti profil melalui konfirmasi, progres mengikuti profil yang dipulihkan. [Panduan versi, impor, dan ekonomi](docs/backup-economy.md).
 
 Status sukses tampil setelah transaksi selesai. Bila pembacaan penyimpanan gagal, data lama tidak ditimpa otomatis. Cadangkan sebelum membersihkan browser atau berganti alamat/origin. **Ulangi penyelidikan M01**, **Ulangi Percobaan M14**, dan **Ulangi Latihan Pos Rimba**, dan **Ulangi pengamatan S13** adalah tindakan terpisah dengan konfirmasi masing-masing.
 
@@ -411,7 +413,7 @@ Perjalanan selam W05: **Peta → Persiapan menyelam → Perlengkapan selam → M
 
 Buka ikon koin pada header atau Pengaturan → Dompet. Hadiah baru terlihat setelah transaksi berhasil; total XP bukan saldo koin. Hanya misi lengkap yang terdaftar memberi hadiah. Perlengkapan esensial dan starter lemari tetap gratis. Tahap 08 menambahkan pembelian kosmetik di butik Kota.
 
-Cadangan **v33** menyertakan M19, M18, M15, M12, M11, M10, M09, M08, M06, M05, M04, M03, identitas profil, riwayat hadiah dan pembelian, kepemilikan, serta bukti. Seluruh format **v1–v32** tetap didukung. Cadangan lama tanpa ekonomi mempertahankan dompet aktif dan merekonsiliasi hak yang belum diberikan. Impor profil sama mempertahankan riwayat yang lebih baru; profil berbeda meminta konfirmasi pemulihan utuh, bukan penjumlahan saldo. [Petunjuk lengkap](docs/backup-economy.md).
+Cadangan **v34** menyertakan simulasi lingkungan, M19, M18, M15, M12, M11, M10, M09, M08, M06, M05, M04, M03, identitas profil, riwayat hadiah dan pembelian, kepemilikan, serta bukti. Seluruh format **v1–v33** tetap didukung. Cadangan lama tanpa ekonomi mempertahankan dompet aktif dan merekonsiliasi hak yang belum diberikan. Impor profil sama mempertahankan riwayat yang lebih baru; profil berbeda meminta konfirmasi pemulihan utuh, bukan penjumlahan saldo. [Petunjuk lengkap](docs/backup-economy.md).
 
 Skema IndexedDB naik dari **1 ke 2** untuk menolak penulis versi lama yang belum memeriksa revisi. Store/misi lama dipertahankan. Setelah pembaruan, tutup tab versi lama lalu buka ulang alamat yang sama. Gunakan satu tab permainan untuk menyimpan; tab usang diminta muat ulang. Jangan menghapus data browser untuk mengatasi konflik. Nomor skema database berbeda dari versi format cadangan.
 

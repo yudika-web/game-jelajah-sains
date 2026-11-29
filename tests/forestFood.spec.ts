@@ -117,7 +117,7 @@ test('M06 walks safe IFP routes, corrects the food web and resumes the simulatio
   const download = page.waitForEvent('download');
   await tap(page, 'export');
   const backup = JSON.parse(readFileSync((await (await download).path())!, 'utf8'));
-  expect(backup.version).toBe(33);
+  expect(backup.version).toBe(34);
   expect(backup.missions.M06.results.after.preyIndex).toBe(12);
   expect(backup.missions.M05.accepted).toBe(false);
   expect(backup.missions['W03-LOG01'].accepted).toBe(false);
