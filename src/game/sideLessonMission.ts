@@ -23,6 +23,10 @@ export function initialSideLessons(): SideLessonRecords {
   return Object.fromEntries(sideLessonIds.map(id => [id, initialSideLesson(id)])) as SideLessonRecords;
 }
 
+export function sideLessonRecords(game: SideLessonRecords): SideLessonRecords {
+  return Object.fromEntries(sideLessonIds.map(id => [id, game[id]])) as SideLessonRecords;
+}
+
 function expectedAnswers(id: SideLessonId) {
   return sideLessons[id].tasks.map(task => task.kind === 'observe' ? null : task.answer);
 }

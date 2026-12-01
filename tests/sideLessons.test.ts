@@ -41,7 +41,7 @@ test('S05 is independent of clock, reload, and other missions and keeps the firs
   const partial = record(record(accept('S05')));
   const backup = makeBackup({ ...initial, S05: partial, world: { region: 'garden', activeMission: 'S05' } });
   const resumed = importBackup(backup, initial).game;
-  expect(backup.version).toBe(36);
+  expect(backup.version).toBe(37);
   expect(resumed.S05).toEqual(partial);
   expect(resumed.world.activeMission).toBe('S05');
   expect(resumed.M14).toEqual(initial.M14);
@@ -58,7 +58,7 @@ test('S05 is independent of clock, reload, and other missions and keeps the firs
   expect(reconcileCoins(earned.economy, { ...resumed, S05: replayed }, 'mission-completion').grants).toEqual([]);
 });
 
-test('v35 preserves each local side mission, and stale v36 or an invalid receipt cannot remove earned XP', () => {
+test('v35 preserves each local side mission, and stale v37 or an invalid receipt cannot remove earned XP', () => {
   const current = { ...initialGame(), S01: finish(accept('S01')), S06: record(accept('S06')) };
   const newest = reconcileCoins(newEconomy(), current, 'mission-completion').economy;
   const old = makeBackup(initialGame());
@@ -82,4 +82,19 @@ test.each(sideLessonIds)('%s activity stations have walkable approaches from spa
     const target = region.places.find(item => item.id === place)!;
     expect(findPath(region.spawn, { x: target.x, z: target.z + 1.4 }, region.navigation).length, place).toBeGreaterThan(0);
   }
+});
+
+test('v36 restores Kota and Kebun and preserves local Rimba and Bengkel sessions', () => {
+  const current = { ...initialGame(), S07: finish(accept('S07')), S10: record(accept('S10')) };
+  const older = makeBackup({ ...initialGame(), S03: finish(accept('S03')) });
+  const missions: Partial<typeof older.missions> = { ...older.missions };
+  for (const id of ['S07', 'S08', 'S09', 'S10', 'S11', 'S12'] as const) delete missions[id];
+  const v36 = { ...older, version: 36, missions };
+  const restored = importBackup(v36, current).game;
+
+  expect(restored.S07).toEqual(current.S07);
+  expect(restored.S10).toEqual(current.S10);
+  expect(restored.S03).toEqual(older.missions.S03);
+  expect(importBackup(makeBackup(restored), initialGame()).game).toEqual(restored);
+  expect(() => importBackup({ ...v36, version: 37 }, current)).toThrow('S07');
 });

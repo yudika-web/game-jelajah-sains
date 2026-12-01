@@ -1,4 +1,5 @@
-import { parseSideLesson } from './sideLessonMission';
+import { sideLessonIds, type SideLessonId } from '../data/sideLessons';
+import { parseSideLesson, type SideLessonProgress } from './sideLessonMission';
 import { parseRestoration } from './restorationMission';
 import { parseSeeds } from './seedsMission';
 import { parseCorrosion } from './corrosionMission';
@@ -31,14 +32,13 @@ import {parseSpace} from './spaceMission';
 import {parseMarket} from './marketMission';
 import type {GameState} from './gameState';
 
+const sideRecords = Object.fromEntries(sideLessonIds.map(id => [id, {
+ property: id, parse: (raw: unknown) => parseSideLesson(raw, id),
+}])) as { [Id in SideLessonId]: { property: Id; parse: (raw: unknown) => SideLessonProgress } };
+
 /** Existing parsers remain the authority for evidence, including replayed XP proofs. */
 export const missionRecords = {
- S01:{property:'S01',parse:(raw:unknown)=>parseSideLesson(raw,'S01')},
- S02:{property:'S02',parse:(raw:unknown)=>parseSideLesson(raw,'S02')},
- S03:{property:'S03',parse:(raw:unknown)=>parseSideLesson(raw,'S03')},
- S04:{property:'S04',parse:(raw:unknown)=>parseSideLesson(raw,'S04')},
- S05:{property:'S05',parse:(raw:unknown)=>parseSideLesson(raw,'S05')},
- S06:{property:'S06',parse:(raw:unknown)=>parseSideLesson(raw,'S06')},
+ ...sideRecords,
  M01:{property:'M01',parse:parseProgress}, M14:{property:'M14',parse:parseGarden},
  'W03-LOG01':{property:'Rimba',parse:parseRimba}, S13:{property:'S13',parse:parseRiver},
  S14:{property:'S14',parse:parseBuoyancy}, S15:{property:'S15',parse:parseIrrigation},

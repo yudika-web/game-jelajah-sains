@@ -93,7 +93,7 @@ test('M20 awards once after reporting and v34 imports preserve project and previ
   expect(awarded.grants.map(g => g.missionId)).toEqual(['M20']);
   expect(reconcileCoins(awarded.economy, final, 'mission-completion').grants).toHaveLength(0);
   const backup = makeBackup({ ...final, economy: awarded.economy });
-  expect(backup.version).toBe(36);
+  expect(backup.version).toBe(37);
   expect(importBackup(backup, initialGame()).game.M20).toEqual(complete);
   const blank = makeBackup({ ...initialGame(), environment });
   const { M20: omitted, ...missions } = blank.missions;

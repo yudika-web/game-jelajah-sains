@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { initialGame, makeBackup } from '../src/game/gameState';
+import { initialRimba, rimbaTransition, type RimbaEvent } from '../src/game/rimbaMission';
 
 test.use({ hasTouch: true, viewport: { width: 1280, height: 900 }, deviceScaleFactor: .8 });
 const el = (page: Page, id: string) => page.locator('#' + id);
@@ -87,7 +89,7 @@ test('S01–S03 from their Kota stations preserve M02 and M09 progress', async (
   await done(page, 'S03');
   await expect(body(page)).toContainText('Sebagian besar zat gizi diserap');
   const backup = await saved(page);
-  expect(backup.version).toBe(36);
+  expect(backup.version).toBe(37);
   expect(backup.missions.M02.history).toEqual([]);
   expect(backup.missions.M09.history).toEqual([]);
   expect(backup.economy.ledger.map((row: { missionId: string }) => row.missionId)).toEqual(['S01', 'S02', 'S03']);
@@ -165,5 +167,148 @@ test('S04–S06 from Kebun stations, including care resume and a reward-safe ret
   expect(backup.missions.M20.accepted).toBe(false);
   expect(backup.economy.ledger.map((row: { missionId: string }) => row.missionId)).toEqual(['S04', 'S05', 'S06']);
   expect(backup.economy.balance).toBe(90);
+  expect(errors).toEqual([]);
+});
+
+test('S07–S09 follow safe Rimba routes and save field evidence separately from M05 and M06', async ({ page }, info) => {
+  test.setTimeout(340_000);
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await start(page);
+  await selectMission(page, 'S08');
+  await go(page, 'rimbaGate', 'Gerbang menuju Rimba dan Gambut');
+  await tap(page, 'enter-region');
+  await expect(el(page, 'world')).toHaveAttribute('data-region', 'rimba');
+  await expect(el(page, 'active-mission')).toHaveValue('S08');
+  await tap(page, 'run-toggle');
+  await go(page, 'foodLog', 'Enggang, Ara, dan Biji');
+  await tap(page, 'side-accept');
+  await tap(page, 'side-observe');
+  await answer(page, 'bird-fruit');
+  await expect(el(page, 'side-feedback')).toContainText('sumber makanan');
+  await answer(page, 'fruit-bird');
+  await tap(page, 'side-observe');
+  await expect(el(page, 'side-seed-table').getByRole('row', { name: /20 m/ })).toContainText('7');
+  await answer(page, 'bird');
+  await done(page, 'S08');
+
+  await selectMission(page, 'S07');
+  await go(page, 'damar', 'Catatan Ciri di Jalur Rimba');
+  await tap(page, 'side-accept');
+  for (const [organism, feature] of [['lumut', 'capsules'], ['laba-laba', 'eightLegs'], ['pakis', 'spores']]) {
+    await tap(page, 'side-go');
+    const specimen = page.getByRole('img', { name: `Model ${organism} dari jarak dekat` });
+    await expect(specimen).toBeVisible({ timeout: 75_000 });
+    if (organism === 'laba-laba') await page.screenshot({ path: info.outputPath('01-ciri-laba-laba.jpg'), type: 'jpeg' });
+    await answer(page, feature);
+  }
+  await done(page, 'S07');
+  await expect(el(page, 'panel-content')).toContainText('Delapan kaki');
+
+  await selectMission(page, 'S09');
+  await go(page, 'forestRestoration', 'Pilih Petak Restorasi');
+  await tap(page, 'side-accept');
+  await tap(page, 'side-observe');
+  await tap(page, 'side-go');
+  await expect(el(page, 'side-observe')).toBeVisible({ timeout: 75_000 });
+  await tap(page, 'side-observe');
+  await expect(el(page, 'side-plot-table')).toContainText('70%');
+  await tap(page, 'side-go');
+  await expect(el(page, 'side-choice')).toBeVisible({ timeout: 75_000 });
+  await answer(page, 'open');
+  await expect(el(page, 'side-plot-table').getByRole('row', { name: /Petak A/ })).toContainText('Ditandai');
+  await answer(page, 'cover-damage');
+  await done(page, 'S09');
+  await page.screenshot({ path: info.outputPath('02-petak-restorasi.jpg'), type: 'jpeg' });
+
+  const backup = await saved(page);
+  expect(backup.version).toBe(37);
+  expect(backup.missions.M05.observations).toEqual({});
+  expect(backup.missions.M06.observations).toEqual([]);
+  expect(backup.economy.ledger.map((row: { missionId: string }) => row.missionId)).toEqual(['S08', 'S07', 'S09']);
+  expect(errors).toEqual([]);
+});
+
+function loadParkedRimbaCart() {
+  let rimba = initialRimba();
+  const steps: RimbaEvent[] = [
+    { type: 'accept' }, { type: 'read', source: 'map' }, { type: 'read', source: 'capacity' }, { type: 'read', source: 'supply' },
+    { type: 'inspect', target: 'A' }, { type: 'inspect', target: 'B' }, { type: 'inspect', target: 'C' },
+    { type: 'total', ml: 24000 }, { type: 'parts' }, { type: 'repair' }, { type: 'select', tool: 'cart' },
+  ];
+  for (const event of steps) rimba = rimbaTransition(rimba, event).progress;
+  rimba = rimbaTransition(rimba, { type: 'transfer', kind: 'fill', tool: 'cart', amount: 3000, revision: rimba.revision }).progress;
+  return rimbaTransition(rimba, { type: 'settle', reason: 'park' }).progress;
+}
+
+test('S10–S12 use isolated Bengkel models and keep the parked Rimba cart load', async ({ page }, info) => {
+  test.setTimeout(230_000);
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await start(page);
+  const rimba = loadParkedRimbaCart();
+  expect(rimba.cart).toBe(3_000);
+  const before = makeBackup({ ...initialGame(), Rimba: rimba });
+  await tap(page, 'settings');
+  await el(page, 'import-file').setInputFiles({
+    name: 'rimba-parkir.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(before)),
+  });
+  await expect(el(page, 'settings-feedback')).toContainText('Cadangan valid');
+  await tap(page, 'close-panel');
+
+  await selectMission(page, 'S10');
+  await go(page, 'workshopGate', 'Gerbang menuju Bengkel dan Energi');
+  await tap(page, 'enter-region');
+  await expect(el(page, 'world')).toHaveAttribute('data-region', 'workshop');
+  await go(page, 'sideTrainingCart', 'Roda untuk Gerobak Latihan');
+  await tap(page, 'side-accept');
+  await tap(page, 'side-observe');
+  await expect(el(page, 'side-cart-table')).toContainText('22 N');
+  await answer(page, 'axle');
+  await expect(el(page, 'side-feedback')).toContainText('kedua ukuran');
+  await answer(page, 'fit');
+  await tap(page, 'side-observe');
+  await expect(el(page, 'side-cart-table')).toContainText('8 N');
+  await answer(page, 'lower');
+  await done(page, 'S10');
+  await page.screenshot({ path: info.outputPath('03-uji-roda.jpg'), type: 'jpeg' });
+
+  await selectMission(page, 'S11');
+  await go(page, 'materialBench', 'Pisahkan Sampel dengan Magnet');
+  await tap(page, 'side-accept');
+  for (let i = 0; i < 4; i++) await tap(page, 'side-observe');
+  await expect(el(page, 'side-magnet-table').getByRole('row', { name: /tembaga/i })).toContainText('Tetap di meja');
+  for (const result of ['attracted', 'stays', 'stays', 'stays']) await answer(page, result);
+  await expect(el(page, 'side-magnet-table').getByRole('row', { name: /baja/i })).toContainText('Baki tertarik');
+  await answer(page, 'sample');
+  await done(page, 'S11');
+
+  await selectMission(page, 'S12');
+  await go(page, 'liftBench', 'Dua Lintasan ke Platform');
+  await tap(page, 'side-accept');
+  await tap(page, 'side-observe');
+  await expect(el(page, 'side-ramp-table')).toContainText('60 N');
+  await expect(page.locator('body')).toHaveAttribute('data-save-state', 'committed');
+  await page.reload();
+  await tap(page, 'start');
+  await tap(page, 'journal');
+  await expect(el(page, 'panel-content')).toContainText('1 dari 4 bukti');
+  await tap(page, 'side-go');
+  await expect(el(page, 'side-observe')).toBeVisible({ timeout: 60_000 });
+  await tap(page, 'side-observe');
+  await expect(el(page, 'side-ramp-table')).toContainText('30 N');
+  await answer(page, 'short');
+  await expect(el(page, 'side-feedback')).toContainText('gaya dan panjang lintasan');
+  await answer(page, 'long');
+  await answer(page, 'lower');
+  await done(page, 'S12');
+  await page.screenshot({ path: info.outputPath('04-bidang-miring.jpg'), type: 'jpeg' });
+
+  const after = await saved(page);
+  expect(after.missions['W03-LOG01']).toEqual(before.missions['W03-LOG01']);
+  expect(after.missions.M10).toEqual(before.missions.M10);
+  expect(after.missions['M17-E2']).toEqual(before.missions['M17-E2']);
+  expect(after.economy.ledger.map((row: { missionId: string }) => row.missionId)).toEqual(['S10', 'S11', 'S12']);
+  expect(after.economy.balance).toBe(90);
   expect(errors).toEqual([]);
 });

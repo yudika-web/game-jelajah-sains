@@ -1,8 +1,11 @@
 import type { PlaceId } from '../data/content';
+import { trailLessonIds } from '../data/trailLessons';
+import type { Decision } from '../data/sideLessonDefinition';
+import { trailLessonModel } from './trailLessonUI';
 import { containerModels, marketConfig } from '../data/marketContent';
 import {
   careAnimals, careCategories, compostMaterials, compostReadings, digestionRoute, iceModules, measurements,
-  sideLessons, type Decision, type SideLessonId,
+  sideLessons, type SideLessonId,
 } from '../data/sideLessons';
 import type { SideLessonEvent, SideLessonProgress } from './sideLessonMission';
 
@@ -39,8 +42,10 @@ function welfare(p: SideLessonProgress, preview?: { care: NonNullable<Decision['
     }).join('')}</div>`;
 }
 
-function model(p: SideLessonProgress): string {
+function model(p: SideLessonProgress, atStation = false): string {
   const n = p.answers.length;
+  const trail = trailLessonIds.find(id => id === p.mission);
+  if (trail) return trailLessonModel(trail, n, atStation);
   if (p.mission === 'S01' && n % 2 === 1) {
     const row = measurements[(n - 1) / 2];
     if (row.tool === 'ruler') return `<figure class="side-scale"><div class="side-ruler" aria-hidden="true">
@@ -115,7 +120,7 @@ export function createSideLessonUI(o: Options) {
       : !p.accepted ? `<p>${lesson.intro}</p><button class="primary" id="side-accept">Terima ${id}</button>`
       : `<p>${step + 1} dari ${lesson.tasks.length} · <strong>${task.title}</strong></p>${question}`;
     open(id, lesson.title, `${latest ? `<p class="callout" id="side-latest" role="status">${latest}</p>` : ''}
-      ${body}${p.accepted ? model(p) : ''}${status}
+      ${p.accepted && atStep && id === 'S07' ? model(p, true) : ''}${body}${p.accepted && id !== 'S07' ? model(p) : ''}${status}
       <details class="side-reference"><summary>Kartu panduan</summary><p>${lesson.reference}</p></details>
       ${p.accepted && step ? `<details class="side-reference"><summary>Bukti tercatat (${step})</summary>${evidence(p)}</details>` : ''}
       <button class="secondary" id="side-journal">Buka Jurnal ${id}</button>`);

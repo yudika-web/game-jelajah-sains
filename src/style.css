@@ -773,3 +773,8 @@ body[data-mode='ifp'] .m15-option { font-size: 1.06rem; }
 .side-animal ul { padding-left: 1.15rem; margin: 0; }
 .side-animal [data-care="met"] { color: #245336; font-weight: 700; }
 .side-animal [data-care="needs"] { color: #8a461f; font-weight: 700; }
+
+.side-comparison { width: 100%; border-collapse: collapse; }
+.side-comparison caption { text-align: left; font-weight: 700; padding-bottom: .45rem; }
+.side-comparison th, .side-comparison td { text-align: left; padding: .4rem .55rem; border-bottom: 1px solid #bdcbb4; }
+.side-comparison td { white-space: nowrap; }

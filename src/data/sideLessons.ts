@@ -1,9 +1,16 @@
 import type { Obstacle } from '../engine/navigation';
-import type { Place, PlaceId } from './content';
+import type { Place } from './content';
+import { decide, observe, type Choices, type Decision, type SideLesson } from './sideLessonDefinition';
+import { trailLessons, trailLessonIds } from './trailLessons';
 import { healthEpisodes } from './healthContent';
 import { containerModels, marketConfig } from './marketContent';
 
-export const sideLessonIds = ['S01', 'S02', 'S03', 'S04', 'S05', 'S06'] as const;
+export const townGardenLessonIds = ['S01', 'S02', 'S03', 'S04', 'S05', 'S06'] as const;
+export const sideLessonIds = [...townGardenLessonIds, ...trailLessonIds] as const;
+export const sideLessonGroups = [
+  { label: 'Misi sampingan · Kota dan Kebun', ids: townGardenLessonIds },
+  { label: 'Misi sampingan · Rimba dan Bengkel', ids: trailLessonIds },
+] as const;
 export type SideLessonId = typeof sideLessonIds[number];
 
 export const isSideLesson = (id: unknown): id is SideLessonId =>
@@ -19,44 +26,6 @@ export const sideGardenPlaces = [
 export const sideGardenObstacles: Obstacle[] = sideGardenPlaces.map(place => ({
   x: place.x, z: place.z - 1.3, width: place.id === 'sideAnimalPens' ? 3.9 : 1.6, depth: 1.2,
 }));
-
-type Choices = readonly (readonly [id: string, label: string])[];
-type CareTarget = 'chicken' | 'rabbit';
-type CareCategory = 'food' | 'water' | 'space' | 'habitat';
-interface Task {
-  place: PlaceId;
-  title: string;
-  prompt: string;
-  evidence: string;
-}
-
-export interface Decision extends Task {
-  kind: 'choice';
-  choices: Choices;
-  answer: string;
-  hint: string;
-  care?: { target: CareTarget; category: CareCategory };
-}
-
-interface Observation extends Task {
-  kind: 'observe';
-  action: string;
-}
-
-export type SideTask = Decision | Observation;
-interface SideLesson {
-  title: string;
-  objective: string;
-  start: PlaceId;
-  intro: string;
-  reference: string;
-  tasks: readonly SideTask[];
-}
-
-const decide = (place: PlaceId, title: string, prompt: string, choices: Choices, answer: string,
-  evidence: string, hint: string): Decision => ({ kind: 'choice', place, title, prompt, choices, answer, evidence, hint });
-const observe = (place: PlaceId, title: string, prompt: string, action: string, evidence: string): Observation =>
-  ({ kind: 'observe', place, title, prompt, action, evidence });
 
 const tools = [['scale', 'Neraca'], ['ruler', 'Penggaris'], ['cylinder', 'Gelas ukur']] as const;
 const units = [['g', 'g · gram'], ['mL', 'mL · mililiter'], ['cm', 'cm · sentimeter']] as const;
@@ -78,7 +47,7 @@ const siteEvidence = (site: keyof typeof siteReadings) => {
 
 export const careAnimals = { chicken: 'Ayam', rabbit: 'Kelinci' } as const;
 export const careCategories = { food: 'Pakan', water: 'Air', space: 'Ruang', habitat: 'Habitat' } as const;
-function care(target: CareTarget, category: CareCategory, choices: Choices, answer: string, evidence: string, hint: string): Decision {
+function care(target: keyof typeof careAnimals, category: keyof typeof careCategories, choices: Choices, answer: string, evidence: string, hint: string): Decision {
   return {
     ...decide('sideAnimalPens', `${careAnimals[target]} · ${careCategories[category]}`, `Atur ${careCategories[category].toLowerCase()} untuk ${careAnimals[target].toLowerCase()}.`,
       choices, answer, evidence, hint),
@@ -93,6 +62,7 @@ export const compostMaterials = [
 export const compostReadings = [{ day: 0, organic: 300 }, { day: 7, organic: 240 }, { day: 14, organic: 180 }] as const;
 
 export const sideLessons: Record<SideLessonId, SideLesson> = {
+  ...trailLessons,
   S01: {
     title: 'Alat Ukur di Meja Kota',
     objective: 'Pilih alat ukur, baca skalanya, lalu catat hasil dan satuan untuk tiga benda.',

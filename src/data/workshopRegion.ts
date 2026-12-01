@@ -1,3 +1,4 @@
+import { trainingCartPlace } from './trailLessons';
 import { environmentObstacle, environmentScenarios } from './environmentScenarios';
 import { corrosionPlaces } from './corrosionContent';
 import { separationPlaces } from './separationContent';
@@ -11,6 +12,7 @@ import type { NavigationArea } from '../engine/navigation';
 export const workshopPlaces:Place[]=[
  {id:'geoTerminal',name:'Terminal kunjungan Geopark',short:'Ke Geopark',action:'Berangkat',x:8,z:15,color:'#688b8d'},
  ...liftPlaces,
+ trainingCartPlace,
  environmentScenarios.energySupply.place,
  ...separationPlaces,
  ...corrosionPlaces,
