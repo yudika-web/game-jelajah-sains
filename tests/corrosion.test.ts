@@ -90,7 +90,7 @@ test('M18 requires two forms of evidence and one conclusion, with a single rewar
   expect(grants.map(grant => grant.missionId)).toEqual(['M18']);
   expect(reconcileCoins(economy, game, 'mission-completion').grants).toHaveLength(0);
   const backup = makeBackup({ ...game, economy });
-  expect(backup.version).toBe(35);
+  expect(backup.version).toBe(36);
   expect(importBackup(backup, initialGame()).game.M18).toEqual(complete);
   const blank = makeBackup(initialGame());
   const { M18: omitted, ...missions } = blank.missions;

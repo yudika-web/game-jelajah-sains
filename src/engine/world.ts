@@ -1,3 +1,4 @@
+import { sideGardenObstacles } from '../data/sideLessons';
 import { buildEnvironmentStation } from './environmentStation';
 import { environmentIds, environmentScenarios } from '../data/environmentScenarios';
 import { initialEnvironment, storedValue, type EnvironmentProgress } from '../game/environmentSimulation';
@@ -502,7 +503,7 @@ export class World {
         this.npcLabels.set(id,this.label('Bu Sari',x,rig.labelSocket.position.y,z,id));
       } });
       this.greenhouseView = buildGreenhouse(this.regionRoot, (...args) => this.label(...args));
-      this.collisionBoxes = this.navigation.obstacles.map(o => new THREE.Box3(new THREE.Vector3(o.x-o.width/2,0,o.z-o.depth/2),new THREE.Vector3(o.x+o.width/2,greenhouseObstacles.includes(o)?1.5:o.depth===.65&&o.width===1.45?1.05:o.width===2.2&&o.depth===1.2?2.25:o.x===9&&o.z< -6?.95:o.width===.6?1.75:o.z < -1 && o.z > -5 ? .7 : 4.6,o.z+o.depth/2)));
+      this.collisionBoxes = this.navigation.obstacles.map(o => new THREE.Box3(new THREE.Vector3(o.x-o.width/2,0,o.z-o.depth/2),new THREE.Vector3(o.x+o.width/2,sideGardenObstacles.includes(o)?1.1:greenhouseObstacles.includes(o)?1.5:o.depth===.65&&o.width===1.45?1.05:o.width===2.2&&o.depth===1.2?2.25:o.x===9&&o.z< -6?.95:o.width===.6?1.75:o.z < -1 && o.z > -5 ? .7 : 4.6,o.z+o.depth/2)));
     }
     else if(region==='workshop'){
       const b=(w:number,h:number,d:number,c:string,x:number,y:number,z:number)=>{this.box(this.regionRoot,w,h,d,c,x,y,z,true);};

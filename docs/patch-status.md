@@ -1,6 +1,6 @@
 # Status patch lanjutan Jelajah Sains
 
-Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjutan Misi dan Fitur**. Tahap 00–11 telah diterapkan pada rangkaian cabang pengembangan.
+Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjutan Misi dan Fitur**. Tahap 00–12 telah diterapkan pada rangkaian cabang pengembangan.
 
 | Tahap | Hasil |
 | --- | --- |
@@ -16,12 +16,12 @@ Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjut
 | 09 | M19 Benih dan Fermentasi, peluang satu sifat dan pembanding adonan. [Laporan](seeds-m19-review.md) |
 | 10 | Fondasi simulasi lingkungan. Tiga skenario, pratinjau, riwayat tersimpan, dan indikator 3D. [Audit dan bukti](environment-stage-10-review.md) |
 | 11 | M20 Pulihkan Wilayah Jelajah, audit tiga indikator, paket awal kelas, dan proyek dua intervensi. [Laporan](restoration-m20-review.md) |
+| 12 | S01–S06 di Kota dan Kebun. Alat ukur, wadah es, pencernaan, titik tanam, kandang edukasi, dan kompos. [Panduan dan bukti](side-lessons-stage-12-review.md) |
 
-## 9 tahap tersisa
+## 8 tahap tersisa
 
 | Tahap | Pekerjaan yang belum diterapkan |
 | --- | --- |
-| 12 | **S01–S06 di Kota dan Kebun**. Pengukuran, wadah es, pencernaan, titik tanam, perawatan hewan, dan kompos. |
 | 13 | **S07–S12 di Rimba dan Bengkel**. Ciri organisme, penyebaran biji, restorasi, roda gerobak, magnet, dan bidang miring. |
 | 14 | **S17–S21 di Pesisir dan Geopark**. Tekanan, cahaya bawah air, batuan, pemuaian rel, dan kesiapsiagaan. |
 | 15 | **S22–S24 di Antariksa**. Siang dan malam, fase Bulan, serta energi panel dan baterai. |
@@ -30,5 +30,3 @@ Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjut
 | 18 | **Pengumpulan lewat LAN**. Alamat dan QR lokal, sesi guru, penerimaan hasil dengan pemulihan dan pengiriman ulang, serta uji beberapa perangkat. |
 | 19 | **Eksplorasi bebas dan aksesibilitas**. Kegiatan Kebun, jurnal habitat, markas, pemancingan, materi 2D, audio, audit visual dan kontrol. |
 | 20 | **Regresi dan paket final**. Audit 20 misi utama dan 24 misi sampingan, perangkat fisik, kinerja, kompatibilitas, panduan guru, dan ZIP rilis akhir. |
-
-Fitur yang sudah ada dapat dipakai sebagai dasar tahap berikutnya. Misalnya, model pencernaan M09 tersedia untuk S03, sedangkan skenario dan rekaman S03 dikerjakan pada Tahap 12.

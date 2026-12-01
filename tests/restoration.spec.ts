@@ -92,7 +92,7 @@ test('M20 class pack supports a partial result and reload with a single reward',
   const file = page.waitForEvent('download');
   await tap(page, 'export');
   const saved = JSON.parse(readFileSync((await (await file).path())!, 'utf8'));
-  expect(saved.version).toBe(35);
+  expect(saved.version).toBe(36);
   expect(saved.missions.M20).toMatchObject({ completed: true, reward: 100, selected: ['waste', 'water'] });
   expect(saved.missions.M19.completed).toBe(false);
   expect(saved.environment.runs).toEqual({});

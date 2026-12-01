@@ -1,3 +1,4 @@
+import { sideGardenPlaces } from '../data/sideLessons';
 import {isGreenhousePlace} from '../data/greenhouseRegion';
 import {EnvironmentKit} from './environmentKit';
 import * as THREE from 'three';
@@ -16,6 +17,42 @@ export interface GardenView {
   update(p: GardenProgress): void;
   water(group: Group): void;
   frame(dt: number, reducedMotion: boolean): void;
+}
+function buildLessonStations(env: EnvironmentKit) {
+  for (const place of sideGardenPlaces) {
+    const { id, x } = place;
+    const z = place.z - 1.3;
+    if (id === 'sideSunnyPlot' || id === 'sideShadePlot') {
+      env.box(1.6, .36, 1.16, '#a9825b', x, .22, z);
+      env.box(1.43, .08, 1, '#675441', x, .42, z);
+      env.box(.08, .55, .08, '#587766', x, .70, z);
+      env.box(.33, .20, .10, '#cbd5ab', x, .99, z);
+      if (id === 'sideShadePlot') {
+        for (const dx of [-.71, .71]) env.box(.09, 1.9, .09, '#77917c', x + dx, 1, z - .45);
+        env.box(1.61, .12, 1.23, '#547c72', x, 1.97, z);
+      }
+    } else if (id === 'sideAnimalPens') {
+      env.box(3.8, .16, 1.18, '#d6b986', x, .14, z);
+      for (const dx of [-1.85, 0, 1.85]) {
+        for (const dz of [-.54, .54]) env.box(.09, .66, .09, '#a87953', x + dx, .42, z + dz);
+        env.box(.09, .12, 1.12, '#ae8b63', x + dx, .5, z);
+      }
+      for (const dz of [-.54, .54]) env.box(3.78, .10, .07, '#ae8b63', x, .49, z + dz);
+      env.rock(x - .98, .39, z, .56, .37, .38, '#fff0cb', 0);
+      env.rock(x - 1.20, .58, z + .08, .27, .27, .24, '#fff0cb', 0);
+      env.box(.07, .07, .10, '#c05c48', x - 1.20, .74, z + .08);
+      env.box(.09, .06, .10, '#cc914b', x - 1.34, .58, z + .13);
+      env.rock(x + .97, .38, z, .54, .37, .37, '#b49382', 0);
+      env.rock(x + 1.21, .54, z + .07, .27, .29, .24, '#b49382', 0);
+      for (const dx of [1.14, 1.27]) env.rock(x + dx, .76, z + .07, .091, .32, .10, '#b49382', 0);
+    } else {
+      for (const [dx, color] of [[-.36, '#678762'], [.36, '#78878c']] as const) {
+        env.box(.64, .59, .91, color, x + dx, .34, z);
+        env.box(.60, .06, .87, '#554b3a', x + dx, .65, z);
+        env.box(.27, .11, .03, '#ece0b3', x + dx, .43, z + .46);
+      }
+    }
+  }
 }
 export function buildGarden({root, box: b, label, npc}: Builder): GardenView {
   const env=new EnvironmentKit(root);
@@ -101,6 +138,7 @@ export function buildGarden({root, box: b, label, npc}: Builder): GardenView {
       for(const dx of [-.26,.26])env.cylinder(.19,.24,'#cead72',p.x+dx,top+.13,z);
     }
   }
+  buildLessonStations(env);
   env.finish();
   for(const p of gardenPlaces) {
     if (isGreenhousePlace(p.id)) continue;

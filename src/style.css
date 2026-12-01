@@ -748,3 +748,28 @@ body[data-mode='ifp'] .m15-option { font-size: 1.06rem; }
 .restoration-table td { font-variant-numeric: tabular-nums; }
 .restoration-table strong { color: #174f48; }
 .restoration-table small { color: #3b5146; }
+
+.side-evidence { padding-inline-start: 1.7rem; }
+.side-evidence li { padding: .45rem .2rem; }
+.side-evidence strong, .side-evidence span { display: block; }
+.side-evidence span { margin-top: .22rem; }
+.side-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: 1rem; }
+.side-reference { margin-block: .8rem; }
+.side-reference summary { cursor: pointer; padding-block: .55rem; font-weight: 700; }
+.side-scale { margin: 1rem 0; padding: .85rem 1rem; background: #e9f1df; border-radius: .65rem; color: #293d30; }
+.side-scale figcaption { font-weight: 700; }
+.side-ruler { max-width: 26rem; margin: .65rem 0; }
+.side-ruler-object { width: 90%; height: .8rem; border-radius: .2rem; background: #a36b3c; }
+.side-ruler-ticks { display: flex; justify-content: space-between; border-top: 2px solid #334433; margin-top: .25rem; }
+.side-ruler-ticks span { position: relative; padding-top: .42rem; font: .72rem monospace; }
+.side-ruler-ticks span::before { content: ''; position: absolute; top: 0; left: 45%; height: .38rem; border-left: 1px solid; }
+.side-readout { margin-bottom: .45rem; padding: .25rem .7rem; width: fit-content; border-radius: .2rem; background: #2b473b; color: #f0f6de; font: 700 1.5rem monospace; }
+.side-meter { display: block; margin-top: .45rem; }
+.side-meter meter { display: block; width: 100%; height: .75rem; }
+.side-route { display: flex; flex-wrap: wrap; column-gap: 1.65rem; row-gap: .25rem; margin: .55rem 0 0; padding-inline-start: 1.45rem; }
+.side-animal-status { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .65rem; margin-block: .85rem; }
+.side-animal { background: #eef0e4; border-radius: .6rem; padding: .6rem .8rem; color: #26372d; }
+.side-animal h4 { margin: 0 0 .3rem; }
+.side-animal ul { padding-left: 1.15rem; margin: 0; }
+.side-animal [data-care="met"] { color: #245336; font-weight: 700; }
+.side-animal [data-care="needs"] { color: #8a461f; font-weight: 700; }

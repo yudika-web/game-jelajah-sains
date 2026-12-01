@@ -1,3 +1,4 @@
+import { sideLessonIds, sideLessons } from '../data/sideLessons';
 import {cosmetic} from '../data/appearanceCatalog';
 import {cosmeticPriceHistory,historicalCosmeticPrice} from '../data/paidCosmetics';
 import {missionRecords,type RecordId} from './missionRecords';
@@ -29,6 +30,7 @@ export const coinRules:readonly CoinRule[]=[
  {id:'M14',name:'Kebun Percobaan',kind:'main',coins:100,ruleVersion:1,records:['M14']},
  {id:'M16',name:'Tekanan · empat episode',kind:'main',coins:100,ruleVersion:1,records:['M16-E1','M16-E2','M16-E3','M16-E4']},
  {id:'M17',name:'Bengkel dan Energi · tiga episode',kind:'main',coins:100,ruleVersion:1,records:['M17-E1','M17-E2','M17-E3']},
+ ...sideLessonIds.map(id => ({ id, name:sideLessons[id].title, kind:'side' as const, coins:30, ruleVersion:1 as const, records:[id] })),
  {id:'S13',name:'Catatan Ikan Dua Titik',kind:'side',coins:30,ruleVersion:1,records:['S13']},
  {id:'S14',name:'Terapung atau Tenggelam?',kind:'side',coins:30,ruleVersion:1,records:['S14']},
  {id:'S15',name:'Misteri Saluran Irigasi',kind:'side',coins:30,ruleVersion:1,records:['S15']},
@@ -45,7 +47,7 @@ export type EconomyTransaction=CoinReceipt|PurchaseReceipt;
 export interface Economy {version:2;profileId:string;balance:number;ledger:EconomyTransaction[];owned:string[];}
 const profilePattern=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const fail=():never=>{throw Error('Dompet tidak valid: profil, bukti, riwayat atau saldo tidak konsisten.');};
-const replayedReceipts=new Set<RecordId>(['M01','M02','M03','M04','M07','M13','S16']);
+const replayedReceipts=new Set<RecordId>(['M01','M02','M03','M04','M07','M13','S16',...sideLessonIds]);
 // These older formats intentionally retain an XP receipt/date after clearing
 // observations on reset. Respect that per-mission receipt, not the total XP.
 const nativeReceipts=new Set<RecordId>(['M14','W03-LOG01','S13','S14','S15']);
