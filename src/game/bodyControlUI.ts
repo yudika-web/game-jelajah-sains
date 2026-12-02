@@ -8,6 +8,7 @@ import {
 } from './bodyControlMission';
 
 interface Context {
+  classEpisode?(): BodyControlId | undefined;
   get(): BodyControlProgress;
   send(event: BodyControlEvent, place: PlaceId): string;
   open(title: string, html: string): void;
@@ -154,10 +155,10 @@ export function createBodyControlUI(ctx: Context) {
       click('mentor', () => ctx.navigate('ratri'));
       return;
     }
-    const entries = bodyControlIds.map((id, i) => {
+    const entries = bodyControlIds.filter(id => !ctx.classEpisode?.() || id === ctx.classEpisode?.()).map(id => {
       const status = p.explained.includes(id) ? 'Tuntas' : p.read.includes(id)
         ? `${bodyEvidenceCount(p, id)}/${bodyEvidenceTotal[id]} bukti` : 'Belum mulai';
-      return btn(id, `E${i + 1} · ${bodyLessons[id].title}<small>${status}</small>`);
+      return btn(id, `E${bodyControlIds.indexOf(id) + 1} · ${bodyLessons[id].title}<small>${status}</small>`);
     });
     show('Meja Simulasi Pusat Kendali Tubuh',
       (p.completed ? '<div class="success-banner">M15 selesai · 100 XP dan 100 Koin Sains</div>' : `<p>${p.explained.length}/3 episode tuntas.</p>`) +
@@ -258,7 +259,7 @@ export function createBodyControlUI(ctx: Context) {
   }
   function journal() {
     const p = ctx.get();
-    const details = bodyControlIds.map(id => {
+    const details = bodyControlIds.filter(id => !ctx.classEpisode?.() || id === ctx.classEpisode?.()).map(id => {
       const suffix = p.explained.includes(id) ? 'Tuntas' : `${bodyEvidenceCount(p, id)}/${bodyEvidenceTotal[id]} bukti`;
       const evidence = id === 'M15-E1' ? (p.nerve.steps ? nerveList(p) : '') : id === 'M15-E2'
         ? (p.anatomy.length ? '<ul>' + p.anatomy.map(part => `<li>${anatomy[part].label} · ${anatomy[part].role}.</li>`).join('') + '</ul>' : '')
@@ -272,5 +273,5 @@ export function createBodyControlUI(ctx: Context) {
       : `<p>${p.explained.length}/3 episode tuntas.</p>`) + details.join('') + btn('go', 'Menuju meja simulasi'));
     click('go', () => ctx.navigate(bench));
   }
-  return { mentor, station: () => active ? episode(active) : menu(), journal };
+  return { mentor, station: () => { const id = ctx.classEpisode?.() ?? active; if (id) episode(id); else menu(); }, journal };
 }

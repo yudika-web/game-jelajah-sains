@@ -1,5 +1,7 @@
 # Jelajah Sains
 
+**Mode Kelas dan IFP Bersama.** Buka **Kelas** untuk memilih bab atau episode, menyiapkan kelompok, mengatur giliran, dan melanjutkan sesi di perangkat yang sama. [Panduan dan bukti](docs/classroom-stage-16-review.md) · [Status patch lanjutan](docs/patch-status.md).
+
 **S22–S24 · Misi sampingan Antariksa.** Atur pencahayaan dan rotasi, cocokkan fase Bulan dari Bumi, lalu layani stasiun dengan panel dan baterai. [Panduan dan bukti](docs/side-lessons-stage-15-review.md) · [Status patch lanjutan](docs/patch-status.md).
 
 **S17–S21 · Misi sampingan Pesisir dan Geopark.** Ukur tekanan dan cahaya dari darat, kelompokkan tekstur batuan, bandingkan celah rel, dan ikuti rute aman ke titik kumpul. [Panduan dan bukti](docs/side-lessons-stage-14-review.md) · [Status patch lanjutan](docs/patch-status.md).

@@ -803,3 +803,14 @@ body[data-mode='ifp'] .m15-option { font-size: 1.06rem; }
 
 .side-switch { display: flex; align-items: center; gap: .7rem; min-height: 2.75rem; }
 .side-switch input { width: 1.3rem; height: 1.3rem; }
+
+.class-top-button { min-height: 42px; padding: .55rem .8rem; font-weight: 700; }
+.class-status { position: fixed; z-index: 5; top: 5.2rem; left: 50%; transform: translateX(-50%); max-width: 60vw;
+  padding: .42rem .75rem; border-radius: .6rem; background: #eaf0db; color: #294435; font-size: .8rem; font-weight: 700; text-align: center; }
+.class-actions { display: flex; align-items: flex-start; flex-wrap: wrap; gap: .55rem; margin: .85rem 0; }
+.class-actions button, #class-list button { min-height: 44px; }
+.class-controller { display: block; margin-block: .8rem; }
+#welcome-class { margin-top: .5rem; }
+#class-create [name="code"], #class-create [name="minutes"] { width: 100%; }
+@media(max-width:700px) { .class-status { top: 4.15rem; max-width: 85vw; width: max-content; } }
+#class-help-note { margin: .45rem 0; font-size: .78rem; }

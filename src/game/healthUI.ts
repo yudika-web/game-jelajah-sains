@@ -5,6 +5,7 @@ import {
 import {healthCount,type HealthEvent,type HealthProgress,type HealthEpisodeProgress} from './healthMission';
 
 interface Options {
+  classEpisode?(): HealthId | undefined;
   get():HealthProgress;
   send(event:HealthEvent):boolean;
   open(title:string,content:string):void;
@@ -71,10 +72,11 @@ export function createHealthUI(o:Options) {
     const p=o.get(), count=healthCount(p);
     const intro=where==='ratri'
       ? '<p>Bu Ratri mengajakmu membandingkan empat sistem tubuh dari simulasi di meja pos.</p>' : '';
-    const chapters=healthIds.map((id,i)=>{
+    const scoped = o.classEpisode?.();
+    const chapters=(scoped ? [scoped] : healthIds).map(id=>{
       const state=p.episodes[id];
       const status=state.explanation?'Tuntas':state.read?`${state.observations.length}/${healthEpisodes[id].tasks.length} pengamatan`:'Belum mulai';
-      return `<button class="secondary" type="button" data-health-episode="${id}">E${i+1} · ${healthEpisodes[id].title}<small>${status}</small></button>`;
+      return `<button class="secondary" type="button" data-health-episode="${id}">E${healthIds.indexOf(id)+1} · ${healthEpisodes[id].title}<small>${status}</small></button>`;
     }).join('');
     o.open(where==='ratri'?'Bu Ratri · Pos Warga Sehat':'Meja Simulasi Pos Warga Sehat',intro + `<p>${count}/4 episode selesai.</p>
       <div class="health-episodes">${chapters}</div>` +
@@ -99,7 +101,7 @@ export function createHealthUI(o:Options) {
     o.open(`${id} · ${definition.title}`,`<p>${definition.introduction}</p>
       <details ${p.read?'':'open'}><summary>Catatan model</summary><p>${definition.notes}</p></details>`+
       model(id,p)+`<p>${p.observations.length}/${definition.tasks.length} pengamatan.</p>`+mode+feedback+
-      '<button class="secondary" type="button" id="health-menu">Semua episode</button>');
+      `<button class="secondary" type="button" id="health-menu">${o.classEpisode?.() ? 'Daftar episode' : 'Semua episode'}</button>`);
     const read=el('health-read');
     if(read) read.onclick=()=>{if(o.send({type:'read',episode:id}))episode(id);};
     el('health-menu')!.onclick=()=>{selected=null;menu('healthBench');};
@@ -110,7 +112,7 @@ export function createHealthUI(o:Options) {
   function journal() {
     const p=o.get();
     o.open('Jurnal · Pos Warga Sehat',`<p>${healthCount(p)}/4 episode selesai${p.completed?' · Bab tuntas':''}.</p>`+
-      healthIds.map(id=>{
+      (o.classEpisode?.() ? healthIds.filter(id=>id===o.classEpisode?.()) : healthIds).map(id=>{
         const progress=p.episodes[id], item=healthEpisodes[id];
         const explanation=item.explanation.choices.find(([key])=>key===progress.explanation)?.[1];
         return `<details><summary>${id} · ${item.title}</summary>`+
@@ -123,7 +125,7 @@ export function createHealthUI(o:Options) {
 
   return {
     mentor:()=>menu('ratri'),
-    station:()=>selected?episode(selected):menu('healthBench'),
+    station:()=>{ const id = o.classEpisode?.() ?? selected; if (id) episode(id); else menu('healthBench'); },
     journal,
   };
 }

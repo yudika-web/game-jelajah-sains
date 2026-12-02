@@ -20,6 +20,9 @@ Setelah memasang paket baru, tutup tab versi lama lalu buka ulang **http://local
 
 Sistem ini lokal. Jika seluruh data browser dihapus atau cadangan lama dipakai pada perangkat baru, aplikasi tidak mengetahui transaksi yang tidak tercakup berkas tersebut. Tidak ada pemulihan akun dari server. Tahap 08 mempertahankan riwayat pengeluaran dan kepemilikan ketika mengimpor cadangan lama pada browser yang masih memiliki riwayat tersebut.
 
+
+Mode Kelas menyimpan pengaturan, giliran, waktu aktif, bukti percobaan, serta dompet kelompok pada basis data lokal `jelajah-sains-kelas` versi 1. Ekspor melalui Pengaturan Petualangan tetap memakai cadangan petualangan v39. Sesi dapat dipilih kembali melalui panel **Kelas** pada perangkat dan alamat browser yang sama. [Panduan Mode Kelas](classroom-stage-16-review.md)
+
 ## Tahap 08: pembelian dan kepemilikan
 
 Tahap 08 memperkenalkan **v20**, model wallet **2**, skema IndexedDB tetap **2**. v19/model 1 dibaca sebagai ledger hadiah dengan kepemilikan berbayar kosong; receipt hadiah dan identitas tidak diganti. Semua format v1–v19 tetap diterima.

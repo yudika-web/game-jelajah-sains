@@ -1,3 +1,8 @@
+import { classAllows, classAssistance, classLaunch, classPrimary, classSelectedAttempt, resetClassAttempt, type ClassConfig, type ClassRun, type ClassTarget } from './game/classroom';
+import { createClassroom, listClassrooms, loadActiveClassroom, openClassroom, saveClassroom, type Classroom } from './game/classroomStorage';
+import { classElapsed, createClassroomUI } from './game/classroomUI';
+import { healthIds, type HealthId } from './data/healthContent';
+import { bodyControlIds, type BodyControlId } from './data/bodyControlContent';
 import { spacePowerPlace } from './data/spaceSideLessons';
 import { geoLessonStations } from './data/coastGeoLessons';
 import { atGeoMuster } from './data/geoparkRegion';
@@ -149,7 +154,7 @@ app.innerHTML = `
   <header class="topbar">
     <a class="brand" href="#" aria-label="Jelajah Sains, beranda">${icon('flask')}<span>jelajah<span class="brand-light">sains</span><small>PETUALANGAN · PENEMUAN</small></span></a>
     <div class="location"><span class="live-dot"></span><div>Kota Sains<small>W01 · KELAS VII</small></div></div>
-    <div class="top-right"><button id="coin-wallet" aria-label="Dompet koin" disabled><span class="coin-symbol" aria-hidden="true">◉</span><span id="coin-balance">—</span></button><button class="icon-button" id="settings" aria-label="Pengaturan">${icon('gear')}</button></div>
+    <div class="top-right"><button class="class-top-button" id="class-mode" type="button">Kelas</button><button id="coin-wallet" aria-label="Dompet koin" disabled><span class="coin-symbol" aria-hidden="true">◉</span><span id="coin-balance">—</span></button><button class="icon-button" id="settings" aria-label="Pengaturan">${icon('gear')}</button></div>
   </header>
   <main class="hud" hidden>
     <aside class="mission-card compact">
@@ -158,10 +163,11 @@ app.innerHTML = `
       <h1 id="mission-name">Detektif Air Kota</h1><p class="mission-intro">Ada cerita di balik air yang keruh.<br>Temukan jawabannya lewat bukti.</p>
       <div class="progress-track"><span id="progress-fill"></span></div>
       <div class="progress-caption"><span id="progress-text">0 dari 6 langkah</span><span>+100 XP</span></div>
-      <p id="garden-status" hidden></p><ol id="mission-steps"></ol>
+      <p id="garden-status" hidden></p><p id="class-help-note" hidden>Sebutkan bukti dan jelaskan alasanmu sebelum menyimpulkan.</p><ol id="mission-steps"></ol>
       <button class="mission-details" id="mission-details">Lihat semua langkah ${icon('arrow')}</button>
       <div class="mission-note">${icon('leaf')} Amati. Bandingkan. Temukan.</div>
     </aside>
+    <div id="class-status" class="class-status" hidden></div>
     <div class="world-note"><span class="north">N</span>${icon('compass')}<span>ALUN-ALUN KOTA</span></div>
     <button class="minimap" id="mini-map" aria-label="Buka peta Kota Sains"><svg viewBox="0 0 160 120" aria-hidden="true"><rect width="160" height="120" rx="12" fill="#dce4cb"/><path d="M121 0v120" stroke="#80b5bd" stroke-width="20"/><path d="M65 0v120M0 65h115" stroke="#f9f0d7" stroke-width="14"/><path d="M12 13h34v25H12Zm0 67h24v22H12Zm62-69h20v20H74Z" fill="#b5c5af"/><circle cx="65" cy="68" r="6" fill="#225e50" stroke="#fff" stroke-width="3"/><circle cx="106" cy="46" r="4" fill="#d6a558"/><circle cx="106" cy="96" r="4" fill="#589caf"/></svg><span>${icon('map')} Peta wilayah <kbd>M</kbd></span></button>
     <div class="bottom-left"><div class="save-status" id="save-status" role="status">● Progres lokal</div><div class="keyboard-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> bergerak <span>·</span> Shift berlari</div></div>
@@ -190,6 +196,7 @@ app.innerHTML = `
       <label class="mode-label" for="input-mode">Saya bermain dengan</label>
       <select id="input-mode"><option value="laptop">Laptop · keyboard & mouse</option><option value="hp">HP · analog & sentuh</option><option value="ifp">IFP · satu sentuhan & tombol besar</option></select>
       <button class="primary start-button" id="start">Mulai menjelajah ${icon('arrow')}</button>
+      <button type="button" class="secondary" id="welcome-class">Mode Kelas</button>
       <label class="check-label"><input type="checkbox" id="fullscreen"> Gunakan layar penuh</label>
       <small class="welcome-footnote">Tanpa akun · Progres tersimpan di perangkat ini</small>
     </div>
@@ -246,6 +253,19 @@ let toastTimer = 0;
 let saveChain = Promise.resolve();
 let saveGeneration = 0;
 let storageBlocked = false;
+let classroom: Classroom | null = null;
+let classRun: ClassRun | null = null;
+let classBusy = false;
+let classTick = performance.now();
+let classSavedTime = 0;
+let adventureMode: InputMode | null = null;
+const classPaused = () => classRun?.paused === true;
+const classCanUse = (mission: MissionId) => !classroom || classAllows(classroom.config,mission);
+function allowMission(mission: MissionId) {
+  if (classCanUse(mission)) return true;
+  toast('Pilih misi yang tersedia untuk sesi kelas ini.');
+  return false;
+}
 let economy:Economy|null=null,saveRevision=0,importBusy=false;
 let appearance:Appearance=defaultAppearance(new URLSearchParams(location.search).get('avatar')==='siswi'?'student-girl':'student-boy');
 const preferences = loadPreferences(matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -261,24 +281,43 @@ function saveLabel(text: string, failed = false) {
   $('save-status').textContent = text; $('save-status').classList.toggle('failed', failed);
 }
 function currentGame() {return {...sideProgress,economy,saveRevision,appearance,environment,M01:progress,M14:garden,Rimba:rimba,S13:river,S14:buoyancy,S15:irrigation,M17E1:workshop,M17E2:electromagnet,M17E3:energy,S16:coastal,M16E1:pressure,M16E2:hydraulic,M16E3:solid,M16E4:pontoon,M13:geopark,M07:space,M02:market,M03:greenhouse,M04:cargo,M05:album,M06:forestFood,M08:cells,M09:health,M10:lift,M11:lighthouse,M12:separation,M15:bodyControl,M18:corrosion,M19:seeds,M20:restoration,world:travel};}
+function applyRuntimeGame(g: ReturnType<typeof currentGame> | ReturnType<typeof importBackup>['game'], fallback = appearance) {
+    appearance=g.appearance??fallback;world?.setPlayerAppearance(appearance);progress=g.M01;garden=g.M14;travel=g.world;rimba=g.Rimba;river=g.S13;buoyancy=g.S14;irrigation=g.S15;workshop=g.M17E1;electromagnet=g.M17E2;energy=g.M17E3;coastal=g.S16;pressure=g.M16E1;hydraulic=g.M16E2;solid=g.M16E3;pontoon=g.M16E4;geopark=g.M13;space=g.M07;marketCarryMm=0;market=g.M02;greenhouse=g.M03;cargo=g.M04;album=g.M05;forestFood=g.M06;cells=g.M08;health=g.M09;lift=g.M10;lighthouse=g.M11;separation=g.M12;bodyControl=g.M15;corrosion=g.M18;seeds=g.M19;environment=g.environment;restoration=g.M20;sideProgress=sideLessonRecords(g);
+}
+function settleGameForLoad(g: ReturnType<typeof importBackup>['game']) {
+  const settled = { M02:settleMarket(g.M02), M07:settleSpace(g.M07), M13:settleGeo(g.M13),
+    M16E1:settlePressure(g.M16E1), M16E2:settleHydraulic(g.M16E2), M16E3:settleSolid(g.M16E3),
+    M16E4:settlePontoon(g.M16E4), M17E2:settleElectromagnet(g.M17E2), M17E3:settleEnergy(g.M17E3),
+    Rimba:rimbaTransition(g.Rimba,{type:'settle',reason:'reload'}).progress };
+  return Object.entries(settled).some(([key,value])=>g[key as keyof typeof settled]!==value) ? {...g,...settled} : g;
+}
 function storageError(error:unknown,canRetry=true){
  storageBlocked=true;if(panel.open)closePanel();document.body.dataset.saveState='failed';document.querySelectorAll('.success-banner').forEach(e=>e.textContent='Penyelesaian belum tersimpan. Hadiah belum diberikan; coba simpan lagi.');saveLabel('⚠ Belum tersimpan · dompet tidak berubah',true);
  let alert=document.getElementById('storage-alert');if(!alert){alert=document.createElement('aside');alert.id='storage-alert';alert.setAttribute('role','alert');document.body.append(alert);}
  const text=document.createElement('p');text.textContent=error instanceof SaveConflict?error.message:'Penyimpanan gagal. Progres terbaru dan hadiah belum tersimpan; saldo tetap sesuai transaksi terakhir. Coba simpan kembali atau ekspor bukti melalui Pengaturan.';
  const reload=document.createElement('button');reload.textContent='Muat ulang data tersimpan';reload.onclick=()=>location.reload();alert.replaceChildren(text,reload);
- if(canRetry&&!(error instanceof SaveConflict)){const retry=document.createElement('button');retry.id='retry-save';retry.textContent='Coba simpan lagi';retry.onclick=()=>{storageBlocked=false;alert!.remove();persist();void saveChain.then(()=>{if(!storageBlocked&&world){clearInput();world.paused=panel.open||!started;world.setEnvironment(environment);}});};alert.append(retry);}
+ if(canRetry&&!(error instanceof SaveConflict)){const retry=document.createElement('button');retry.id='retry-save';retry.textContent='Coba simpan lagi';retry.onclick=()=>{storageBlocked=false;alert!.remove();persist();void saveChain.then(()=>{if(!storageBlocked&&world){clearInput();world.paused=panel.open||!started||classPaused()||classBusy;world.setEnvironment(environment);}});};alert.append(retry);}
  clearInput();if(world)world.paused=true;
 }
 function persist() {
  if(importBusy)return;
  if(storageBlocked){saveLabel('⚠ Simpan nonaktif · dompet tidak berubah',true);return;}
  const snapshot=structuredClone(currentGame());snapshot.M01.savedAt=new Date().toISOString();
+ const classId=classroom?.id, run=classRun ? structuredClone(classRun) : null;
  const generation=++saveGeneration;document.body.dataset.saveState='pending';saveLabel('◌ Menyimpan progres…');
  saveChain=saveChain.then(async()=>{
   if(storageBlocked)return;
   try{
-   const result=await saveGame({...snapshot,economy,saveRevision});
-   economy=result.economy;saveRevision=result.saveRevision;walletUI.commit(economy,result.coinGrants);
+   if (classId && classroom?.id === classId && run) {
+    const result = await saveClassroom(classroom, snapshot, run);
+    classroom = result.session;
+    classSavedTime = run.elapsedMs;
+    economy = result.session.economy;
+    walletUI.commit(economy,result.grants);
+   } else if (!classId && !classroom) {
+    const result=await saveGame({...snapshot,economy,saveRevision});
+    economy=result.economy;saveRevision=result.saveRevision;walletUI.commit(economy,result.coinGrants);
+   } else throw new SaveConflict();
    if(generation===saveGeneration){document.body.dataset.saveState='committed';progress.savedAt=snapshot.M01.savedAt;saveLabel(`● Tersimpan ${new Date(snapshot.M01.savedAt!).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}`);}
   }catch(error){storageError(error);}
  });
@@ -317,9 +356,15 @@ function updateMission() {
   const isMarket=travel.activeMission==='M02';const isSpace=travel.activeMission==='M07';
   const isGeo=travel.activeMission==='M13';
   const isGarden = travel.activeMission === 'M14',isRimba=travel.activeMission==='W03-LOG01',isRiver=travel.activeMission==='S13',isIrrigation=travel.activeMission==='S15',isBuoyancy=travel.activeMission==='S14',isWorkshop=travel.activeMission==='M17-E1',isMagnet=travel.activeMission==='M17-E2',isEnergy=travel.activeMission==='M17-E3',isCoast=travel.activeMission==='S16',isPressure=travel.activeMission==='M16-E1',isHydraulic=travel.activeMission==='M16-E2',isSolid=travel.activeMission==='M16-E3',isPontoon=travel.activeMission==='M16-E4';
-  const list = activeSide ? sideLessonSteps(activeSide) : isRestoration ? restorationSteps(restoration) : isSeeds ? seedMissionSteps(seeds) : isCorrosion ? corrosionSteps(corrosion) : isBodyControl ? bodyControlSteps(bodyControl) : isSeparation ? separationSteps(separation) : isLighthouse ? lighthouseSteps(lighthouse) : isLift ? liftMissionSteps(lift) : isHealth ? healthSteps(health) : isCell ? cellSteps(cells) : isForestFood ? forestFoodSteps(forestFood) : isAlbum ? albumSteps(album) : isCargo?cargoSteps(cargo):isHeat?heatSteps(greenhouse):isMarket?marketSteps(market):isSpace?spaceSteps(space):isGeo?geoSteps(geopark):isPontoon?pontoonSteps(pontoon):isSolid?solidSteps(solid):isHydraulic?hydraulicSteps(hydraulic):isPressure?pressureSteps(pressure):isCoast?coastalSteps(coastal):isEnergy?energySteps(energy):isMagnet?electromagnetSteps(electromagnet):isWorkshop?workshopSteps(workshop):isBuoyancy?buoyancySteps(buoyancy):isIrrigation?irrigationSteps(irrigation):isRiver?riverSteps(river):isRimba?rimbaSteps(rimba):isGarden ? gardenSteps(garden) : steps(progress);
+  const missionSteps = activeSide ? sideLessonSteps(activeSide) : isRestoration ? restorationSteps(restoration) : isSeeds ? seedMissionSteps(seeds) : isCorrosion ? corrosionSteps(corrosion) : isBodyControl ? bodyControlSteps(bodyControl) : isSeparation ? separationSteps(separation) : isLighthouse ? lighthouseSteps(lighthouse) : isLift ? liftMissionSteps(lift) : isHealth ? healthSteps(health) : isCell ? cellSteps(cells) : isForestFood ? forestFoodSteps(forestFood) : isAlbum ? albumSteps(album) : isCargo?cargoSteps(cargo):isHeat?heatSteps(greenhouse):isMarket?marketSteps(market):isSpace?spaceSteps(space):isGeo?geoSteps(geopark):isPontoon?pontoonSteps(pontoon):isSolid?solidSteps(solid):isHydraulic?hydraulicSteps(hydraulic):isPressure?pressureSteps(pressure):isCoast?coastalSteps(coastal):isEnergy?energySteps(energy):isMagnet?electromagnetSteps(electromagnet):isWorkshop?workshopSteps(workshop):isBuoyancy?buoyancySteps(buoyancy):isIrrigation?irrigationSteps(irrigation):isRiver?riverSteps(river):isRimba?rimbaSteps(rimba):isGarden ? gardenSteps(garden) : steps(progress);
+  const healthEpisode = healthIds.find(id=>id===classroom?.config.target);
+  const bodyEpisode = bodyControlIds.find(id=>id===classroom?.config.target);
+  const list = isHealth && healthEpisode ? [missionSteps[1 + healthIds.indexOf(healthEpisode)]]
+    : isBodyControl && bodyEpisode ? [missionSteps[0], missionSteps[1 + bodyControlIds.indexOf(bodyEpisode)]] : missionSteps;
   const title=side ? side.title : isRestoration ? restorationTitle : isSeeds ? seedsTitle : isCorrosion ? corrosionTitle : isBodyControl ? bodyControlTitle : isSeparation ? separationTitle : isLighthouse ? lighthouseTitle : isLift ? liftTitle : isHealth ? healthTitle : isCell ? cellTitle : isForestFood ? forestFoodTitle : isAlbum ? albumTitle : isCargo?'Kiriman ke Dermaga':isHeat?'Rumah Semai Terlalu Panas':isMarket?'Persediaan Es Pasar':isSpace?'Catatan dari Observatorium':isGeo?'Pesan dari Geopark':isPontoon?'Ponton Pengangkut Peralatan':isSolid?'Pijakan Aman Pos Rimba':isHydraulic?'Lift Hidraulik Pos Riset':isPressure?'Ekspedisi Tekanan Bawah Air':isCoast?'Jaring Kehidupan Pesisir':isEnergy?'Energi untuk Pos Riset':isMagnet?'Derek Elektromagnet':isWorkshop?'Nyalakan Lampu Pos Riset':isBuoyancy?'Terapung atau Tenggelam?':isIrrigation?'Misteri Saluran Irigasi':isRiver?'Catatan Ikan Dua Titik':isRimba?'Bantu Pos Rimba':isGarden?'Kebun Percobaan':'Detektif Air Kota';
   $('mission-name').textContent = title;
+  const picker = $<HTMLSelectElement>('active-mission');
+  for (const option of Array.from(picker.options)) option.disabled = option.hidden = !classCanUse(option.value as MissionId);
   document.querySelector('.mission-intro')!.innerHTML=side ? side.objective : isRestoration ? 'Audit tiga indikator. Pilih dua tindakan dan sajikan hasilnya.' : isSeeds ? 'Bandingkan peluang warna bunga dan peran ragi pada adonan.' : isCorrosion ? 'Amati tanda reaksi dan ukur laju korosi dua kupon besi.' : isBodyControl ? 'Telusuri sinyal saraf, struktur reproduksi, dan pengaturan suhu.' : isSeparation ? 'Kelompokkan partikel.<br>Pilih metode untuk dua tujuan pemisahan.' : isLighthouse ? 'Ukur ayunan dan bunyi.<br>Pantulkan cahaya ke penerima.' : isLift ? 'Angkat beban dengan dua alat.<br>Bandingkan gaya, jarak, dan usaha.' : isHealth ? 'Uji empat sistem tubuh.<br>Hubungkan organ dengan fungsinya.' : isCell ? 'Bandingkan dua preparat.<br>Hubungkan bagian sel dengan fungsinya.' : isForestFood ? 'Susun jaring makanan.<br>Bandingkan data satu perubahan populasi.' : isAlbum ? 'Amati dengan teropong.<br>Kelompokkan enam organisme dari cirinya.' : isCargo?'Ukur dua perjalanan.<br>Pilih rute lalu antar paket.':isHeat?'Periksa suhu rumah semai.<br>Bandingkan peneduh dan ventilasi.':isMarket?'Selidiki perubahan es dan wadah.<br>Antar satu paket berdasarkan data.':isSpace?'Amati gerak, cahaya dan fase.<br>Tiga checkpoint dalam simulasi.':isGeo?'Amati lapisan, bandingkan lempeng.<br>Pilih jalur sesuai kondisi latihan.':isPontoon?`Ukur gaya apung, uji, kirim.<br>Bab M16 · ${pressureChapterLabel()}.`:isSolid?`Bandingkan gaya, luas dan tekanan.<br>Bab M16 · ${pressureChapterLabel()}.`:isHydraulic?`Bandingkan gaya dan gerak.<br>Bab M16 · ${pressureChapterLabel()}.`:isPressure?`Kendalikan robot, ukur, bandingkan.<br>Bab M16 · ${pressureChapterLabel()}.`:isCoast?'Jelajahi, amati, susun hubungan.<br>Panah makanan menuju pemakan.':isEnergy?`Uji sumber, rencanakan, catat neraca.<br>Bab M17 · ${chapterLabel()}.`:isMagnet?`Amati bahan, bandingkan modul, angkut klip.<br>Bab M17 · ${chapterLabel()}.`:isWorkshop?`Telusuri lintasan, periksa, lalu uji.<br>Bab M17 · ${chapterLabel()}.`:isBuoyancy?'Prediksi, uji, lalu catat.<br>Bandingkan massa dan volume.':isIrrigation?'Periksa saluran sebelum bertindak.<br>Bandingkan data sebelum dan sesudah.':isRiver?'Amati ikan pada dua titik.<br>Bandingkan sampel dan batas buktinya.':isRimba?'Bantu persediaan pos aman.<br>Rencanakan pengiriman dengan data.':isGarden?'Dua kelompok tanaman, satu percobaan.<br>Catat pertumbuhan dan bandingkan.':'Ada cerita di balik air yang keruh.<br>Temukan jawabannya lewat bukti.';
   document.querySelector('.welcome-mission .mission-tag')!.textContent = isRimba?'W03':travel.activeMission;
   document.querySelector('.welcome-mission strong')!.textContent = title;
@@ -329,7 +374,8 @@ function updateMission() {
   $('garden-status').hidden = !side&&!isRestoration&&!isSeeds&&!isCorrosion&&!isBodyControl&&!isSeparation&&!isLighthouse&&!isLift&&!isHealth&&!isCell&&!isForestFood&&!isAlbum&&!isCargo&&!isHeat&&!isGarden&&!isRimba&&!isRiver&&!isIrrigation&&!isBuoyancy&&!isWorkshop&&!isMagnet&&!isEnergy&&!isCoast&&!isPressure&&!isHydraulic&&!isSolid&&!isPontoon&&!isGeo&&!isSpace&&!isMarket;
   $('garden-status').textContent = activeSide && side ? `${activeSide.answers.length}/${side.tasks.length} bukti · ${activeSide.reward} XP` : isRestoration ? `${auditCount(restoration)}/3 audit · M20 ${restoration.reward} XP` : isSeeds ? `${Number(seeds.seed.done) + Number(seeds.ferment.done)}/2 bukti · M19 ${seeds.reward} XP` : isCorrosion ? `${corrosionCount(corrosion)}/3 perbandingan · M18 ${corrosion.reward} XP` : isBodyControl ? `${bodyControl.explained.length}/3 episode · M15 ${bodyControl.reward} XP` : isSeparation ? `${separation.classified.length}/${particleIds.length} model · ${separationCount(separation)}/2 hasil · M12 ${separation.reward} XP` : isLighthouse ? `${lighthouseEvidenceCount(lighthouse)}/4 pengukuran · M11 ${lighthouse.reward} XP` : isLift ? `${Object.keys(lift.records).length}/2 rancangan · M10 ${lift.reward} XP` : isHealth ? `${healthCount(health)}/4 episode · ${health.completed?'Bab tuntas':'M09'} · ${health.reward} XP` : isCell ? `${Object.keys(cells.observations).length}/2 preparat · ${cells.matched.length}/4 fungsi · M08 ${cells.reward} XP` : isForestFood ? `${forestFood.observations.length}/5 pengamatan · ${forestFood.links.length}/5 hubungan · M06 ${forestFood.reward} XP` : isAlbum ? `${album.completed ? 'Album diserahkan' : Object.keys(album.observations).length + '/6 pengamatan'} · M05 ${album.reward} XP · Total ${totalXp()} XP` : isCargo?`Uji ${cargo.records.length}/2 · M04 ${cargo.reward} XP · Total ${totalXp()} XP`:isHeat?`Checkpoint ${heatCheckpoint(greenhouse)}/3 · M03 ${greenhouse.reward} XP · Total ${totalXp()} XP`:isMarket?`Checkpoint ${marketCheckpoint(market)}/3 · M02 ${market.reward} XP · Total ${totalXp()} XP`:isSpace?`Checkpoint ${spaceCheckpoint(space)}/3 · M07 ${space.reward} XP · Total ${totalXp()} XP`:isGeo?`Lapisan ${geopark.layers.length?1:0}/1 · Model ${geopark.records.length}/3 · Tiba ${geopark.arrived?'ya':'belum'} · M13 ${geopark.reward} XP · Total ${totalXp()} XP`:isPontoon?`${pontoon.springRecords.length}/3 neraca · ${pontoon.pontoonRecords.length}/3 ponton · ${pontoon.delivered?'Diterima':'Belum diterima'} · M16 ${pressureChapterLabel()} · XP ${totalXp()}`:isSolid?`${solid.records.length}/3 uji · Tantangan ${solid.attempts.some(r=>r.success)?'berhasil':'belum berhasil'} · M16 ${pressureChapterLabel()} · XP ${totalXp()}`:isHydraulic?`${hydraulic.records.length}/3 uji · Tantangan ${hydraulic.attempts.some(r=>r.success)?'berhasil':'belum berhasil'} · M16 ${pressureChapterLabel()} · XP ${totalXp()}`:isPressure?`${pressure.records.length}/4 pengukuran · M16 ${pressureChapterLabel()} · XP ${totalXp()}`:isCoast?`${coastal.records.length}/5 kelompok · ${coastal.links.length}/5 hubungan · XP ${totalXp()}`:isEnergy?`${energy.records.length}/6 uji · ${energy.batteryMWh/1000}/8 Wh · Bab M17 ${chapterLabel()} · XP ${totalXp()}`:isMagnet?`${electromagnet.observations.length}/4 bahan · ${electromagnet.coilRecords.length}/3 modul · ${Object.values(electromagnet.crane.clips).filter(x=>x==='bin').length}/6 terkirim · M17 ${chapterLabel()}`:isWorkshop?`Lampu ${evaluateCircuit(workshop).lampOn?'menyala':'mati'} · M17 ${chapterLabel()} · XP ${totalXp()}`:isBuoyancy?`${buoyancy.records.length}/3 benda diuji · Latihan ${buoyancy.practice?'selesai':'belum selesai'}`:isIrrigation?`${irrigation.records.length}/6 pengukuran · ${irrigation.cleaned?'Sesudah':'Sebelum'} tindakan · XP ${totalXp()}`:isRiver?`A ${siteRecords(river,'A').length}/3 · B ${siteRecords(river,'B').length}/3 · XP ${totalXp()}`:isRimba?`Sumber ${litres(rimba.source)} · ${rimba.activeTool?(rimba.activeTool==='bucket'?'Ember ':'Gerobak ')+litres(rimba[rimba.activeTool]):'Alat di pos'} · XP ${totalXp()}`:`Hari ${garden.day}/6 · Penyiram ${garden.can}/1.000 mL · XP ${totalXp()}`;
   document.querySelector('.progress-caption > span:last-child')!.textContent=side||isPontoon||isSolid||isHydraulic||isPressure||isCoast||isEnergy||isMagnet||isWorkshop||isRiver||isIrrigation||isBuoyancy?'+50 XP':'+100 XP';
-  const completed = activeSide ? activeSide.completed : isRestoration ? restoration.completed : isSeeds ? seeds.completed : isCorrosion ? corrosion.completed : isBodyControl ? bodyControl.completed : isSeparation ? separation.completed : isLighthouse ? lighthouse.completed : isLift ? lift.completed : isHealth ? health.completed : isCell ? cells.completed : isForestFood ? forestFood.completed : isAlbum ? album.completed : isCargo?cargo.completed:isHeat?greenhouse.completed:isMarket?market.completed:isSpace?space.completed:isGeo?geopark.completed:isPontoon?pontoon.completed:isSolid?solid.completed:isHydraulic?hydraulic.completed:isPressure?pressure.completed:isCoast?coastal.completed:isEnergy?energy.completed:isMagnet?electromagnet.completed:isWorkshop?workshop.completed:isBuoyancy?buoyancy.completed:isIrrigation?irrigation.completed:isRiver?river.completed:isRimba?rimba.completed:isGarden ? garden.completed : progress.completed;
+  const completed = isHealth && healthEpisode ? !!health.episodes[healthEpisode].explanation
+    : isBodyControl && bodyEpisode ? bodyControl.explained.includes(bodyEpisode) : activeSide ? activeSide.completed : isRestoration ? restoration.completed : isSeeds ? seeds.completed : isCorrosion ? corrosion.completed : isBodyControl ? bodyControl.completed : isSeparation ? separation.completed : isLighthouse ? lighthouse.completed : isLift ? lift.completed : isHealth ? health.completed : isCell ? cells.completed : isForestFood ? forestFood.completed : isAlbum ? album.completed : isCargo?cargo.completed:isHeat?greenhouse.completed:isMarket?market.completed:isSpace?space.completed:isGeo?geopark.completed:isPontoon?pontoon.completed:isSolid?solid.completed:isHydraulic?hydraulic.completed:isPressure?pressure.completed:isCoast?coastal.completed:isEnergy?energy.completed:isMagnet?electromagnet.completed:isWorkshop?workshop.completed:isBuoyancy?buoyancy.completed:isIrrigation?irrigation.completed:isRiver?river.completed:isRimba?rimba.completed:isGarden ? garden.completed : progress.completed;
   const listForRegion = list.map(step => ({ ...step, place: regionOf(step.place as PlaceId) === travel.region ? step.place : gateTo(regionOf(step.place as PlaceId)) }));
   const effectiveList = listForRegion; const done = list.filter(s => s.done).length;
   $('progress-fill').style.width = `${done / list.length * 100}%`;
@@ -338,9 +384,9 @@ function updateMission() {
   $('mission-steps').querySelectorAll<HTMLButtonElement>('[data-guide]').forEach(b => { b.onclick = () => navigate(b.dataset.guide as PlaceId); });
 }
 const walletUI=createWalletUI({open:openPanel,started:()=>started});
-const divingUI=createDivingUI({world:()=>world,started:()=>started,blocked:()=>panel.open||wardrobeUI.isOpen()||shopUI.isOpen(),open:openPanel,close:closePanel,clear:()=>clearInput(),toast});
-const expeditionUI=createSpaceExpeditionUI({world:()=>world,started:()=>started,blocked:()=>panel.open||wardrobeUI.isOpen()||shopUI.isOpen(),open:openPanel,close:closePanel,clear:()=>clearInput(),town:()=>changeRegion('town'),toast});
-function closePanel() { world?.setSideAstronomy(null); lighthouseUI.stopAudio(); greenhouseUI.pause(); divingUI.pause(); marketUI.pause();spaceUI.pause();geoparkUI.pause();pontoonUI.pause();solidUI.pause();hydraulicUI.pause();pressureUI.cancel();coastalUI.cancel();energyUI.pause();electromagnetUI.pause();panel.close(); if (world) { world.paused = !started||storageBlocked; world.endInteraction(); } }
+const divingUI=createDivingUI({world:()=>world,started:()=>started,blocked:()=>panel.open||classPaused()||classBusy||wardrobeUI.isOpen()||shopUI.isOpen(),open:openPanel,close:closePanel,clear:()=>clearInput(),toast});
+const expeditionUI=createSpaceExpeditionUI({world:()=>world,started:()=>started,blocked:()=>panel.open||classPaused()||classBusy||wardrobeUI.isOpen()||shopUI.isOpen(),open:openPanel,close:closePanel,clear:()=>clearInput(),town:()=>changeRegion('town'),toast});
+function closePanel() { world?.setSideAstronomy(null); lighthouseUI.stopAudio(); greenhouseUI.pause(); divingUI.pause(); marketUI.pause();spaceUI.pause();geoparkUI.pause();pontoonUI.pause();solidUI.pause();hydraulicUI.pause();pressureUI.cancel();coastalUI.cancel();energyUI.pause();electromagnetUI.pause();panel.close(); if (world) { world.paused = !started||storageBlocked||classPaused()||classBusy; world.endInteraction(); } }
 function openPanel(title: string, html: string, kicker = 'CATATAN PENJELAJAH') {
   world?.setSideAstronomy(null);
   lighthouseUI.stopAudio();
@@ -352,6 +398,7 @@ function openPanel(title: string, html: string, kicker = 'CATATAN PENJELAJAH') {
   $('close-panel').focus();
 }
 function navigate(id: PlaceId, running?: boolean) {
+  if (classPaused() || classBusy) return;
   if (!world || !started) { toast('Mulai menjelajah terlebih dahulu.'); return; }
   if(world.cargo.aboard){cargoUI.map();return;}
   if(world.dive.controlled){if(world.dive.active&&id in divePoints)divingUI.go(id as DivePointId);else toast('Kembali ke Dermaga dahulu untuk menjelajah darat.');return;}
@@ -395,6 +442,8 @@ function openPlan(id: 'sampleA' | 'sampleB') {
   };
 }
 function interactAt(id: PlaceId) {
+  if (classPaused() || classBusy) return;
+  if (classroom && ['shopEntrance','cosmeticShop','wardrobe'].includes(id)) { toast('Butik dan lemari tersedia dalam Mode Petualangan.'); return; }
   if(world?.cargo.aboard){cargoUI.exit();return;}
   if(world?.region==='coast'&&divingUI.special(id)){divingUI.interact(id);return;}
   if(world?.dive.equipped){toast('Lepas perlengkapan selam di lemari sebelum memakai aktivitas lain.');return;}
@@ -411,6 +460,7 @@ function interactAt(id: PlaceId) {
   const activeSide = isSideLesson(travel.activeMission) ? travel.activeMission : undefined;
   const side = dedicatedSide ?? activeSide;
   if (side && (sideLessons[side].start === id || sideLessons[side].tasks.some(task => task.place === id))) {
+    if (!allowMission(side)) return;
     if (travel.activeMission !== side) { travel.activeMission = side; updateMission(); persist(); }
     world.beginInteraction(id, id === 'warga' || id === 'sari' || id === 'damar' ? 'greet' : 'read');
     sideLessonUI.station(side, id);
@@ -419,6 +469,7 @@ function interactAt(id: PlaceId) {
   if (travel.activeMission === 'M20' || id === 'wasteAudit') {
     const indicator = restorationIds.find(key => restorationIndicators[key].place === id);
     if (indicator || id === 'nara') {
+      if (!allowMission('M20')) return;
       activateRestoration();
       world.beginInteraction(id, id === 'nara' ? 'greet' : 'read');
       if (indicator) restorationUI.audit(indicator);
@@ -436,7 +487,8 @@ function interactAt(id: PlaceId) {
     world.beginInteraction(id,'greet');cargoUI.mentor();return;
   }
   if(world.region==='river'&&(isCargoPlace(id)||id==='lestari'&&travel.activeMission==='M04')){
-    travel.activeMission='M04';updateMission();
+    if (!allowMission('M04')) return;
+    if (!allowMission('M04')) return;    travel.activeMission = 'M04';updateMission();
     world.beginInteraction(id,id==='lestari'?'greet':id==='cargoBook'||id==='cargoNotes'?'read':'none');
     if(id==='lestari')cargoUI.receiver();
     else if(id==='cargoDepot')cargoUI.depot();
@@ -447,7 +499,7 @@ function interactAt(id: PlaceId) {
   }
   if (world.region === 'town' && (id === 'bodyControlBench' || id === 'ratri' && travel.activeMission === 'M15')) {
     if (travel.activeMission !== 'M15') {
-      travel.activeMission = 'M15';
+      if (!allowMission('M15')) return;      travel.activeMission = 'M15';
       updateMission();
       persist();
     }
@@ -457,7 +509,7 @@ function interactAt(id: PlaceId) {
     return;
   }
   if (world.region === 'town' && (id === 'ratri' || id === 'healthBench')) {
-    travel.activeMission = 'M09';
+    if (!allowMission('M09')) return;    travel.activeMission = 'M09';
     updateMission();
     world.beginInteraction(id, id === 'ratri' ? 'greet' : 'none');
     if (id === 'ratri') healthUI.mentor();
@@ -465,7 +517,7 @@ function interactAt(id: PlaceId) {
     return;
   }
   if (world.region === 'town' && (isCellLabPlace(id) || id === 'nara' && travel.activeMission === 'M08')) {
-    travel.activeMission = 'M08';
+    if (!allowMission('M08')) return;    travel.activeMission = 'M08';
     updateMission();
     world.beginInteraction(id, id === 'nara' ? 'greet' : 'none');
     if (id === 'nara') cellUI.mentor();
@@ -474,7 +526,7 @@ function interactAt(id: PlaceId) {
     else cellUI.model();
     return;
   }
-  if(world.region==='town'&&(marketPlaces.some(p=>p.id===id)||travel.activeMission==='M02'&&(id==='warga'||id==='nara'))){travel.activeMission='M02';updateMission();world.beginInteraction(id,id==='warga'||id==='nara'?'greet':'measure');marketUI.interact(id);return;}
+  if(world.region==='town'&&(marketPlaces.some(p=>p.id===id)||travel.activeMission==='M02'&&(id==='warga'||id==='nara'))){if (!allowMission('M02')) return;travel.activeMission='M02';updateMission();world.beginInteraction(id,id==='warga'||id==='nara'?'greet':'measure');marketUI.interact(id);return;}
   if(id==='shopEntrance'){clearInput();world.goTo({x:-12,z:6.5},()=>interactAt('cosmeticShop'));return;}
   if(id==='cosmeticShop'){if(!insideShop(world.position)){toast('Masuk melalui pintu butik, lalu dekati meja Kak Mira.');return;}shopUI.open();return;}
   if(id==='wardrobe'){wardrobeUI.open();return;}
@@ -484,13 +536,13 @@ function interactAt(id: PlaceId) {
     let requested=false;
     $('enter-region').onclick=async()=>{if(requested)return;requested=true;if(id==='observatory'){await changeRegion('space');if(world?.region==='space')world.beginPreparation();}else await expeditionUI.action('board');};return;
   }
-  if(world.region==='space'){world.beginInteraction(id,id==='spaceNara'?'greet':'read');spaceUI.interact(id);return;}
+  if(world.region==='space'){if(!allowMission('M07'))return;world.beginInteraction(id,id==='spaceNara'?'greet':'read');spaceUI.interact(id);return;}
   if(id==='geoTerminal' ||id==='geoReturn'){
     const target:RegionId=id==='geoTerminal'?'geopark':'workshop';world.beginInteraction(id,'read');
     openPanel(`Terminal menuju ${regions[target].name}`,`<p>Kunjungan singkat. Seluruh bukti dan kendaraan wilayah lain tetap tersimpan.</p><button class="primary" id="enter-region">Berangkat ke ${regions[target].name}</button>`,'W06 ↔ W07');
     $('enter-region').onclick=()=>void changeRegion(target);return;
   }
-  if(world.region==='geopark'){world.beginInteraction(id,id==='raka'?'greet':'read');geoparkUI.interact(id);return;}
+  if(world.region==='geopark'){if(!allowMission('M13'))return;world.beginInteraction(id,id==='raka'?'greet':'read');geoparkUI.interact(id);return;}
   if(id==='riverCoastDock' ||id==='coastReturn'){
     const target:RegionId=id==='riverCoastDock'?'coast':'river';world.beginInteraction(id,'read');
     openPanel(`Dermaga menuju ${regions[target].name}`,`<p>Perahu wilayah ini diparkir aman. Semua bukti dan isi tas tetap tersimpan. Perjalanan singkat menuju dermaga ${regions[target].name}.</p><button class="primary" id="enter-region">Berangkat ke ${target==='coast'?'Pesisir':'Sungai'}</button>`, 'W04 ↔ W05 · PERJALANAN');
@@ -498,7 +550,7 @@ function interactAt(id: PlaceId) {
   }
   if (world.region === 'coast' && (id === 'lighthouseBook' || id === 'lighthouseStation' || id === 'coastLestari' && travel.activeMission === 'M11')) {
     if (travel.activeMission !== 'M11') {
-      travel.activeMission = 'M11';
+      if (!allowMission('M11')) return;      travel.activeMission = 'M11';
       updateMission();
       persist();
     }
@@ -508,8 +560,8 @@ function interactAt(id: PlaceId) {
     else lighthouseUI.bench();
     return;
   }
-  if(world.region==='coast'&&(pressurePlaces.some(p=>p.id===id)||id==='coastLestari'&&travel.activeMission==='M16-E1')){world.beginInteraction(id,id==='coastLestari'?'greet':'read');pressureUI.interact(id);return;}
-  if(world.region==='coast'){world.beginInteraction(id,id==='coastLestari'?'greet':'read');coastalUI.interact(id);return;}
+  if(world.region==='coast'&&(pressurePlaces.some(p=>p.id===id)||id==='coastLestari'&&travel.activeMission==='M16-E1')){if(!allowMission('M16-E1'))return;world.beginInteraction(id,id==='coastLestari'?'greet':'read');pressureUI.interact(id);return;}
+  if(world.region==='coast'){if(!allowMission('S16'))return;world.beginInteraction(id,id==='coastLestari'?'greet':'read');coastalUI.interact(id);return;}
   if(id==='workshopGate' ||id==='workshopTownGate'||id==='gardenGate'||id==='townGate'||id==='rimbaGate'||id==='forestTownGate'||id==='riverGate'||id==='riverTownGate') {
     const target: RegionId = id==='workshopGate'?'workshop':id==='gardenGate'?'garden':id==='rimbaGate'?'rimba':id==='riverGate'?'river':'town';
     world.beginInteraction(id,'read');
@@ -519,7 +571,7 @@ function interactAt(id: PlaceId) {
   if (world.region === 'workshop' && (id === 'corrosionBook' || id === 'reactionBench' ||
       id === 'corrosionBench' || id === 'bima' && travel.activeMission === 'M18')) {
     if (travel.activeMission !== 'M18') {
-      travel.activeMission = 'M18';
+      if (!allowMission('M18')) return;      travel.activeMission = 'M18';
       updateMission();
       persist();
     }
@@ -533,7 +585,7 @@ function interactAt(id: PlaceId) {
   if (world.region === 'workshop' && (id === 'separationBook' || id === 'particleBench' ||
       id === 'separationBench' || id === 'bima' && travel.activeMission === 'M12')) {
     if (travel.activeMission !== 'M12') {
-      travel.activeMission = 'M12';
+      if (!allowMission('M12')) return;      travel.activeMission = 'M12';
       updateMission();
       persist();
     }
@@ -545,7 +597,7 @@ function interactAt(id: PlaceId) {
     return;
   }
   if (world.region === 'workshop' && (id === 'liftBook' || id === 'liftBench' || id === 'bima' && travel.activeMission === 'M10')) {
-    travel.activeMission = 'M10';
+    if (!allowMission('M10')) return;    travel.activeMission = 'M10';
     updateMission();
     world.beginInteraction(id, id === 'bima' ? 'greet' : id === 'liftBook' ? 'read' : 'none');
     if (id === 'bima') liftUI.mentor();
@@ -553,16 +605,16 @@ function interactAt(id: PlaceId) {
     else liftUI.bench();
     return;
   }
-  if(world.region==='workshop'&&(hydraulicPlaces.some(p=>p.id===id)||id==='bima'&&travel.activeMission==='M16-E2')){world.beginInteraction(id,id==='bima'?'greet':'measure');hydraulicUI.interact(id);return;}
-  if(world.region==='workshop'&&(energyPlaces.some(p=>p.id===id)||id==='bima'&&travel.activeMission==='M17-E3')){world.beginInteraction(id,id==='bima'?'greet':'measure');energyUI.interact(id);return;}
-  if(world.region==='workshop'&&(electromagnetPlaces.some(p=>p.id===id)||id==='bima'&&travel.activeMission==='M17-E2')){world.beginInteraction(id,id==='bima'?'greet':'measure');electromagnetUI.interact(id);return;}
-  if(world.region==='workshop'){world.beginInteraction(id,id==='bima'?'greet':id==='circuitBoard'?'plant':'measure');workshopUI.interact(id);return;}
-  if(world.region==='river'&&(pontoonPlaces.some(p=>p.id===id)||id==='lestari'&&travel.activeMission==='M16-E4')){world.beginInteraction(id,id==='lestari'?'greet':'measure');pontoonUI.interact(id);return;}
-  if(world.region==='river'&&(id==='poolRamp'||id==='poolBuoy'||id==='densityBook'||id==='floatBench'||id==='lestari'&&travel.activeMission==='S14')){world.beginInteraction(id,id==='lestari'?'greet':'read');buoyancyUI.interact(id);return;}
-  if(world.region==='river'&&(id==='boatStart'||id==='boatObservation'||id==='flowBook'||id==='irrigationNotes'||id==='irrigationScreen'||id==='cleaningRack'||id==='P1'||id==='P2'||id==='P3'||id==='lestari'&&travel.activeMission==='S15')){world.beginInteraction(id,id==='lestari'?'greet':'read');irrigationUI.interact(id);return;}
-  if(world.region==='river'){world.beginInteraction(id,id==='lestari'?'greet':'read');riverUI.interact(id);return;}
+  if(world.region==='workshop'&&(hydraulicPlaces.some(p=>p.id===id)||id==='bima'&&travel.activeMission==='M16-E2')){if(!allowMission('M16-E2'))return;world.beginInteraction(id,id==='bima'?'greet':'measure');hydraulicUI.interact(id);return;}
+  if(world.region==='workshop'&&(energyPlaces.some(p=>p.id===id)||id==='bima'&&travel.activeMission==='M17-E3')){if(!allowMission('M17-E3'))return;world.beginInteraction(id,id==='bima'?'greet':'measure');energyUI.interact(id);return;}
+  if(world.region==='workshop'&&(electromagnetPlaces.some(p=>p.id===id)||id==='bima'&&travel.activeMission==='M17-E2')){if(!allowMission('M17-E2'))return;world.beginInteraction(id,id==='bima'?'greet':'measure');electromagnetUI.interact(id);return;}
+  if(world.region==='workshop'){if(!allowMission('M17-E1'))return;world.beginInteraction(id,id==='bima'?'greet':id==='circuitBoard'?'plant':'measure');workshopUI.interact(id);return;}
+  if(world.region==='river'&&(pontoonPlaces.some(p=>p.id===id)||id==='lestari'&&travel.activeMission==='M16-E4')){if(!allowMission('M16-E4'))return;world.beginInteraction(id,id==='lestari'?'greet':'measure');pontoonUI.interact(id);return;}
+  if(world.region==='river'&&(id==='poolRamp'||id==='poolBuoy'||id==='densityBook'||id==='floatBench'||id==='lestari'&&travel.activeMission==='S14')){if(!allowMission('S14'))return;world.beginInteraction(id,id==='lestari'?'greet':'read');buoyancyUI.interact(id);return;}
+  if(world.region==='river'&&(id==='boatStart'||id==='boatObservation'||id==='flowBook'||id==='irrigationNotes'||id==='irrigationScreen'||id==='cleaningRack'||id==='P1'||id==='P2'||id==='P3'||id==='lestari'&&travel.activeMission==='S15')){if(id!=='boatStart'&&id!=='boatObservation'&&!allowMission('S15'))return;world.beginInteraction(id,id==='lestari'?'greet':'read');irrigationUI.interact(id);return;}
+  if(world.region==='river'){if(!allowMission('S13'))return;world.beginInteraction(id,id==='lestari'?'greet':'read');riverUI.interact(id);return;}
   if (world.region === 'rimba' && (isForestFoodPlace(id) || travel.activeMission === 'M06' && (id === 'damar' || id === 'forestResearch'))) {
-    travel.activeMission = 'M06';
+    if (!allowMission('M06')) return;    travel.activeMission = 'M06';
     updateMission();
     world.beginInteraction(id, id === 'damar' ? 'greet' : 'none');
     if (isForestFoodPlace(id)) forestFoodUI.station(id);
@@ -571,7 +623,7 @@ function interactAt(id: PlaceId) {
     return;
   }
   if (world.region === 'rimba' && (isAlbumId(id) || travel.activeMission === 'M05' && (id === 'damar' || id === 'forestResearch'))) {
-    travel.activeMission = 'M05';
+    if (!allowMission('M05')) return;    travel.activeMission = 'M05';
     updateMission();
     world.beginInteraction(id, id === 'damar' ? 'greet' : id === 'forestResearch' ? 'read' : 'none');
     if (isAlbumId(id)) albumUI.observe(id);
@@ -587,12 +639,12 @@ function interactAt(id: PlaceId) {
       return;
     }
   }
-  if(world.region==='rimba'&&(solidPlaces.some(p=>p.id===id)||id==='damar'&&travel.activeMission==='M16-E3')){world.beginInteraction(id,id==='damar'?'greet':'measure');solidUI.interact(id);return;}
-  if(world.region==='rimba') {rimbaSession.flush();world.beginInteraction(id,id==='damar'?'greet':'read');rimbaUI.interact(id);return;}
+  if(world.region==='rimba'&&(solidPlaces.some(p=>p.id===id)||id==='damar'&&travel.activeMission==='M16-E3')){if(!allowMission('M16-E3'))return;world.beginInteraction(id,id==='damar'?'greet':'measure');solidUI.interact(id);return;}
+  if(world.region==='rimba') {if(!allowMission('W03-LOG01'))return;rimbaSession.flush();world.beginInteraction(id,id==='damar'?'greet':'read');rimbaUI.interact(id);return;}
   if (world.region === 'garden' && (id === 'seedsBook' || id === 'inheritanceBench' ||
       id === 'fermentationBench' || id === 'sari' && travel.activeMission === 'M19')) {
     if (travel.activeMission !== 'M19') {
-      travel.activeMission = 'M19';
+      if (!allowMission('M19')) return;      travel.activeMission = 'M19';
       updateMission();
       persist();
     }
@@ -603,18 +655,19 @@ function interactAt(id: PlaceId) {
     return;
   }
   if(world.region==='garden' && (isGreenhousePlace(id) || id==='sari' && travel.activeMission==='M03')) {
-    travel.activeMission='M03';
+    if (!allowMission('M03')) return;    travel.activeMission = 'M03';
     updateMission();
     world.beginInteraction(id,id==='sari'?'greet':'read');
     if (greenhouse.borrowed && (id==='heatMeter' || id==='heatInside' || id==='heatOutside')) world.setInteractionPose('measure');
     greenhouseUI.interact(id);
     return;
   }
-  if(world.region==='garden') { world.beginInteraction(id,id==='sari'?'greet':'read'); gardenUI.interact(id); return; }
+  if(world.region==='garden') { if(!allowMission('M14'))return;world.beginInteraction(id,id==='sari'?'greet':'read'); gardenUI.interact(id); return; }
   if (id === 'nara' || progress.accepted) {
     const pose: InteractionPose = id === 'nara' || id === 'warga' ? 'greet' : id === 'book' || id === 'rain' ? 'read' : id === 'sampleA' || id === 'sampleB' ? 'sample' : 'measure';
     world.beginInteraction(id, pose);
   }
+  if (!allowMission('M01')) return;
   if (id === 'nara') {
     if (!progress.accepted) {
       openPanel('Halo, penjelajah muda!', `<div class="speaker"><span class="avatar-badge">N</span><div><strong>Bu Nara</strong><small>Guru & mentor sains</small></div></div><p>Warga melihat air sungai lebih keruh setelah hujan. Kita perlu mencari penjelasan sebelum memilih tindakan.</p><blockquote>“Pendapat adalah awal pertanyaan. Pengamatan dan percobaan membantu kita memeriksanya.”</blockquote><p>Temui Pak Wira, baca buku serta catatan hujan, lalu bandingkan sampel A dan B. Dua botol berlabel dan alat kekeruhan akan kupinjamkan.</p><button class="primary" id="accept-mission">Terima misi M01 ${icon('arrow')}</button>`, 'M01 · DETEKTIF AIR KOTA');
@@ -725,7 +778,7 @@ function updateRegionUI() {
 }
 function refreshWorld() {world?.setEnvironment(environment);world?.setLighthouseBeacon(lighthouse.restored);world?.setCargo(cargo);refreshGreenhouse();world?.setMarket(market);world?.setSpace(space);world?.setGeopark(geopark);world?.setGeoparkSideExercise(sideRouteActive());world?.setPontoon(pontoon);world?.setSolid(solid);world?.setHydraulic(hydraulic);world?.setPressureChecked(pressure.sensorChecked);world?.setCoastal(coastal);world?.setEnergy(energy);world?.setElectromagnet(electromagnet);world?.setWorkshop(workshop);world?.setIrrigation(irrigation);world?.setTrial(progress.trial===35);world?.setGarden(garden);world?.setRimba(rimba);}
 async function changeRegion(target: RegionId) {
-  if(!world||travelling||world.region===target||world.cargo.aboard) return;
+  if(!world||travelling||world.region===target||world.cargo.aboard||classPaused()||classBusy) return;
   greenhouseUI.recover();
   greenhouseUI.pause();divingUI.pause();flushMarketCarry();marketUI.pause();spaceUI.pause();geoparkUI.pause();pontoonUI.pause();solidUI.pause();hydraulicUI.pause();pressureUI.cancel();pressure=settlePressure(pressure,'leave');world?.recoverRov();persist();energyUI.pause();if(energy.supplyOn){energy=settleEnergy(energy);persist();}electromagnetUI.pause();if(world.region==='workshop')dispatchElectromagnet({type:'recover'},undefined,true);buoyancyUI.cancel();irrigationUI.cancel();riverUI.cancel();if(world.region==='rimba')rimbaSession.settle('leave');
   market=settleMarket(market);world.setMarket(market);persist();
@@ -733,10 +786,10 @@ async function changeRegion(target: RegionId) {
   $('travel-transition').textContent=`Menuju ${regions[target].name}…`;$('travel-transition').hidden=false;
   if(!world.reducedMotion) await new Promise(resolve=>setTimeout(resolve,300));
   try {
-    const previousTravel={...travel};travel={region:target,activeMission:isSideLesson(travel.activeMission)||travel.activeMission==='M20'?travel.activeMission:travel.activeMission==='M19'&&(target==='town'||target==='garden')?'M19':travel.activeMission==='M18'&&(target==='town'||target==='workshop')?'M18':travel.activeMission==='M15'&&target==='town'?'M15':travel.activeMission==='M12'&&(target==='town'||target==='workshop')?'M12':travel.activeMission==='M11'&&['town','river','coast'].includes(target)?'M11':travel.activeMission==='M10'&&(target==='town'||target==='workshop')?'M10':(travel.activeMission==='M05'||travel.activeMission==='M06')&&(target==='town'||target==='rimba')?travel.activeMission:travel.activeMission==='M04'?'M04':travel.activeMission==='M03'?'M03':travel.activeMission==='M02'&&target==='town'?'M02':target==='space'||travel.activeMission==='M07'&&target==='town'?'M07':travel.activeMission==='M13'&&target==='workshop'?'M13':target==='geopark'?'M13':target==='coast'?'S16':target==='workshop'?'M17-E1':target==='garden'?'M14':target==='rimba'?'W03-LOG01':target==='river'?'S13':'M01'};
+    const previousTravel={...travel};travel={region:target,activeMission:classroom||isSideLesson(travel.activeMission)||travel.activeMission==='M20'?travel.activeMission:travel.activeMission==='M19'&&(target==='town'||target==='garden')?'M19':travel.activeMission==='M18'&&(target==='town'||target==='workshop')?'M18':travel.activeMission==='M15'&&target==='town'?'M15':travel.activeMission==='M12'&&(target==='town'||target==='workshop')?'M12':travel.activeMission==='M11'&&['town','river','coast'].includes(target)?'M11':travel.activeMission==='M10'&&(target==='town'||target==='workshop')?'M10':(travel.activeMission==='M05'||travel.activeMission==='M06')&&(target==='town'||target==='rimba')?travel.activeMission:travel.activeMission==='M04'?'M04':travel.activeMission==='M03'?'M03':travel.activeMission==='M02'&&target==='town'?'M02':target==='space'||travel.activeMission==='M07'&&target==='town'?'M07':travel.activeMission==='M13'&&target==='workshop'?'M13':target==='geopark'?'M13':target==='coast'?'S16':target==='workshop'?'M17-E1':target==='garden'?'M14':target==='rimba'?'W03-LOG01':target==='river'?'S13':'M01'};
     persist();await saveChain;if(storageBlocked){travel=previousTravel;return;}
     world.setRegion(target,true);refreshWorld();updateRegionUI();updateMission();
-  } finally {$('travel-transition').hidden=true;travelling=false;world.paused=!started||storageBlocked;}
+  } finally {$('travel-transition').hidden=true;travelling=false;world.paused=!started||storageBlocked||classPaused()||classBusy;}
 }
 const sideLessonUI = createSideLessonUI({
   get: id => sideProgress[id], open: openPanel, navigate, preview: view => world?.setSideAstronomy(view),
@@ -858,6 +911,7 @@ const corrosionUI = createCorrosionUI({
 });
 
 const bodyControlUI = createBodyControlUI({
+  classEpisode:()=>bodyControlIds.find(id=>id===classroom?.config.target),
   get: () => bodyControl,
   open: (title, html) => openPanel(title, html, 'W01 · M15'),
   navigate,
@@ -948,7 +1002,9 @@ const liftUI = createLiftUI({
   },
 });
 
+const classHealthEpisode = () => healthIds.find(id=>id===classroom?.config.target);
 const healthUI = createHealthUI({
+  classEpisode:classHealthEpisode,
   get: () => health,
   open: (title, html) => openPanel(title, html, 'W01 · M09'),
   navigate,
@@ -1105,10 +1161,10 @@ function dispatchRiver(event:RiverEvent,place?:PlaceId) {
 const riverUI=createRiverUI({get:()=>river,open:openPanel,close:closePanel,send:dispatchRiver,navigate,
   approach:(site,arrive)=>{clearInput();if(!world?.goTo(fishingPositions[site],arrive))toast('Pilih jalur tepian yang aman menuju titik pancing.');},
   lock:session=>{clearInput();world?.beginFishing(session,nextFish(river,session.site));},
-  unlock:()=>{clearInput();world?.endFishing();if(world)world.paused=panel.open||!started;},
+  unlock:()=>{clearInput();world?.endFishing();if(world)world.paused=panel.open||!started||classPaused()||classBusy;},
 });
 function dispatchBuoyancy(e:BuoyancyEvent,place?:PlaceId,quiet=false){if(place){const p=world?.places.find(p=>p.id===place);if(!world||world.region!=='river'||!p||Math.hypot(world.position.x-p.x,world.position.z-p.z)>world.interactionRadius+.05){toast('Dekati objek kolam terlebih dahulu.');return false;}}const r=buoyancyTransition(buoyancy,e);if(r.progress!==buoyancy){buoyancy=r.progress;persist();updateMission();}if(!quiet)toast(r.message);return r.ok;}
-const buoyancyUI=createBuoyancyUI({get:()=>buoyancy,send:dispatchBuoyancy,open:openPanel,close:closePanel,swimming:()=>world?.swimming??false,go:p=>world?.goTo(p),recover:()=>{buoyancyUI.cancel();riverUI.cancel();clearInput();world?.returnShore();toast('Kembali ke Tepian; bukti dan XP tetap ada.');},trial:t=>world?.setBuoyancyTrial(t),lock:()=>{clearInput();world?.endInteraction();if(world)world.paused=true;},unlock:()=>{clearInput();world?.endInteraction();if(world)world.paused=panel.open||!started;}});
+const buoyancyUI=createBuoyancyUI({get:()=>buoyancy,send:dispatchBuoyancy,open:openPanel,close:closePanel,swimming:()=>world?.swimming??false,go:p=>world?.goTo(p),recover:()=>{buoyancyUI.cancel();riverUI.cancel();clearInput();world?.returnShore();toast('Kembali ke Tepian; bukti dan XP tetap ada.');},trial:t=>world?.setBuoyancyTrial(t),lock:()=>{clearInput();world?.endInteraction();if(world)world.paused=true;},unlock:()=>{clearInput();world?.endInteraction();if(world)world.paused=panel.open||!started||classPaused()||classBusy;}});
 function dispatchIrrigation(e:IrrigationEvent,place?:PlaceId,quiet=false){
  if(place){const p=world?.places.find(p=>p.id===place);if(!world||world.region!=='river'||world.boat.aboard||!p||Math.hypot(world.position.x-p.x,world.position.z-p.z)>world.interactionRadius+.05){toast('Turun dan dekati objek di darat terlebih dahulu.');return false;}}
  const r=irrigationTransition(irrigation,e);if(r.progress!==irrigation){irrigation=r.progress;persist();world?.setIrrigation(irrigation);updateMission();}if(!quiet&&r.message)toast(r.message);return r.ok;
@@ -1122,7 +1178,7 @@ const irrigationUI=createIrrigationUI({get:()=>irrigation,send:dispatchIrrigatio
  exit:()=>{clearInput();const ok=world?.exitBoat()??false;if(!ok)toast('Sandar di tanda yang sah; titik turun harus bebas penghalang.');return ok;},
  recover:()=>{buoyancyUI.cancel();irrigationUI.cancel();riverUI.cancel();clearInput();world?.recoverBoat();toast('Kembali ke dermaga wilayah ini; bukti tetap tersimpan.');},
  sail:d=>{closePanel();world?.sailTo(d);},sample:s=>world?.setFlowSampling(s),
- lock:()=>{clearInput();world?.endInteraction();world?.setInteractionPose('measure');if(world)world.paused=true;},unlock:()=>{clearInput();world?.endInteraction();if(world)world.paused=panel.open||!started;},
+ lock:()=>{clearInput();world?.endInteraction();world?.setInteractionPose('measure');if(world)world.paused=true;},unlock:()=>{clearInput();world?.endInteraction();if(world)world.paused=panel.open||!started||classPaused()||classBusy;},
 });
 function flushMarketCarry(){const distanceMm=Math.round(marketCarryMm);marketCarryMm=0;if(distanceMm>0&&market.parcel.state==='carried'){const r=marketTransition(market,{type:'carry',distanceMm});if(r.progress!==market){market=r.progress;world?.setMarket(market);persist();}}}
 function dispatchMarket(e:MarketEvent,place?:PlaceId){
@@ -1182,11 +1238,11 @@ function dispatchPressure(e:PressureEvent,place?:PlaceId){
  if(e.type==='startRead'){if(!world?.rov.ready(e.point)||JSON.stringify(e.snapshot)!==JSON.stringify(world.rovSnapshot())){toast('Sensor belum stabil pada stasiun.');return false;}}
  const result=pressureTransition(pressure,e);if(result.progress!==pressure){pressure=result.progress;persist();world?.setPressureChecked(pressure.sensorChecked);updateMission();}if(!['practice','finishRead'].includes(e.type))missionToast(result.message);return result.ok;
 }
-function returnRov(reason:'command'|'home'='command'){pressureUI.cancel();clearInput();world?.recoverRov();if(pressure.deployed)dispatchPressure({type:'return',reason});if(world)world.paused=panel.open||!started;}
+function returnRov(reason:'command'|'home'='command'){pressureUI.cancel();clearInput();world?.recoverRov();if(pressure.deployed)dispatchPressure({type:'return',reason});if(world)world.paused=panel.open||!started||classPaused()||classBusy;}
 const pressureUI=createPressureUI({chapter:pressureChapterLabel,get:()=>pressure,send:dispatchPressure,open:openPanel,close:closePanel,isOpen:()=>panel.open,navigate,robot:()=>world?.rov??null,launch:()=>{const p=world?.places.find(p=>p.id==='rovControl');if(!world||world.region!=='coast'||!p||Math.hypot(world.position.x-p.x,world.position.z-p.z)>world.interactionRadius+.05){toast('Dekati Pos kendali ROV terlebih dahulu.');return false;}clearInput();if(!dispatchPressure({type:'launch'},'rovControl'))return false;world.position.set(p.x,0,p.z+1.4);return world.launchRov();},recover:()=>returnRov(),go:id=>{clearInput();return world?.rov.navigate(id)??false;},stabilize:id=>{clearInput();return world?.rov.stabilize(id)??false;},depth:delta=>world?.rovDepth(delta),stop:()=>clearInput(),lock:active=>{clearInput();if(world)world.paused=active||panel.open||!started;},snapshot:()=>world?.rovSnapshot()??{xMm:0,zMm:0,depthMm:0,pressurePa:0}});
 function saveCosmeticChange(action:'buy'|'wear',value:Appearance|string,priceVersion=1):Promise<void>{
  const operation=saveChain.then(async()=>{
-  if(storageBlocked||importBusy)throw Error('Penyimpanan belum tersedia. Perubahan belum diterapkan.');
+  if(storageBlocked||importBusy||classroom||classBusy)throw Error('Penyimpanan belum tersedia. Perubahan belum diterapkan.');
   try{
    const next=action==='wear'?validateOwnedAppearance(value,economy?.owned??[]):appearance;
    const result=await saveGame({...currentGame(),appearance:next},action==='buy'?{purchase:{itemId:value as string,priceVersion}}:{});
@@ -1200,7 +1256,7 @@ function saveCosmeticChange(action:'buy'|'wear',value:Appearance|string,priceVer
 const cosmeticStudio={
  get:()=>appearance,
  lock:()=>{openPanel('Penampilan','');closePanel();clearInput();if(world)world.paused=true;},
- unlock:()=>{clearInput();if(world){world.endInteraction();world.paused=!started||storageBlocked;}},
+ unlock:()=>{clearInput();if(world){world.endInteraction();world.paused=!started||storageBlocked||classPaused()||classBusy;}},
  preview:(a:Appearance,stage:HTMLElement)=>world?.showWardrobe(a,stage),rotate:(a:number)=>world?.rotateWardrobe(a),end:()=>world?.closeWardrobe(),
  apply:(a:Appearance)=>saveCosmeticChange('wear',a),
 };
@@ -1209,8 +1265,10 @@ const shopUI=createCosmeticShopUI({...cosmeticStudio,wallet:()=>economy,allowed:
  buy:(id,version)=>saveCosmeticChange('buy',id,version),
 });
 function settings() {
+  if (classBusy) return;
+  if (classroom) { void classroomUI.menu(); return; }
   world?.endInteraction();
-  openPanel('Atur petualanganmu', `<div class="form-grid"><label>Kontrol<select id="settings-mode"><option value="laptop">Laptop · WASD / panah + mouse</option><option value="hp">HP · analog + seret kamera</option><option value="ifp">IFP · satu sentuhan, tombol besar</option></select></label><label>Jarak kamera<select id="camera-distance"><option value="near">Dekat · detail karakter</option><option value="normal">Normal · menjelajah</option><option value="far">Jauh · gambaran wilayah</option></select></label><label class="check-label"><input id="reduced-motion" type="checkbox" ${world?.reducedMotion ? 'checked' : ''}> Kurangi gerakan kamera & animasi</label><label class="check-label"><input id="low-quality" type="checkbox" ${preferences.lowQuality ? 'checked' : ''}> Kualitas Rendah · resolusi ringan (hapus centang: Normal)</label></div><div class="controls-reference"><h3>Petunjuk kontrol</h3><p>M02 pasar: pilih M02, temui Pak Wira, baca dua sumber, amati perubahan wujud, ukur massa/volume dan uji wadah. Mode langkah tersedia. Kemas satu paket, berjalan ke Bu Nara, Periksa hasil 20 menit virtual lalu Serahkan. Lama berjalan tidak mengurangi es.</p><p>W08: Observatorium → persiapan → pintu kendaraan → Mulai Perjalanan → docking → Keluar. Lemari menyediakan perlengkapan gratis. Airlock memakai dua pintu terkunci. Di luar: WASD/analog horizontal, Space naik 1 m, Q turun 1 m, Berhenti dan tujuan bantu; Shift tidak berlari. Kembali ke Airlock tersedia. Ini simulasi dengan stabilisasi aktif, bukan prosedur spacewalk nyata. M07: Pada setiap stasiun: prediksi, Buka alat, Jalankan/Jeda atau Langkah, Amati, Catat. Empat posisi dan gerak satu putaran diperlukan untuk revolusi. Fase Bulan memiliki pandangan posisi dan pandangan dari Bumi. Tab/panah/Enter atau sentuhan dapat dipakai. Kembali ke Pos Antariksa tidak menghapus checkpoint.</p><p>W07: terminal Bengkel menuju Geopark; panel memakai tombol/daftar (Tab, panah, Enter). Model: prediksi, Jalankan, Amati, pilih gejala, Catat. Latihan jalur dimulai setelah guncangan simulasi berhenti; periksa peta dan penanda, tempuh B lalu konfirmasi posisi. Kembali ke Pos Geopark tersedia.</p><p>WASD bergerak · Shift berlari (tahan kiri atau kanan) · Panah: bergerak · E: interaksi · J: jurnal · I: tas · M: peta · R: pulihkan kamera · Esc: jeda/tutup.</p><p>HP: pilih Jalan/Lari, lalu gunakan analog kiri dan seret kamera di kanan bersamaan. IFP: pilih Jalan/Lari, lalu ketuk tujuan atau pilih lokasi di Peta. Ketuk Berhenti untuk membatalkan perjalanan. Kolam: masuk/keluar melalui ramp; WASD/analog atau tujuan sentuh untuk berenang. Kembali ke Tepian tersedia. Perahu W04/W05: Naik di dermaga, Mulai bergerak, WASD/analog atau tujuan air/Peta; Shift atau Pelan/Jelajah; Berhenti, Sandar, lalu Turun. Kembali ke dermaga memulihkan posisi tanpa menghapus bukti. ROV M16-E1: karakter tetap di pos; WASD/analog horizontal, Space naik target 1 m, Q turun 1 m. Tombol kedalaman dan tujuan tersedia untuk HP/IFP; Stabilkan, baca, lalu Catat. Space/Q tidak dipakai di darat. W05 menyelam: Peta → Persiapan menyelam, lemari gratis, tangga masuk. WASD/analog, Space naik 1 m, Q turun 1 m; tombol dan tujuan bantu tersedia. Batas 6 m pusat tubuh. Kembali ke Dermaga, keluar lewat tangga dan lepas perlengkapan sebelum ROV/perahu. Ini simulasi, bukan prosedur selam nyata. W05: Berangkat ke Pesisir dari dermaga W04; amati organisme, susun panah makanan menuju pemakan, lalu tinjau kasus. S16 memakai jendela dan lokasi bukti semula; eksplorasi selam di teluk latihan terpisah tidak menambah bukti S16. W04: pilih Mulai memancing, tunggu indikator Tarik, amati ciri, lalu Catat dan lepaskan. Tombol dapat dipakai dengan Tab dan Enter; tidak ada batas waktu reaksi. Membuka menu membatalkan proses yang belum disahkan. W04 M16-E4: neraca dan ponton memakai pilihan kondisi/modul; Jalankan, Amati, Catat, Parkir. Penarik virtual mengirim dari darat; Berhenti, Kembali, Bongkar dan Pulihkan tersedia. W03 M16-E3: ukur penopang, pilih luas kontak, pasang, prediksi, letakkan beban, Amati, Catat, angkat dan siapkan ulang media. Jalur 30 cm hanya pada maket. Pulihkan Maket tersedia. W06 M16-E2: pilih modul saat platform awal; prediksi, uji, amati, Catat, Kembalikan. Tombol dan daftar dapat dipakai dengan Tab/panah/Enter; Pulihkan Alat menjaga bukti. W06 M17-E2: terminal atau daftar pasangan untuk merakit; tujuan derek tetap, Turunkan, Magnet ON/OFF, Angkat, Berhenti, dan Pulihkan Derek. Di Pos Rimba, pilih Dorong di Bengkel; Parkir tersedia di bengkel dan melalui Tas.</p></div><div class="settings-actions"><button class="secondary" id="class-restoration">Paket awal M20</button><button class="secondary" id="class-scenarios">Pratinjau skenario kelas</button><button class="secondary" id="wallet-open">Dompet · riwayat koin</button><button class="secondary" id="appearance-open">Penampilan · buka lemari</button><a class="secondary" href="/character.html" id="character-gallery-link">Galeri karakter · tiga sisi</a><button class="secondary" id="home">Kembali ke Pos</button><button class="secondary" id="fullscreen-button">Layar penuh</button><button class="secondary" id="export">Ekspor cadangan</button><button class="secondary" id="import">Impor cadangan</button><input type="file" id="import-file" accept="application/json,.json" hidden><button class="danger" id="reset-progress">Ulangi penyelidikan M01</button><button class="danger" id="reset-garden">Ulangi Percobaan M14</button><button class="danger" id="reset-rimba">Ulangi Latihan Pos Rimba</button><button class="danger" id="reset-river">Ulangi pengamatan S13</button><button class="danger" id="reset-buoyancy">Ulangi S14</button><button class="danger" id="reset-irrigation">Ulangi penyelidikan S15</button><button class="danger" id="reset-workshop">Ulangi episode M17-E1</button><button class="danger" id="reset-cargo">Ulangi Kiriman M04</button><button class="danger" id="reset-greenhouse">Ulangi Rumah Semai M03</button><button class="danger" id="reset-market">Ulangi M02 Persediaan Es Pasar</button><button class="danger" id="reset-space">Ulangi M07 Observatorium</button><button class="danger" id="reset-geopark">Ulangi M13 Geopark</button><button class="danger" id="reset-pontoon">Ulangi M16-E4</button><button class="danger" id="reset-solid">Ulangi M16-E3</button><button class="danger" id="reset-hydraulic">Ulangi M16-E2</button><button class="danger" id="reset-pressure">Ulangi M16-E1</button><button class="danger" id="reset-coastal">Ulangi S16</button><button class="danger" id="reset-energy">Ulangi episode M17-E3</button><button class="danger" id="reset-electromagnet">Ulangi episode M17-E2</button></div><p id="settings-feedback" class="feedback" role="status"></p><p class="model-note">Progres tersimpan di IndexedDB pada alamat browser ini. Cadangkan sebelum membersihkan data atau berpindah alamat LAN. Posisi kembali ke pos saat dimuat ulang. Prototipe belum memiliki audio, multiplayer, atau pengiriman nilai.</p>`, 'AKSESIBILITAS & PENYIMPANAN LOKAL');
+  openPanel('Atur petualanganmu', `<div class="form-grid"><label>Kontrol<select id="settings-mode"><option value="laptop">Laptop · WASD / panah + mouse</option><option value="hp">HP · analog + seret kamera</option><option value="ifp">IFP · satu sentuhan, tombol besar</option></select></label><label>Jarak kamera<select id="camera-distance"><option value="near">Dekat · detail karakter</option><option value="normal">Normal · menjelajah</option><option value="far">Jauh · gambaran wilayah</option></select></label><label class="check-label"><input id="reduced-motion" type="checkbox" ${world?.reducedMotion ? 'checked' : ''}> Kurangi gerakan kamera & animasi</label><label class="check-label"><input id="low-quality" type="checkbox" ${preferences.lowQuality ? 'checked' : ''}> Kualitas Rendah · resolusi ringan (hapus centang: Normal)</label></div><div class="controls-reference"><h3>Petunjuk kontrol</h3><p>M02 pasar: pilih M02, temui Pak Wira, baca dua sumber, amati perubahan wujud, ukur massa/volume dan uji wadah. Mode langkah tersedia. Kemas satu paket, berjalan ke Bu Nara, Periksa hasil 20 menit virtual lalu Serahkan. Lama berjalan tidak mengurangi es.</p><p>W08: Observatorium → persiapan → pintu kendaraan → Mulai Perjalanan → docking → Keluar. Lemari menyediakan perlengkapan gratis. Airlock memakai dua pintu terkunci. Di luar: WASD/analog horizontal, Space naik 1 m, Q turun 1 m, Berhenti dan tujuan bantu; Shift tidak berlari. Kembali ke Airlock tersedia. Ini simulasi dengan stabilisasi aktif, bukan prosedur spacewalk nyata. M07: Pada setiap stasiun: prediksi, Buka alat, Jalankan/Jeda atau Langkah, Amati, Catat. Empat posisi dan gerak satu putaran diperlukan untuk revolusi. Fase Bulan memiliki pandangan posisi dan pandangan dari Bumi. Tab/panah/Enter atau sentuhan dapat dipakai. Kembali ke Pos Antariksa tidak menghapus checkpoint.</p><p>W07: terminal Bengkel menuju Geopark; panel memakai tombol/daftar (Tab, panah, Enter). Model: prediksi, Jalankan, Amati, pilih gejala, Catat. Latihan jalur dimulai setelah guncangan simulasi berhenti; periksa peta dan penanda, tempuh B lalu konfirmasi posisi. Kembali ke Pos Geopark tersedia.</p><p>WASD bergerak · Shift berlari (tahan kiri atau kanan) · Panah: bergerak · E: interaksi · J: jurnal · I: tas · M: peta · R: pulihkan kamera · Esc: jeda/tutup.</p><p>HP: pilih Jalan/Lari, lalu gunakan analog kiri dan seret kamera di kanan bersamaan. IFP: pilih Jalan/Lari, lalu ketuk tujuan atau pilih lokasi di Peta. Ketuk Berhenti untuk membatalkan perjalanan. Kolam: masuk/keluar melalui ramp; WASD/analog atau tujuan sentuh untuk berenang. Kembali ke Tepian tersedia. Perahu W04/W05: Naik di dermaga, Mulai bergerak, WASD/analog atau tujuan air/Peta; Shift atau Pelan/Jelajah; Berhenti, Sandar, lalu Turun. Kembali ke dermaga memulihkan posisi tanpa menghapus bukti. ROV M16-E1: karakter tetap di pos; WASD/analog horizontal, Space naik target 1 m, Q turun 1 m. Tombol kedalaman dan tujuan tersedia untuk HP/IFP; Stabilkan, baca, lalu Catat. Space/Q tidak dipakai di darat. W05 menyelam: Peta → Persiapan menyelam, lemari gratis, tangga masuk. WASD/analog, Space naik 1 m, Q turun 1 m; tombol dan tujuan bantu tersedia. Batas 6 m pusat tubuh. Kembali ke Dermaga, keluar lewat tangga dan lepas perlengkapan sebelum ROV/perahu. Ini simulasi, bukan prosedur selam nyata. W05: Berangkat ke Pesisir dari dermaga W04; amati organisme, susun panah makanan menuju pemakan, lalu tinjau kasus. S16 memakai jendela dan lokasi bukti semula; eksplorasi selam di teluk latihan terpisah tidak menambah bukti S16. W04: pilih Mulai memancing, tunggu indikator Tarik, amati ciri, lalu Catat dan lepaskan. Tombol dapat dipakai dengan Tab dan Enter; tidak ada batas waktu reaksi. Membuka menu membatalkan proses yang belum disahkan. W04 M16-E4: neraca dan ponton memakai pilihan kondisi/modul; Jalankan, Amati, Catat, Parkir. Penarik virtual mengirim dari darat; Berhenti, Kembali, Bongkar dan Pulihkan tersedia. W03 M16-E3: ukur penopang, pilih luas kontak, pasang, prediksi, letakkan beban, Amati, Catat, angkat dan siapkan ulang media. Jalur 30 cm hanya pada maket. Pulihkan Maket tersedia. W06 M16-E2: pilih modul saat platform awal; prediksi, uji, amati, Catat, Kembalikan. Tombol dan daftar dapat dipakai dengan Tab/panah/Enter; Pulihkan Alat menjaga bukti. W06 M17-E2: terminal atau daftar pasangan untuk merakit; tujuan derek tetap, Turunkan, Magnet ON/OFF, Angkat, Berhenti, dan Pulihkan Derek. Di Pos Rimba, pilih Dorong di Bengkel; Parkir tersedia di bengkel dan melalui Tas.</p></div><div class="settings-actions"><button class="secondary" id="class-settings">Mode Kelas</button><button class="secondary" id="class-restoration">Paket awal M20</button><button class="secondary" id="class-scenarios">Pratinjau skenario kelas</button><button class="secondary" id="wallet-open">Dompet · riwayat koin</button><button class="secondary" id="appearance-open">Penampilan · buka lemari</button><a class="secondary" href="/character.html" id="character-gallery-link">Galeri karakter · tiga sisi</a><button class="secondary" id="home">Kembali ke Pos</button><button class="secondary" id="fullscreen-button">Layar penuh</button><button class="secondary" id="export">Ekspor cadangan</button><button class="secondary" id="import">Impor cadangan</button><input type="file" id="import-file" accept="application/json,.json" hidden><button class="danger" id="reset-progress">Ulangi penyelidikan M01</button><button class="danger" id="reset-garden">Ulangi Percobaan M14</button><button class="danger" id="reset-rimba">Ulangi Latihan Pos Rimba</button><button class="danger" id="reset-river">Ulangi pengamatan S13</button><button class="danger" id="reset-buoyancy">Ulangi S14</button><button class="danger" id="reset-irrigation">Ulangi penyelidikan S15</button><button class="danger" id="reset-workshop">Ulangi episode M17-E1</button><button class="danger" id="reset-cargo">Ulangi Kiriman M04</button><button class="danger" id="reset-greenhouse">Ulangi Rumah Semai M03</button><button class="danger" id="reset-market">Ulangi M02 Persediaan Es Pasar</button><button class="danger" id="reset-space">Ulangi M07 Observatorium</button><button class="danger" id="reset-geopark">Ulangi M13 Geopark</button><button class="danger" id="reset-pontoon">Ulangi M16-E4</button><button class="danger" id="reset-solid">Ulangi M16-E3</button><button class="danger" id="reset-hydraulic">Ulangi M16-E2</button><button class="danger" id="reset-pressure">Ulangi M16-E1</button><button class="danger" id="reset-coastal">Ulangi S16</button><button class="danger" id="reset-energy">Ulangi episode M17-E3</button><button class="danger" id="reset-electromagnet">Ulangi episode M17-E2</button></div><p id="settings-feedback" class="feedback" role="status"></p><p class="model-note">Progres tersimpan di IndexedDB pada alamat browser ini. Cadangkan sebelum membersihkan data atau berpindah alamat LAN. Posisi kembali ke pos saat dimuat ulang. Prototipe belum memiliki audio, multiplayer, atau pengiriman nilai.</p>`, 'AKSESIBILITAS & PENYIMPANAN LOKAL');
   $<HTMLSelectElement>('settings-mode').value = world?.mode ?? modeSelect.value;
   $('settings-mode').onchange = e => setMode((e.target as HTMLSelectElement).value as InputMode);
   $<HTMLSelectElement>('camera-distance').value = world?.cameraDistance ?? preferences.cameraDistance;
@@ -1229,6 +1287,7 @@ function settings() {
     preferences.lowQuality = (e.target as HTMLInputElement).checked;
     world?.setLowQuality(preferences.lowQuality); storePreferences();
   };
+  $('class-settings').onclick=()=>void classroomUI.menu();
   $('class-restoration').onclick=()=>{activateRestoration();restorationUI.classPack();};
   $('class-scenarios').onclick=environmentUI.menu;
   $('wallet-open').onclick=()=>walletUI.show();
@@ -1253,7 +1312,7 @@ function settings() {
     const result=await saveGame({...g,saveRevision},{importing:true,replaceProfile});
     world?.recoverDive();world?.recoverExpedition();world?.recoverRov();world?.recoverBoat();if(world?.swimming)world.returnShore();
     economy=result.economy;saveRevision=result.saveRevision;walletUI.commit(economy,result.coinGrants,true);
-    appearance=g.appearance??appearance;world?.setPlayerAppearance(appearance);progress=g.M01;garden=g.M14;travel=g.world;rimba=g.Rimba;river=g.S13;buoyancy=g.S14;irrigation=g.S15;workshop=g.M17E1;electromagnet=g.M17E2;energy=g.M17E3;coastal=g.S16;pressure=g.M16E1;hydraulic=g.M16E2;solid=g.M16E3;pontoon=g.M16E4;geopark=g.M13;space=g.M07;marketCarryMm=0;market=g.M02;greenhouse=g.M03;cargo=g.M04;album=g.M05;forestFood=g.M06;cells=g.M08;health=g.M09;lift=g.M10;lighthouse=g.M11;separation=g.M12;bodyControl=g.M15;corrosion=g.M18;seeds=g.M19;environment=g.environment;restoration=g.M20;sideProgress=sideLessonRecords(g);world?.recoverCargo();greenhouseUI.recover();clearInput();
+    applyRuntimeGame(g);world?.recoverCargo();greenhouseUI.recover();clearInput();
     world?.setRimba(rimba);world?.setRegion(travel.region);refreshWorld();updateRegionUI();updateMission();saveLabel('● Tersimpan · cadangan dan dompet');
       $('settings-feedback').textContent = (imported.scope==='M01'?'Cadangan valid dimuat: hanya M01 versi 1. M14, Pos Rimba, dan wilayah saat ini tetap dipertahankan. S13 juga tetap tersimpan.':imported.scope==='both'?'Cadangan valid dimuat: M01 dan M14 versi 2. Pos Rimba tetap dipertahankan. S13 juga tetap tersimpan.':imported.scope==='three'?'Cadangan valid dimuat: M01, M14, Pos Rimba, dan wilayah versi 3 dipulihkan. S13 tetap tersimpan.':imported.scope==='four'?'Cadangan valid dimuat: M01, M14, Pos Rimba, S13, dan wilayah versi 4 dipulihkan.':imported.scope==='five'?'Cadangan valid dimuat: M01, M14, Pos Rimba, S13, S14, dan wilayah versi 5 dipulihkan.':imported.scope==='six'?'Cadangan valid dimuat: enam misi lama versi 6; M17-E1 tetap dipertahankan.':imported.scope==='seven'?'Cadangan valid dimuat: tujuh misi/episode versi 7; M17-E2 tetap dipertahankan.':imported.scope==='eight'?'Cadangan valid dimuat: delapan misi versi 8; M17-E3 tetap dipertahankan.':imported.scope==='nine'?'Cadangan valid versi 9 dimuat. S16 yang tidak tercakup tetap dipertahankan.':imported.scope==='ten'?'Cadangan valid versi 10 dimuat. M16-E1 dan M16-E2 yang tidak tercakup tetap dipertahankan.':imported.scope==='eleven'?'Cadangan valid versi 11 dimuat. M16-E2 dan M16-E3 yang tidak tercakup tetap dipertahankan.':imported.scope==='sixteen'?'Cadangan valid versi 16 dimuat. M02 yang tidak tercakup tetap dipertahankan.':imported.scope==='fifteen'?'Cadangan valid versi 15 dimuat. M07 yang tidak tercakup tetap dipertahankan.':imported.scope==='fourteen'?'Cadangan valid versi 14 dimuat. M13 yang tidak tercakup tetap dipertahankan.':imported.scope==='thirteen'?'Cadangan valid versi 13 dimuat. M16-E4 yang tidak tercakup tetap dipertahankan.':imported.scope==='twelve'?'Cadangan valid versi 12 dimuat. M16-E3 yang tidak tercakup tetap dipertahankan.':'Cadangan valid dimuat: M01, M14, Pos Rimba, S13, S14, S15, M17-E1, M17-E2, M17-E3, S16, M16-E1, M16-E2, M16-E3, M16-E4, M13, M07, M02, dan wilayah dipulihkan. Hadiah pertama tidak digandakan.')+(imported.scope!=='all'?' M17-E1, M17-E2, M17-E3, S16, M16-E1, M16-E2, M16-E3, M16-E4, M13, M07, M02, dan misi lain yang tidak tercakup tetap dipertahankan.':'');
       $('settings-feedback').textContent+=' Cadangan v39 memuat S22–S24. Impor v1–v38 mempertahankan latihan tersebut pada profil yang sama. Cadangan v38 memuat S17–S21. Impor v1–v37 mempertahankan latihan tersebut pada profil yang sama. Cadangan v37 memuat S07–S12. Impor v1–v36 mempertahankan latihan tersebut pada profil yang sama. Cadangan v36 memuat S01–S06. Impor v1–v35 mempertahankan latihan pada profil yang sama. Cadangan v35 memuat M20. Impor v1–v34 mempertahankan proyek profil yang sama. Cadangan v34 memuat simulasi lingkungan. Impor v1–v33 mempertahankan percobaan profil yang sama. Cadangan v33 memuat M19. Impor v1–v32 mempertahankan M19 profil yang sama. Cadangan v32 memuat M18. Impor v1–v31 mempertahankan M18 profil yang sama. Cadangan v31 memuat M15. Impor v1–v30 mempertahankan M15 profil yang sama. Cadangan v30 memuat M12. Impor v1–v29 mempertahankan M12 profil yang sama. Cadangan v29 memuat M11. Impor v1–v28 mempertahankan M11 profil yang sama. Cadangan v28 memuat M10. Impor v1–v27 mempertahankan M10 profil yang sama. Cadangan v27 memuat M09. Impor v1–v26 mempertahankan M09 profil yang sama. Cadangan v26 memuat M08. Impor v1–v25 mempertahankan M08 profil yang sama. Cadangan v25 memuat M06. Impor v1–v24 mempertahankan M06 profil yang sama. Cadangan v24 memuat album enam pengamatan. Cadangan v23 memulihkan bukti M05 lama dan v1–v22 mempertahankan album profil yang sama. Cadangan v22 memuat M04. Versi v1–v21 mempertahankan M04 jika profil tetap sama. Cadangan v21 memuat M03; v1–v20 mempertahankan M03 jika profil tetap sama. V20 memuat pembelian, kepemilikan, profil dan dompet; v19 memuat hadiah koin; v18 memuat penampilan; cadangan lama mempertahankan penampilan saat ini. ID yang tidak dikenal memakai pilihan aman.';
@@ -1310,31 +1369,149 @@ function setMode(mode: InputMode) {
   buoyancyUI.cancel();irrigationUI.cancel();riverUI.cancel();clearInput(); modeSelect.value = mode; document.body.dataset.mode = mode;
   if (world) world.mode = mode;
 }
+function updateClassStatus() {
+  const status = $('class-status');
+  status.hidden = !classroom;
+  document.body.dataset.playMode = classroom ? 'classroom' : 'adventure';
+  document.body.dataset.classPaused = String(classPaused());
+  document.querySelector<HTMLElement>('.hud')!.inert = classPaused() || classBusy;
+  if (classroom && classRun) {
+    const time = classElapsed(classRun.elapsedMs);
+    const goal = classroom.config.minutes;
+    $('class-mode').textContent = classPaused() ? 'Lanjutkan kelas' : 'Kelas';
+    status.textContent = `Kelas ${classroom.config.grade} · ${classroom.config.code} · Giliran ${classRun.turn} · ${classAssistance[classroom.config.help]} · ${time}${goal ? ` / ${goal} menit` : ''}${goal && classRun.elapsedMs >= goal*60_000 ? ' · Waktu target tercapai' : ''}`;
+    const timer = document.getElementById('class-panel-time');
+    if (timer) timer.textContent = `Waktu aktif ${time}${goal ? ` / ${goal} menit` : ''}`;
+  } else $('class-mode').textContent = 'Kelas';
+}
+function setClassHelp() {
+  const guided = classroom?.config.help === 'guided';
+  $('class-help-note').hidden = classroom?.config.help !== 'challenge';
+  const card = document.querySelector<HTMLElement>('.mission-card')!;
+  if (classroom) {
+    card.classList.toggle('compact', !guided);
+    card.querySelector('.mission-note')!.textContent =
+      classroom.config.help === 'challenge' ? 'Tantangan · pilih bukti dan jelaskan alasanmu.'
+      : guided ? 'Dibimbing · ikuti langkah yang disorot.' : 'Mandiri · buka langkah saat diperlukan.';
+  } else card.querySelector('.mission-note')!.innerHTML = `${icon('leaf')} Amati. Bandingkan. Temukan.`;
+  if (classroom) updateMissionDetails(card.classList.contains('compact'));
+}
+function placeClassPlayer(target: ClassTarget, start: ClassConfig['start']) {
+  if (!world) return;
+  const site = classLaunch(target,start);
+  if (world.region !== site.region) return;
+  world.position.set(site.point.x,0,site.point.z);
+  world.resetCamera();
+}
+async function saveClassChange() {
+  persist(); await saveChain;
+  if (storageBlocked) throw new Error('Sesi belum tersimpan. Muat ulang data atau coba simpan lagi.');
+}
+async function switchClass(open:()=>Promise<Classroom | null>, restoreAdventure: boolean) {
+  if (!world || classBusy || travelling || importBusy || storageBlocked) throw Error('Selesaikan tindakan yang sedang berjalan dahulu.');
+  classBusy = true;
+  updateClassStatus();
+  clearInput();
+  try {
+    // Cancel transient instruments before taking the outgoing snapshot.
+    closePanel();
+    world.paused = true;
+    if (!classroom) adventureMode = world.mode;
+    applyRuntimeGame(settleGameForLoad(currentGame()));
+    await saveClassChange();
+    const adventure = restoreAdventure ? await loadGame() : null;
+    const next = await open();
+    classroom = next;
+    classRun = next ? structuredClone(next.run) : null;
+    classSavedTime = classRun?.elapsedMs ?? 0;
+    const game = next?.game ?? adventure;
+    if (!game) throw Error('Sesi tidak tersedia.');
+    economy = next?.economy ?? adventure!.economy;
+    saveRevision = adventure?.saveRevision ?? 0;
+    walletUI.commit(economy,[]);
+    applyRuntimeGame(settleGameForLoad(game), defaultAppearance());
+    world.setRegion(travel.region);
+    world.resetPosition();
+    if (next) placeClassPlayer(next.config.target,next.config.start);
+    setMode(classRun?.controller ?? adventureMode ?? (modeSelect.value as InputMode));
+    refreshWorld(); updateRegionUI(); updateMission(); setClassHelp();
+    document.body.dataset.saveState = 'committed';
+    saveLabel(next ? '● Sesi kelas tersimpan' : '● Petualangan dimuat');
+  } catch (error) {
+    toast(error instanceof Error ? error.message : 'Sesi kelas gagal dibuka.');
+    throw error;
+  } finally {
+    classBusy = false;
+    classTick = performance.now();
+    world.paused = panel.open || !started || storageBlocked || classPaused();
+    updateClassStatus();
+  }
+  if (!started) startPlaying();
+}
+const classroomUI = createClassroomUI({
+  current:()=>classroom, run:()=>classRun, activeMission:()=>travel.activeMission,
+  choices:Array.from($<HTMLSelectElement>('active-mission').options, option=>[option.value as MissionId,option.textContent??option.value] as const),
+  list:listClassrooms, open:openPanel, close:closePanel,
+  create: config => switchClass(()=>createClassroom(config,classroom?.id??null),false),
+  select: id => switchClass(()=>openClassroom(id,classroom?.id??null),id===null),
+  async update(run) {
+    if (!classroom || !classRun || storageBlocked || classBusy) throw Error('Sesi kelas belum tersedia.');
+    classRun = { ...run, elapsedMs:classRun.elapsedMs };
+    classTick = performance.now();
+    if (world) world.paused = panel.open || run.paused;
+    setMode(run.controller); updateClassStatus();
+    await saveClassChange();
+  },
+  async reset(target) {
+    if (!world || !classroom || !classRun || classBusy || storageBlocked) throw Error('Sesi belum dapat diulang.');
+    if (target !== classSelectedAttempt(classroom.config, travel.activeMission)) throw Error('Pilih percobaan aktif dahulu.');
+    const count = classRun.attempts[target] ?? 1;
+    classRun = {...classRun, attempts:{...classRun.attempts,[target]:count+1}};
+    applyRuntimeGame(resetClassAttempt(settleGameForLoad(currentGame()),target));
+    const launch = classLaunch(target,classroom.config.start);
+    travel = {region:launch.region,activeMission:classPrimary(target)};
+    world.setRegion(travel.region);world.resetPosition();placeClassPlayer(target,classroom.config.start);
+    refreshWorld();updateRegionUI();updateMission();
+    await saveClassChange();
+  },
+});
+$('class-mode').onclick = $('welcome-class').onclick = () => { if (!classBusy) void classroomUI.menu(); };
+window.setInterval(() => {
+  const now = performance.now(), elapsed = Math.round(now - classTick);
+  classTick = now;
+  if (!classRun || !started || classPaused() || classBusy || storageBlocked || document.hidden) return;
+  classRun.elapsedMs += Math.min(elapsed, 1500);
+  updateClassStatus();
+  if (classRun.elapsedMs - classSavedTime >= 5000 && document.body.dataset.saveState !== 'pending') persist();
+}, 1000);
+
 async function fullscreen() {
   try {
     if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
     else await document.exitFullscreen();
   } catch { toast('Layar penuh tidak tersedia. Kamu tetap dapat bermain di tampilan ini.'); }
 }
-function interaction() { if(world?.cargo.aboard){cargoUI.exit();return;} const near = world?.nearest(); if (near) interactAt(near); }
+function interaction() { if(classPaused()||classBusy)return; if(world?.cargo.aboard){cargoUI.exit();return;} const near = world?.nearest(); if (near) interactAt(near); }
 
-$('start').onclick = () => {
-  if (!world||storageBlocked) return;
-  started = true; setMode(modeSelect.value as InputMode); world.paused = false;
+function startPlaying() {
+  if (!world||storageBlocked||classBusy) return;
+  started = true; setMode(classRun?.controller ?? modeSelect.value as InputMode); world.paused = classPaused();
+  updateClassStatus();
   document.querySelector<HTMLElement>('.welcome')!.hidden = true;
   document.querySelector<HTMLElement>('.hud')!.hidden = false;
   if ($<HTMLInputElement>('fullscreen').checked) void fullscreen();
   walletUI.started();
   toast(progress.accepted || garden.accepted ? 'Selamat kembali! Buka Jurnal untuk melihat bukti yang tersimpan.' : 'Selamat datang! Temui Bu Nara atau pilih langkah pertama pada kartu misi.');
-};
+}
+$('start').onclick = startPlaying;
 $('close-panel').onclick = closePanel;
-panel.addEventListener('close', () => { if(!panel.open){greenhouseUI.pause();world?.setSideAstronomy(null);} if (world) { world.paused = !started || panel.open || storageBlocked; if (!panel.open) world.endInteraction(); } });
+panel.addEventListener('close', () => { if(!panel.open){greenhouseUI.pause();world?.setSideAstronomy(null);} if (world) { world.paused = !started || panel.open || storageBlocked || classPaused() || classBusy; if (!panel.open) world.endInteraction(); } });
 panel.addEventListener('click', e => {
   const r = panel.getBoundingClientRect();
   if (e.target === panel && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) closePanel();
 });
 $('settings').onclick = settings;
-$('active-mission').onchange=e=>{flushMarketCarry();marketUI.pause();spaceUI.pause();geoparkUI.pause();pontoonUI.pause();solidUI.pause();hydraulicUI.pause();energyUI.pause();electromagnetUI.pause();travel.activeMission=(e.target as HTMLSelectElement).value as MissionId;updateMission();persist();};
+$('active-mission').onchange=e=>{const next=(e.target as HTMLSelectElement).value as MissionId;if (!allowMission(next)||classPaused()||classBusy) { updateMission();return; }flushMarketCarry();marketUI.pause();spaceUI.pause();geoparkUI.pause();pontoonUI.pause();solidUI.pause();hydraulicUI.pause();energyUI.pause();electromagnetUI.pause();travel.activeMission=(e.target as HTMLSelectElement).value as MissionId;updateMission();persist();};
 $('journal').onclick = journal; $('inventory').onclick = inventory;
 $('map').onclick = map; $('mini-map').onclick = map;
 $('run-toggle').onclick = () => { if (world && !world.paused) world.running = !world.running; };
@@ -1344,7 +1521,9 @@ $('rotate-right').onclick = () => { if (world) world.yaw -= Math.PI / 4; };
 $('stop-walk').onclick = () => { clearInput(); toast('Perjalanan dihentikan.'); };
 $('interact').onclick = interaction;
 function toggleMissionDetails() {
-  const compact = document.querySelector('.mission-card')!.classList.toggle('compact');
+  updateMissionDetails(document.querySelector('.mission-card')!.classList.toggle('compact'));
+}
+function updateMissionDetails(compact: boolean) {
   $('toggle-mission').textContent = compact ? '+' : '−';
   $('toggle-mission').setAttribute('aria-expanded', String(!compact));
   $('toggle-mission').setAttribute('aria-label', compact ? 'Buka rincian misi' : 'Ringkas daftar misi');
@@ -1356,17 +1535,26 @@ document.querySelector('.brand')!.addEventListener('click', e => { e.preventDefa
 
 async function initialize() {
   try {
-    const saved = await loadGame();economy=saved.economy;saveRevision=saved.saveRevision;walletUI.commit(economy,saved.coinGrants,true);
-    appearance=saved.appearance??appearance;progress=saved.M01;garden=saved.M14;travel=saved.world;rimba=saved.Rimba;river=saved.S13;buoyancy=saved.S14;irrigation=saved.S15;workshop=saved.M17E1;electromagnet=settleElectromagnet(saved.M17E2);energy=settleEnergy(saved.M17E3);coastal=saved.S16;pressure=settlePressure(saved.M16E1);hydraulic=settleHydraulic(saved.M16E2);solid=settleSolid(saved.M16E3);pontoon=settlePontoon(saved.M16E4);geopark=settleGeo(saved.M13);space=settleSpace(saved.M07);market=settleMarket(saved.M02);greenhouse=saved.M03;cargo=saved.M04;album=saved.M05;forestFood=saved.M06;cells=saved.M08;health=saved.M09;lift=saved.M10;lighthouse=saved.M11;separation=saved.M12;bodyControl=saved.M15;corrosion=saved.M18;seeds=saved.M19;environment=saved.environment;restoration=saved.M20;sideProgress=sideLessonRecords(saved);if(market!==saved.M02||space!==saved.M07||geopark!==saved.M13||pontoon!==saved.M16E4||solid!==saved.M16E3||hydraulic!==saved.M16E2||pressure!==saved.M16E1||energy!==saved.M17E3||electromagnet!==saved.M17E2)persist();
-    const resumed=rimbaTransition(rimba,{type:'settle',reason:'reload'});rimba=resumed.progress;if(resumed.ok)persist();
-    if (progress.accepted || garden.accepted || rimba.accepted || river.accepted || buoyancy.accepted || irrigation.accepted || workshop.accepted || electromagnet.accepted || energy.accepted || coastal.accepted || pressure.accepted || hydraulic.accepted || solid.accepted || pontoon.accepted || geopark.accepted || space.accepted || market.accepted || greenhouse.accepted || cargo.accepted || album.accepted || forestFood.accepted || cells.accepted || health.history.length || lift.accepted || lighthouse.accepted || separation.accepted || bodyControl.accepted || corrosion.accepted || seeds.accepted || restoration.accepted || Object.values(sideProgress).some(lesson => lesson.accepted || lesson.reward) || travel.region!=='town') { $('start').firstChild!.textContent = 'Lanjutkan petualangan '; saveLabel('● Progres sebelumnya dimuat'); }
+    try { classroom = await loadActiveClassroom(); }
+    catch { toast('Sesi kelas belum dapat dibaca. Coba muat ulang sebelum membuka kembali kelas.'); }
+    classRun = classroom ? structuredClone(classroom.run) : null;
+    classSavedTime = classRun?.elapsedMs ?? 0;
+    const saved = classroom ? { ...classroom.game, economy:classroom.economy, saveRevision:0, coinGrants:[] } : await loadGame();
+    economy = saved.economy; saveRevision = saved.saveRevision; walletUI.commit(economy,saved.coinGrants,true);
+    const settled = settleGameForLoad(saved);
+    applyRuntimeGame(settled);
+    if (settled !== saved) persist();
+    if (classRun) modeSelect.value = classRun.controller;
+    if (classroom) $('start').firstChild!.textContent = 'Lanjutkan sesi kelas ';
+    if (!classroom && (progress.accepted || garden.accepted || rimba.accepted || river.accepted || buoyancy.accepted || irrigation.accepted || workshop.accepted || electromagnet.accepted || energy.accepted || coastal.accepted || pressure.accepted || hydraulic.accepted || solid.accepted || pontoon.accepted || geopark.accepted || space.accepted || market.accepted || greenhouse.accepted || cargo.accepted || album.accepted || forestFood.accepted || cells.accepted || health.history.length || lift.accepted || lighthouse.accepted || separation.accepted || bodyControl.accepted || corrosion.accepted || seeds.accepted || restoration.accepted || Object.values(sideProgress).some(lesson => lesson.accepted || lesson.reward) || travel.region!=='town')) { $('start').firstChild!.textContent = 'Lanjutkan petualangan '; saveLabel('● Progres sebelumnya dimuat'); }
   } catch(error) {
     storageError(error,false);
     toast('Data lokal belum dapat dibaca. Tutup tab versi lama lalu muat ulang. Jangan hapus penyimpanan; data lama tidak ditimpa otomatis.');
   }
-  updateMission();
+  updateMission();updateClassStatus();setClassHelp();
   try {
     world = new World($<HTMLCanvasElement>('world'));world.onCargoFrame=cargoUI.frame;world.onMarketFrame=(dt,active)=>marketUI.frame(dt,active);world.onMarketMotion=d=>{if(market.parcel.state==='carried')marketCarryMm+=d*1000;};world.onSpaceFrame=(dt,active)=>spaceUI.frame(dt,active);world.onGeoFrame=(dt,active)=>geoparkUI.frame(dt,active);world.onPontoonFrame=(dt,active)=>pontoonUI.frame(dt,active);world.onSolidFrame=(dt,active)=>solidUI.frame(dt,active);world.onHydraulicFrame=(dt,active)=>hydraulicUI.frame(dt,active);world.onPressureFrame=(dt,active)=>pressureUI.frame(dt,active);world.onEnergyFrame=(dt,active)=>energyUI.frame(dt,active);world.onElectromagnetFrame=(dt,active)=>electromagnetUI.frame(dt,active);world.onRiverFrame=(dt,active)=>riverUI.frame(dt,active);world.onBuoyancyFrame=(dt,active)=>buoyancyUI.frame(dt,active);world.onSwimPractice=()=>{if(buoyancy.accepted&&!buoyancy.practice)dispatchBuoyancy({type:'practice'},undefined,true);};world.onIrrigationFrame=(dt,active)=>irrigationUI.frame(dt,active);world.onBoatTutorial=(stage,distanceMm)=>{if(irrigation.accepted)dispatchIrrigation({type:'tutorial',stage,distanceMm},undefined,true);}; world.setRimba(rimba);world.onRimbaMotion=(d,t,p)=>rimbaSession.motion(d,t,p);world.setRegion(travel.region);refreshWorld();updateRegionUI();
+    if (classroom) placeClassPlayer(classroom.config.target,classroom.config.start);
     world.onDiveChange=()=>{clearInput();divingUI.render();};world.onDiveFrame=()=>divingUI.render();world.onDiveArrive=id=>{if(id==='entry')toast('Tiba di tangga permukaan. Pilih Keluar melalui tangga.');else divingUI.interact(id);};
     world.onExpeditionChange=()=>{clearInput();expeditionUI.render();};world.onExpeditionFrame=()=>expeditionUI.render();world.onEvaArrive=id=>expeditionUI.interact(id);
     world.setPlayerAppearance(appearance);
@@ -1388,10 +1576,10 @@ async function initialize() {
       if(shopUI.isOpen()){if(key==='escape')shopUI.cancel();return;}
       if(wardrobeUI.isOpen()){if(key==='escape')wardrobeUI.cancel();return;}
       if (key === 'escape') { if(buoyancyUI.trial.phase!=='idle'){buoyancyUI.cancel();return;} if(irrigationUI.sampling.phase!=='idle'){irrigationUI.cancel();return;} if(riverUI.session.active){riverUI.cancel();return;} if (panel.open) closePanel(); else if (started) settings(); return; }
-      if (!started || panel.open) return;
+      if (!started || panel.open || classPaused() || classBusy) return;
       if (key === 'j') journal(); if (key === 'i') inventory(); if (key === 'm') map(); if (key === 'r') world?.resetCamera();
     }, (x, y) => {
-      if(world?.cargo.aboard)return;
+      if(world?.cargo.aboard||classPaused()||classBusy)return;
       const hit = world!.pick(x, y);
       if(hit.divePoint){clearInput();world!.dive.navigatePoint(hit.divePoint);return;}
       if(hit.place&&world!.dive.active){if(world!.dive.nearby()===hit.place)divingUI.interact(hit.place);else if(hit.place in divePoints)divingUI.go(hit.place as DivePointId);return;}
@@ -1414,7 +1602,7 @@ async function initialize() {
 addEventListener('pagehide',()=>rimbaSession.flush());
 addEventListener('blur',()=>{greenhouseUI.pause(true);divingUI.suspend(true);flushMarketCarry();marketUI.suspend(true);spaceUI.suspend(true);geoparkUI.suspend(true);pontoonUI.suspend(true);solidUI.suspend(true);hydraulicUI.suspend(true);pressureUI.suspend(true);coastalUI.cancel();energyUI.suspend(true);electromagnetUI.suspend(true);rimbaSession.flush();riverUI.suspend(true);buoyancyUI.suspend(true);irrigationUI.suspend(true);});
 addEventListener('focus',()=>{divingUI.suspend(false);marketUI.suspend(false);spaceUI.suspend(false);geoparkUI.suspend(false);pontoonUI.suspend(false);solidUI.suspend(false);hydraulicUI.suspend(false);pressureUI.suspend(false);energyUI.suspend(false);electromagnetUI.suspend(false);riverUI.suspend(false);buoyancyUI.suspend(false);irrigationUI.suspend(false);});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)greenhouseUI.pause(true);divingUI.suspend(document.hidden);if(document.hidden)flushMarketCarry();marketUI.suspend(document.hidden);spaceUI.suspend(document.hidden);geoparkUI.suspend(document.hidden);pontoonUI.suspend(document.hidden);solidUI.suspend(document.hidden);hydraulicUI.suspend(document.hidden);pressureUI.suspend(document.hidden);if(document.hidden)coastalUI.cancel();energyUI.suspend(document.hidden);if(document.hidden)electromagnetUI.suspend(true);else electromagnetUI.suspend(false);if(document.hidden)rimbaSession.flush();});
+document.addEventListener('visibilitychange',()=>{classTick=performance.now();if(document.hidden&&classRun&&started&&!classBusy)persist();if(document.hidden)greenhouseUI.pause(true);divingUI.suspend(document.hidden);if(document.hidden)flushMarketCarry();marketUI.suspend(document.hidden);spaceUI.suspend(document.hidden);geoparkUI.suspend(document.hidden);pontoonUI.suspend(document.hidden);solidUI.suspend(document.hidden);hydraulicUI.suspend(document.hidden);pressureUI.suspend(document.hidden);if(document.hidden)coastalUI.cancel();energyUI.suspend(document.hidden);if(document.hidden)electromagnetUI.suspend(true);else electromagnetUI.suspend(false);if(document.hidden)rimbaSession.flush();});
 // Wait for IndexedDB before enabling the start button so resume cannot race a new mission.
 $<HTMLButtonElement>('start').disabled = true;
 void initialize();
