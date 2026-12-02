@@ -1,5 +1,7 @@
 # Mode Kelas dan IFP Bersama
 
+Ekstrak paket ke folder pendek, misalnya `C:\Game`, dan buka `JS/JALANKAN_JELAJAH_SAINS.bat`. Paket menyertakan build HTML dan membutuhkan Node.js 22.12 atau lebih baru. [Paket siap main Tahap 16](../unduhan/Jelajah-Sains-Tahap-16-Windows.zip)
+
 1. Buka **Mode Kelas** pada layar awal atau tombol **Kelas** di dalam permainan. Pilih **Siapkan sesi baru**.
 2. Pilih kelas VII, VIII, atau IX. Isi kode kelompok, lalu pilih bab atau episode. Guru dapat mengizinkan misi sampingan tambahan dan memberi target waktu 1–180 menit.
 3. Pilih **Dekat objek pertama** atau **Pos masuk wilayah**. Pemain mulai dengan kontrol IFP dan memakai alat pinjaman atau instrumen yang tersedia pada alur misi.
