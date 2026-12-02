@@ -1,3 +1,5 @@
+import { geoNavigation, geoPlaces } from '../src/data/geoparkRegion';
+import { lightReadings, pressureReadings, railReadings } from '../src/data/coastGeoLessons';
 import { expect, test } from 'vitest';
 import { sideLessonIds, sideLessons, type SideLessonId } from '../src/data/sideLessons';
 import { coinRule, newEconomy, reconcileCoins } from '../src/game/coinEconomy';
@@ -41,7 +43,7 @@ test('S05 is independent of clock, reload, and other missions and keeps the firs
   const partial = record(record(accept('S05')));
   const backup = makeBackup({ ...initial, S05: partial, world: { region: 'garden', activeMission: 'S05' } });
   const resumed = importBackup(backup, initial).game;
-  expect(backup.version).toBe(37);
+  expect(backup.version).toBe(38);
   expect(resumed.S05).toEqual(partial);
   expect(resumed.world.activeMission).toBe('S05');
   expect(resumed.M14).toEqual(initial.M14);
@@ -58,7 +60,7 @@ test('S05 is independent of clock, reload, and other missions and keeps the firs
   expect(reconcileCoins(earned.economy, { ...resumed, S05: replayed }, 'mission-completion').grants).toEqual([]);
 });
 
-test('v35 preserves each local side mission, and stale v37 or an invalid receipt cannot remove earned XP', () => {
+test('v35 preserves each local side mission, and stale v38 or an invalid receipt cannot remove earned XP', () => {
   const current = { ...initialGame(), S01: finish(accept('S01')), S06: record(accept('S06')) };
   const newest = reconcileCoins(newEconomy(), current, 'mission-completion').economy;
   const old = makeBackup(initialGame());
@@ -88,7 +90,7 @@ test('v36 restores Kota and Kebun and preserves local Rimba and Bengkel sessions
   const current = { ...initialGame(), S07: finish(accept('S07')), S10: record(accept('S10')) };
   const older = makeBackup({ ...initialGame(), S03: finish(accept('S03')) });
   const missions: Partial<typeof older.missions> = { ...older.missions };
-  for (const id of ['S07', 'S08', 'S09', 'S10', 'S11', 'S12'] as const) delete missions[id];
+  for (const id of ['S07', 'S08', 'S09', 'S10', 'S11', 'S12', 'S17', 'S18', 'S19', 'S20', 'S21'] as const) delete missions[id];
   const v36 = { ...older, version: 36, missions };
   const restored = importBackup(v36, current).game;
 
@@ -97,4 +99,33 @@ test('v36 restores Kota and Kebun and preserves local Rimba and Bengkel sessions
   expect(restored.S03).toEqual(older.missions.S03);
   expect(importBackup(makeBackup(restored), initialGame()).game).toEqual(restored);
   expect(() => importBackup({ ...v36, version: 37 }, current)).toThrow('S07');
+});
+
+test('v37 preserves local coastal and Geopark records and v38 requires them', () => {
+  const older = makeBackup({ ...initialGame(), S12: finish(accept('S12')) });
+  const missions: Partial<typeof older.missions> = { ...older.missions };
+  for (const id of ['S17', 'S18', 'S19', 'S20', 'S21'] as const) delete missions[id];
+  const current = { ...initialGame(), S17: record(accept('S17')), S21: finish(accept('S21')) };
+  const restored = importBackup({ ...older, version: 37, missions }, current).game;
+  expect(restored.S17).toEqual(current.S17);
+  expect(restored.S21).toEqual(current.S21);
+  expect(restored.S12).toEqual(older.missions.S12);
+  expect(importBackup(makeBackup(restored), initialGame()).game).toEqual(restored);
+  expect(() => importBackup({ ...older, missions }, current)).toThrow('S17');
+});
+
+test('S17, S18 and S20 report readings with the expected controls and magnitudes', () => {
+  expect(pressureReadings).toEqual([{ depth: 2, kPa: 20.5 }, { depth: 4, kPa: 41 }]);
+  expect(lightReadings.map(row => row.lux)).toEqual([4000, 1500]);
+  expect(railReadings).toEqual([{ tempC: 20, growthMm: 0, gapMm: 8 }, { tempC: 70, growthMm: 6, gapMm: 2 }]);
+});
+
+test('S21 exercise fences close both side corridors while the way from B to the muster is open', () => {
+  const gate = geoPlaces.find(place => place.id === 'geoSignB')!;
+  const destination = { x: 0, z: -17.6 };
+  const exercise = geoNavigation(true);
+  expect(findPath({ x: gate.x, z: gate.z + 1.4 }, destination, exercise).length).toBeGreaterThan(0);
+  for (const x of [-8, 8]) {
+    expect(findPath({ x: gate.x, z: gate.z + 1.4 }, { x, z: destination.z }, exercise)).toEqual([]);
+  }
 });

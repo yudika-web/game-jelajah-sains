@@ -105,7 +105,7 @@ test('M19 reproduces a finite sample, checks a fermentation control, and rewards
   const download = page.waitForEvent('download');
   await tap(page, 'export');
   const saved = JSON.parse(readFileSync((await (await download).path())!, 'utf8'));
-  expect(saved.version).toBe(37);
+  expect(saved.version).toBe(38);
   expect(saved.missions.M19).toMatchObject({ completed: true, reward: 100,
     seed: { prediction: 75, parents: ['Pp', 'Pp'], done: true }, ferment: { comparator: 'noYeast', done: true } });
   expect(saved.missions.M14.completed).toBe(false);

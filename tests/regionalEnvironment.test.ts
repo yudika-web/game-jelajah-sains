@@ -59,7 +59,7 @@ it('Geopark book approach avoids the arrival post that previously forced the cam
  const {World}=await import('../src/engine/world');const {initialGeo}=await import('../src/game/geoparkMission');const {geoNavigation,geoPlaces}=await import('../src/data/geoparkRegion');const {FollowCamera}=await import('../src/engine/cameraController');
  const book=geoPlaces.find(p=>p.id==='geoBook')!,position=new THREE.Vector3(book.x,0,book.z+1.4),camera=new THREE.PerspectiveCamera(48,1,.1,110),followCamera=new FollowCamera(camera,[]);followCamera.resize(1280,800);
  const world:any={region:'geopark',geoProgress:initialGeo(),navigation:geoNavigation(true),position,followCamera,stop(){},resetPosition(){throw Error('book approach is not walkable');}};
- World.prototype.setGeopark.call(world,{...initialGeo(),exercise:true});followCamera.update(position,.016,false,true);expect(followCamera.safeDistance).toBeGreaterThan(5);
+ Object.setPrototypeOf(world, World.prototype);world.setGeopark({...initialGeo(),exercise:true});followCamera.update(position,.016,false,true);expect(followCamera.safeDistance).toBeGreaterThan(5);
  followCamera.update(new THREE.Vector3(-11,0,12.4),.016,false,true);expect(followCamera.safeDistance).toBeLessThan(2);
 });
 

@@ -19,14 +19,14 @@ const awarded=()=>reconcileCoins(newEconomy(profile),complete(),'legacy-reconcil
 function finishedM01(){let p=initialProgress();for(const e of [{type:'accept'},{type:'hypothesis'},{type:'read',source:'book'},{type:'read',source:'rain'},{type:'plan',tool:'turbidity',variable:'location',control:'rain'},{type:'measure',sample:'A'},{type:'measure',sample:'B'},{type:'trial'},{type:'conclude',answer:'sediment'}] as MissionEvent[])p=transition(p,e).progress;return p;}
 describe('implemented reward registry and entitlement',()=>{
  it('has only implemented full missions, distinct main/side/logistics amounts, version-independent IDs',()=>{
-  expect(coinRules).toHaveLength(37);expect(new Set(coinRules.map(r=>r.id)).size).toBe(37);
+  expect(coinRules).toHaveLength(42);expect(new Set(coinRules.map(r=>r.id)).size).toBe(42);
   expect(coinRule('M11')?.coins).toBe(100);
   expect(coinRule('M12')?.coins).toBe(100);
   expect(coinRule('M15')?.coins).toBe(100);
   expect(coinRule('M18')?.coins).toBe(100);
   expect(coinRule('M19')?.coins).toBe(100);
   expect(coinRule('M15-E1')).toBeUndefined();
-  expect(coinRule('M16-E1')).toBeUndefined();expect(coinRule('M17-E3')).toBeUndefined();expect(coinRule('M20')?.coins).toBe(100);expect(coinRule('S17')).toBeUndefined();
+  expect(coinRule('M16-E1')).toBeUndefined();expect(coinRule('M17-E3')).toBeUndefined();expect(coinRule('M20')?.coins).toBe(100);expect(coinRule('S22')).toBeUndefined();
   expect(coinRules.every(r=>r.coins===(r.kind==='main'?100:r.kind==='side'?30:50))).toBe(true);
   expect(rewardId(profile,'M01')).toBe(`${profile}:mission:M01`);
  });
@@ -74,7 +74,7 @@ describe('receipt and integer validation',()=>{
  it('creates UUID identities without secure-context-only randomUUID',()=>{const ids=Array.from({length:20},()=>newProfileId());expect(new Set(ids).size).toBe(20);for(const id of ids)expect(parseEconomy(newEconomy(id)).profileId).toBe(id);});
  it.each([-1,.5,NaN,Infinity,Number.MAX_SAFE_INTEGER+1])('rejects invalid balance %s',balance=>{expect(()=>parseEconomy({...awarded(),balance})).toThrow();});
  it.each([-100,30,100.5,NaN,Number.MAX_SAFE_INTEGER+1])('rejects an amount inconsistent with rules %s',amount=>{const w=awarded();w.ledger[0].amount=amount;expect(()=>parseEconomy(w)).toThrow();});
- it.each(['M20','M16-E1','S17','__proto__'])('rejects unregistered receipt %s',missionId=>{const w=awarded();w.ledger[0].missionId=missionId;w.ledger[0].id=rewardId(profile,missionId);expect(()=>parseEconomy(w)).toThrow();});
+ it.each(['M20','M16-E1','S22','__proto__'])('rejects unregistered receipt %s',missionId=>{const w=awarded();w.ledger[0].missionId=missionId;w.ledger[0].id=rewardId(profile,missionId);expect(()=>parseEconomy(w)).toThrow();});
  it('rejects duplicate IDs, fake proofs, profiles, versions, source, date, spend and balance drift',()=>{
   const mutations:((w:Economy)=>void)[]=[w=>w.ledger.push(w.ledger[0]),w=>w.ledger[0].evidence={},w=>w.profileId='not-a-profile',w=>(w.ledger[0] as any).ruleVersion=2,w=>(w.ledger[0] as any).source='visit',w=>w.ledger[0].at='yesterday',w=>(w.ledger[0] as any).kind='shop-spend',w=>w.balance++,w=>{delete (w.ledger.find(r=>r.missionId==='M16')!.evidence as any)['M16-E4'];}];
   for(const mutate of mutations){const w=awarded();mutate(w);expect(()=>parseEconomy(w)).toThrow();}
@@ -83,7 +83,7 @@ describe('receipt and integer validation',()=>{
 });
 describe('backup monotonic ledger contract',()=>{
  it('exports v19 with identity, receipts, evidence and appearance',()=>{
-  const g=complete();g.economy=awarded();const b=makeBackup(g);expect(BACKUP_VERSION).toBe(37);expect(b.version).toBe(37);expect(b.economy?.profileId).toBe(profile);expect(importBackup(b,initialGame()).game).toEqual(g);
+  const g=complete();g.economy=awarded();const b=makeBackup(g);expect(BACKUP_VERSION).toBe(38);expect(b.version).toBe(38);expect(b.economy?.profileId).toBe(profile);expect(importBackup(b,initialGame()).game).toEqual(g);
  });
  it('same-profile old backup cannot remove a later receipt; repeated import never sums balances',()=>{
   const full=awarded(),old=structuredClone(full);old.ledger.pop();old.balance-=50;

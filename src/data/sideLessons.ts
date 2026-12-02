@@ -1,15 +1,17 @@
 import type { Obstacle } from '../engine/navigation';
 import type { Place } from './content';
 import { decide, observe, type Choices, type Decision, type SideLesson } from './sideLessonDefinition';
+import { coastGeoLessons, coastGeoLessonIds } from './coastGeoLessons';
 import { trailLessons, trailLessonIds } from './trailLessons';
 import { healthEpisodes } from './healthContent';
 import { containerModels, marketConfig } from './marketContent';
 
 export const townGardenLessonIds = ['S01', 'S02', 'S03', 'S04', 'S05', 'S06'] as const;
-export const sideLessonIds = [...townGardenLessonIds, ...trailLessonIds] as const;
+export const sideLessonIds = [...townGardenLessonIds, ...trailLessonIds, ...coastGeoLessonIds] as const;
 export const sideLessonGroups = [
   { label: 'Misi sampingan · Kota dan Kebun', ids: townGardenLessonIds },
   { label: 'Misi sampingan · Rimba dan Bengkel', ids: trailLessonIds },
+  { label: 'Misi sampingan · Pesisir dan Geopark', ids: coastGeoLessonIds },
 ] as const;
 export type SideLessonId = typeof sideLessonIds[number];
 
@@ -63,6 +65,7 @@ export const compostReadings = [{ day: 0, organic: 300 }, { day: 7, organic: 240
 
 export const sideLessons: Record<SideLessonId, SideLesson> = {
   ...trailLessons,
+  ...coastGeoLessons,
   S01: {
     title: 'Alat Ukur di Meja Kota',
     objective: 'Pilih alat ukur, baca skalanya, lalu catat hasil dan satuan untuk tiga benda.',

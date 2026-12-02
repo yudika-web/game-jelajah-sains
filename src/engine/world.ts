@@ -302,11 +302,32 @@ export class World {
   spaceFocus:SpaceStage|null=null;spaceEarthView=false;spaceAngle=0;onSpaceFrame:(dt:number,active:boolean)=>void=()=>{};
   setSpace(p:SpaceProgress){this.spaceProgress=p;}
   private geoView:ReturnType<typeof buildGeopark>|null=null;
-  private geoProgress=initialGeo();geoFraction=0;geoFocus:PlateId|'earth'|null=null;
+  private geoProgress=initialGeo();
+  private geoSideExercise = false;geoFraction=0;geoFocus:PlateId|'earth'|null=null;
   private geoCameraPoint=new THREE.Vector3();onGeoFrame:(dt:number,active:boolean)=>void=()=>{};
-  setGeopark(p:GeoProgress){const changed=this.geoProgress.exercise!==p.exercise;this.geoProgress=p;if(this.region==='geopark'&&changed){this.stop();this.collisionBoxes=this.navigation.obstacles.map(o=>new THREE.Box3(new THREE.Vector3(o.x-o.width/2,0,o.z-o.depth/2),new THREE.Vector3(o.x+o.width/2,o.x===13&&o.z===-16?5:o.x===-12&&o.z===16?3.7:1.2,o.z+o.depth/2)));this.followCamera.setObstacles(this.collisionBoxes);if(!walkable(this.position,this.navigation))this.resetPosition();}}
+  setGeopark(p: GeoProgress) {
+    const closed = this.geoProgress.exercise || this.geoSideExercise;
+    this.geoProgress = p;
+    if (closed !== (p.exercise || this.geoSideExercise)) this.updateGeoparkObstacles();
+  }
+  setGeoparkSideExercise(active: boolean) {
+    if (this.geoSideExercise === active) return false;
+    this.geoSideExercise = active;
+    if (!this.geoProgress.exercise) this.updateGeoparkObstacles();
+    return true;
+  }
+  private updateGeoparkObstacles() {
+    if (this.region !== 'geopark') return;
+    this.stop();
+    this.collisionBoxes = this.navigation.obstacles.map(o => new THREE.Box3(
+      new THREE.Vector3(o.x - o.width / 2, 0, o.z - o.depth / 2),
+      new THREE.Vector3(o.x + o.width / 2, o.x === 13 && o.z === -16 ? 5 : o.x === -12 && o.z === 16 ? 3.7 : 1.2, o.z + o.depth / 2),
+    ));
+    this.followCamera.setObstacles(this.collisionBoxes);
+    if (!walkable(this.position, this.navigation)) this.resetPosition();
+  }
   get places() {return this.region==='coast'&&this.dive.active?divePointPlaces:this.region==='space'&&this.expedition.phase==='preparation'?preparationPlaces:this.region==='space'&&this.expedition.outside?evaPlaceList:regions[this.region].places;}
-  get navigation() {if(this.region==='space'&&this.expedition.phase==='preparation')return preparationNavigation; if(this.region==='geopark')return geoNavigation(this.geoProgress.exercise);if(this.boat.aboard)return this.region==='coast'?coastalBoatNavigation:boatNavigation;if(this.swimming)return poolSwimmingNavigation;return this.region==='rimba'?rimbaNavigation(this.rimbaProgress.cOpen,this.pushing):regions[this.region].navigation; }
+  get navigation() {if(this.region==='space'&&this.expedition.phase==='preparation')return preparationNavigation; if(this.region==='geopark')return geoNavigation(this.geoProgress.exercise || this.geoSideExercise);if(this.boat.aboard)return this.region==='coast'?coastalBoatNavigation:boatNavigation;if(this.swimming)return poolSwimmingNavigation;return this.region==='rimba'?rimbaNavigation(this.rimbaProgress.cOpen,this.pushing):regions[this.region].navigation; }
   get interactionRadius() {return this.pushing?rimbaCartConfig.interaction:characterConfig.interactionRadius;}
   approach(id:PlaceId) {
     if (id === 'cargoParcel' || id === 'cargoUnload') return .65;
@@ -493,7 +514,7 @@ export class World {
     else if(region==='geopark'){
       const b=(w:number,h:number,d:number,c:string,x:number,y:number,z:number)=>{this.box(this.regionRoot,w,h,d,c,x,y,z,true);};
       this.geoView=buildGeopark({root:this.regionRoot,box:b,label:(...args)=>this.label(...args),npc:(x,z)=>{const rig=createCharacter('raka','raka');rig.root.position.set(x,0,z);this.regionRoot.add(rig.root);this.npcs.push({id:'raka',rig,animator:new CharacterAnimator(rig,2.1),timer:0});this.npcLabels.set('raka',this.label('Kak Raka',x,rig.labelSocket.position.y,z,'raka'));}});
-      this.collisionBoxes=this.navigation.obstacles.map(o=>new THREE.Box3(new THREE.Vector3(o.x-o.width/2,0,o.z-o.depth/2),new THREE.Vector3(o.x+o.width/2,o.x===13&&o.z===-16?5:o.x===-12&&o.z===16?3.7:1.2,o.z+o.depth/2)));
+      this.updateGeoparkObstacles();
     }
     else if(region==='garden') {
       const b = (w:number,h:number,d:number,c:string,x:number,y:number,z:number) => { this.box(this.regionRoot,w,h,d,c,x,y,z,true); };
@@ -740,7 +761,7 @@ export class World {
       this.canvas.dataset.expeditionPhase=this.expedition.phase;this.canvas.dataset.expeditionDirection=this.expedition.direction;this.canvas.dataset.expeditionEquipped=String(this.expedition.equipped);this.canvas.dataset.innerDoor=String(this.expedition.innerOpen);this.canvas.dataset.outerDoor=String(this.expedition.outerOpen);this.canvas.dataset.evaY=this.expedition.eva.position.y.toFixed(3);this.canvas.dataset.evaLength=this.expedition.eva.length.toFixed(3);this.canvas.dataset.evaDistance=this.expedition.eva.distance.toFixed(3);this.canvas.dataset.evaArrivals=String(this.expedition.eva.arrivals);this.canvas.dataset.shuttleCount='1';this.onExpeditionFrame();
     }else{this.canvas.dataset.expeditionPhase='inactive';this.canvas.dataset.shuttleCount='0';}
     document.body.classList.toggle('space-special',this.region==='space'&&!this.expedition.landControls);document.body.classList.toggle('space-eva',this.region==='space'&&this.expedition.outside);
-    this.onGeoFrame(dt,this.region==='geopark'&&!document.hidden&&document.hasFocus());this.geoView?.frame(this.geoProgress,this.geoFraction);this.canvas.dataset.geoExercise=String(this.geoProgress.exercise);this.canvas.dataset.geoModels=this.geoView?'3':'0';
+    this.onGeoFrame(dt,this.region==='geopark'&&!document.hidden&&document.hasFocus());this.geoView?.frame(this.geoProgress,this.geoFraction,this.geoSideExercise);this.canvas.dataset.geoSideExercise=String(this.region==='geopark'&&this.geoSideExercise);this.canvas.dataset.geoExercise=String(this.geoProgress.exercise);this.canvas.dataset.geoModels=this.geoView?'3':'0';
     this.onPontoonFrame(dt,this.region==='river'&&!document.hidden&&document.hasFocus());this.pontoonView?.frame(this.pontoonProgress,this.pontoonFraction,this.pontoonZ);if(this.pontoonView){this.canvas.dataset.pontoonZ=String(this.pontoonZ);this.canvas.dataset.pontoonLoads='1';this.canvas.dataset.pontoonObjectY=String(this.regionRoot.userData.pontoonObjectY);}
     this.onSolidFrame(dt,this.region==='rimba'&&!document.hidden&&document.hasFocus());this.solidView?.frame(this.solidProgress,this.solidFraction);if(this.solidView){this.canvas.dataset.solidLoads='1';this.canvas.dataset.solidPressure=String(this.regionRoot.userData.solidPressure??'');this.canvas.dataset.solidLoadY=String(this.regionRoot.userData.solidLoadY);this.canvas.dataset.solidSlide=String(this.regionRoot.userData.solidSlide);this.canvas.dataset.solidApplied=String(this.regionRoot.userData.solidApplied);}
     this.onHydraulicFrame(dt,this.region==='workshop'&&!document.hidden&&document.hasFocus());this.hydraulicView?.frame(this.hydraulicProgress,this.hydraulicFraction);if(this.hydraulicView){this.canvas.dataset.hydraulicInput=String(this.regionRoot.userData.hydraulicInputMm);this.canvas.dataset.hydraulicOutput=String(this.regionRoot.userData.hydraulicOutputMm);this.canvas.dataset.hydraulicCrates='1';}

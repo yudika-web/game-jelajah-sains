@@ -1,5 +1,7 @@
 import type { PlaceId } from '../data/content';
 import { trailLessonIds } from '../data/trailLessons';
+import { coastGeoLessonIds } from '../data/coastGeoLessons';
+import { coastGeoLessonModel } from './coastGeoLessonUI';
 import type { Decision } from '../data/sideLessonDefinition';
 import { trailLessonModel } from './trailLessonUI';
 import { containerModels, marketConfig } from '../data/marketContent';
@@ -46,6 +48,8 @@ function model(p: SideLessonProgress, atStation = false): string {
   const n = p.answers.length;
   const trail = trailLessonIds.find(id => id === p.mission);
   if (trail) return trailLessonModel(trail, n, atStation);
+  const coastGeo = coastGeoLessonIds.find(id => id === p.mission);
+  if (coastGeo) return coastGeoLessonModel(coastGeo, n, atStation);
   if (p.mission === 'S01' && n % 2 === 1) {
     const row = measurements[(n - 1) / 2];
     if (row.tool === 'ruler') return `<figure class="side-scale"><div class="side-ruler" aria-hidden="true">
@@ -119,8 +123,9 @@ export function createSideLessonUI(o: Options) {
     const body = !atStep ? '<p>Langkah berikutnya berada di lokasi lain.</p><button class="primary" id="side-go">Ke lokasi langkah berikutnya</button>'
       : !p.accepted ? `<p>${lesson.intro}</p><button class="primary" id="side-accept">Terima ${id}</button>`
       : `<p>${step + 1} dari ${lesson.tasks.length} · <strong>${task.title}</strong></p>${question}`;
+    const showBeforeAction = id === 'S07' || id === 'S19' || id === 'S21';
     open(id, lesson.title, `${latest ? `<p class="callout" id="side-latest" role="status">${latest}</p>` : ''}
-      ${p.accepted && atStep && id === 'S07' ? model(p, true) : ''}${body}${p.accepted && id !== 'S07' ? model(p) : ''}${status}
+      ${p.accepted && atStep && showBeforeAction ? model(p, true) : ''}${body}${p.accepted && !showBeforeAction ? model(p) : ''}${status}
       <details class="side-reference"><summary>Kartu panduan</summary><p>${lesson.reference}</p></details>
       ${p.accepted && step ? `<details class="side-reference"><summary>Bukti tercatat (${step})</summary>${evidence(p)}</details>` : ''}
       <button class="secondary" id="side-journal">Buka Jurnal ${id}</button>`);

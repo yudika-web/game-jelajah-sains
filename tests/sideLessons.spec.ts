@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { initialGame, makeBackup } from '../src/game/gameState';
+import { importBackup, initialGame, makeBackup } from '../src/game/gameState';
+import { diveGo, wearAndEnter } from './diving.helpers';
 import { initialRimba, rimbaTransition, type RimbaEvent } from '../src/game/rimbaMission';
 
 test.use({ hasTouch: true, viewport: { width: 1280, height: 900 }, deviceScaleFactor: .8 });
@@ -89,7 +90,7 @@ test('S01–S03 from their Kota stations preserve M02 and M09 progress', async (
   await done(page, 'S03');
   await expect(body(page)).toContainText('Sebagian besar zat gizi diserap');
   const backup = await saved(page);
-  expect(backup.version).toBe(37);
+  expect(backup.version).toBe(38);
   expect(backup.missions.M02.history).toEqual([]);
   expect(backup.missions.M09.history).toEqual([]);
   expect(backup.economy.ledger.map((row: { missionId: string }) => row.missionId)).toEqual(['S01', 'S02', 'S03']);
@@ -222,7 +223,7 @@ test('S07–S09 follow safe Rimba routes and save field evidence separately from
   await page.screenshot({ path: info.outputPath('02-petak-restorasi.jpg'), type: 'jpeg' });
 
   const backup = await saved(page);
-  expect(backup.version).toBe(37);
+  expect(backup.version).toBe(38);
   expect(backup.missions.M05.observations).toEqual({});
   expect(backup.missions.M06.observations).toEqual([]);
   expect(backup.economy.ledger.map((row: { missionId: string }) => row.missionId)).toEqual(['S08', 'S07', 'S09']);
@@ -310,5 +311,149 @@ test('S10–S12 use isolated Bengkel models and keep the parked Rimba cart load'
   expect(after.missions['M17-E2']).toEqual(before.missions['M17-E2']);
   expect(after.economy.ledger.map((row: { missionId: string }) => row.missionId)).toEqual(['S10', 'S11', 'S12']);
   expect(after.economy.balance).toBe(90);
+  expect(errors).toEqual([]);
+});
+
+async function loadLessonSave(page: Page, file: string, world: { region: string; activeMission: string }) {
+  const backup = JSON.parse(readFileSync(new URL(`./fixtures/${file}`, import.meta.url), 'utf8'));
+  backup.world = world;
+  if (await el(page, 'panel').isVisible()) await tap(page, 'close-panel');
+  await tap(page, 'settings');
+  await el(page, 'import-file').setInputFiles({
+    name: file, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)),
+  });
+  await expect(el(page, 'settings-feedback')).toContainText('Cadangan valid');
+  await tap(page, 'close-panel');
+  return importBackup(backup, initialGame()).game;
+}
+
+test('S17–S18 require explicit instrument records after real free diving and M16-E1 completion', async ({ page }, info) => {
+  test.setTimeout(260_000);
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await start(page);
+  const prior = await loadLessonSave(page, 'all-through-m16-e1-v11.json', { region: 'coast', activeMission: 'S17' });
+  expect(prior.M16E1.completed).toBe(true);
+  await wearAndEnter(page);
+  await tap(page, 'map');
+  await page.locator('#panel [data-dive="go:diveLight"]').tap();
+  await expect(el(page, 'panel-title')).toHaveText('Cahaya dari permukaan', { timeout: 45_000 });
+  await tap(page, 'close-panel');
+  await tap(page, 'map');
+  await page.locator('#panel [data-dive="go:entry"]').tap();
+  await expect(el(page, 'world')).toHaveAttribute('data-dive-phase', 'surface', { timeout: 45_000 });
+  await page.locator('[data-dive=exit]').tap();
+  await expect(el(page, 'world')).toHaveAttribute('data-dive-phase', 'ready');
+  await diveGo(page, 'diveLocker', 'Perlengkapan selam gratis');
+  await page.locator('[data-dive=remove]').tap();
+  await expect(el(page, 'world')).toHaveAttribute('data-dive-equipped', 'false');
+  await tap(page, 'journal');
+  await expect(body(page)).toContainText('0 dari 6 bukti');
+  await selectMission(page, 'S18');
+  await tap(page, 'journal');
+  await expect(body(page)).toContainText('0 dari 4 bukti');
+
+  await selectMission(page, 'S17');
+  await go(page, 'rovControl', 'Tekanan pada Dua Kedalaman');
+  await tap(page, 'side-accept');
+  await answer(page, 'pressure');
+  await tap(page, 'side-observe');
+  await expect(el(page, 'side-pressure-table')).toContainText('0 kPa');
+  await tap(page, 'side-observe');
+  await tap(page, 'side-observe');
+  await expect(el(page, 'side-pressure-table').getByRole('row', { name: /2 m/ })).toContainText('20,5 kPa');
+  await expect(el(page, 'side-pressure-table').getByRole('row', { name: /4 m/ })).toContainText('41 kPa');
+  await answer(page, 'absolute');
+  await expect(el(page, 'side-feedback')).toContainText('acuan nol');
+  await answer(page, 'additional');
+  await answer(page, 'double');
+  await done(page, 'S17');
+  await expect(el(page, 'world')).toHaveAttribute('data-rov-active', 'false');
+  await page.screenshot({ path: info.outputPath('01-tekanan-relatif.jpg'), type: 'jpeg' });
+
+  await selectMission(page, 'S18');
+  await go(page, 'underwaterWindow', 'Cahaya Menembus Air');
+  await tap(page, 'side-accept');
+  await answer(page, 'depth-light');
+  await tap(page, 'side-observe');
+  await tap(page, 'side-observe');
+  await expect(el(page, 'side-light-table').getByRole('row', { name: /Air jernih/ })).toContainText('4.000 lux');
+  await expect(el(page, 'side-light-table').getByRole('row', { name: /Air berpartikel/ })).toContainText('1.500 lux');
+  await expect(el(page, 'side-light-table').getByText('2 m', { exact: true })).toHaveCount(2);
+  await answer(page, 'reduce');
+  await done(page, 'S18');
+  await page.screenshot({ path: info.outputPath('02-cahaya-tetap.jpg'), type: 'jpeg' });
+  const after = await saved(page);
+  expect(after.version).toBe(38);
+  expect(after.missions['M16-E1']).toEqual(prior.M16E1);
+  expect(after.missions.S16).toEqual(prior.S16);
+  expect(after.economy.ledger.filter((row: { missionId: string }) => ['S17', 'S18'].includes(row.missionId))
+    .map((row: { missionId: string }) => row.missionId)).toEqual(['S17', 'S18']);
+  expect(errors).toEqual([]);
+});
+
+test('S19–S21 restore independently of M13 and require the marked route and explicit arrival', async ({ page }, info) => {
+  test.setTimeout(250_000);
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await start(page);
+  const prior = await loadLessonSave(page, 'all-through-m13-v15.json', { region: 'geopark', activeMission: 'S21' });
+  expect(prior.M13.completed).toBe(true);
+  await tap(page, 'journal');
+  await expect(body(page)).toContainText('0 dari 5 bukti');
+
+  await go(page, 'sideRockRack', 'Batuan di Rak Geopark');
+  await tap(page, 'side-accept');
+  for (const [sample, texture] of [['A', 'grains'], ['B', 'bands'], ['C', 'crystals']]) {
+    await expect(body(page).getByText(`Sampel ${sample} · pembesaran model`)).toBeVisible();
+    await tap(page, 'side-observe');
+    await answer(page, texture);
+  }
+  await done(page, 'S19');
+  await expect(body(page)).toContainText('Butir membundar');
+
+  await go(page, 'sideRailBench', 'Celah Rel Saat Suhu Berubah');
+  await tap(page, 'side-accept');
+  await tap(page, 'side-observe');
+  await tap(page, 'side-observe');
+  await expect(el(page, 'side-rail-table').getByRole('row', { name: /20 °C/ })).toContainText('8 mm');
+  await expect(el(page, 'side-rail-table').getByRole('row', { name: /70 °C/ })).toContainText('2 mm');
+  await answer(page, 'room');
+  await done(page, 'S20');
+  await page.screenshot({ path: info.outputPath('03-pemuaian-rel.jpg'), type: 'jpeg' });
+
+  await selectMission(page, 'S21');
+  await go(page, 'geoMap', 'Rute Aman ke Titik Kumpul');
+  await tap(page, 'side-accept');
+  await expect(el(page, 'world')).toHaveAttribute('data-geo-side-exercise', 'true');
+  await go(page, 'geoMuster', 'Rute Aman ke Titik Kumpul');
+  await expect(el(page, 'side-observe')).toHaveCount(0);
+  await expect(body(page)).toContainText('Langkah berikutnya berada di lokasi lain');
+  await tap(page, 'side-go');
+  await expect(el(page, 'side-observe')).toBeVisible({ timeout: 45_000 });
+  await tap(page, 'side-observe');
+  await answer(page, 'C');
+  await expect(el(page, 'side-feedback')).toContainText('status ketiga jalur');
+  await answer(page, 'B');
+  await answer(page, 'clear');
+  await expect(page.locator('body')).toHaveAttribute('data-save-state', 'committed');
+  await page.reload();
+  await tap(page, 'start');
+  await expect(el(page, 'world')).toHaveAttribute('data-geo-side-exercise', 'true');
+  await tap(page, 'journal');
+  await expect(body(page)).toContainText('3 dari 5 bukti');
+  await tap(page, 'side-go');
+  await expect(el(page, 'side-observe')).toHaveText('Catat penanda B', { timeout: 45_000 });
+  await tap(page, 'side-observe');
+  await tap(page, 'side-go');
+  await expect(el(page, 'side-observe')).toHaveText('Catat tiba di titik kumpul', { timeout: 45_000 });
+  await tap(page, 'side-observe');
+  await done(page, 'S21');
+  await expect(el(page, 'world')).toHaveAttribute('data-geo-side-exercise', 'false');
+  await page.screenshot({ path: info.outputPath('04-titik-kumpul.jpg'), type: 'jpeg' });
+  const after = await saved(page);
+  expect(after.missions.M13).toEqual(prior.M13);
+  expect(after.economy.ledger.filter((row: { missionId: string }) => ['S19', 'S20', 'S21'].includes(row.missionId))
+    .map((row: { missionId: string }) => row.missionId)).toEqual(['S19', 'S20', 'S21']);
   expect(errors).toEqual([]);
 });

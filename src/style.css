@@ -778,3 +778,25 @@ body[data-mode='ifp'] .m15-option { font-size: 1.06rem; }
 .side-comparison caption { text-align: left; font-weight: 700; padding-bottom: .45rem; }
 .side-comparison th, .side-comparison td { text-align: left; padding: .4rem .55rem; border-bottom: 1px solid #bdcbb4; }
 .side-comparison td { white-space: nowrap; }
+
+.side-course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .4rem; }
+.side-course-grid section { padding: .55rem; border-radius: .4rem; background: #e1eddd; }
+.side-course-grid [data-closed="true"] { background: #f3e4d8; }
+.side-course-grid h4, .side-course-grid p { margin: .2rem 0; }
+.side-rock { margin: .75rem 0; }
+.side-rock-surface { height: 5.5rem; max-width: 20rem; margin: 0 0 .55rem; border-radius: 1rem; background-color: var(--rock-color); }
+.side-rock-surface[data-texture="grains"] {
+  background-image: radial-gradient(ellipse at 30% 50%, var(--rock-accent) 18%, transparent 22%),
+    repeating-linear-gradient(0deg, transparent 0 17px, #7b5035 18px 21px);
+  background-size: 17px 14px, auto;
+}
+.side-rock-surface[data-texture="bands"] {
+  background-image: repeating-linear-gradient(168deg, var(--rock-color) 0 11px, var(--rock-accent) 12px 16px, #786f70 17px 20px);
+}
+.side-rock-surface[data-texture="crystals"] {
+  background-image: repeating-conic-gradient(from 34deg, var(--rock-accent) 0 65deg, #776d68 66deg 92deg, var(--rock-color) 93deg 180deg);
+  background-size: 23px 19px;
+}
+.side-rail-row { display: grid; grid-template-columns: 3.2rem 1fr 3rem; gap: .35rem; align-items: center; margin: .55rem 0; }
+.side-rail-sections { display: grid; grid-template-columns: 1fr 25%; gap: var(--rail-gap); }
+.side-rail-sections i { display: block; height: .48rem; background: #425c60; border-radius: .12rem; }

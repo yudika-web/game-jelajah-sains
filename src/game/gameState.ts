@@ -1,3 +1,4 @@
+import { coastGeoLessonIds } from '../data/coastGeoLessons';
 import { trailLessonIds } from '../data/trailLessons';
 import { isSideLesson, townGardenLessonIds, type SideLessonId } from '../data/sideLessons';
 import { initialSideLessons, mergeSideLesson, sideLessonRecords, type SideLessonRecords } from './sideLessonMission';
@@ -17,7 +18,7 @@ import {initialCargo,parseCargo,type CargoProgress} from './cargoMission';
 import {initialGreenhouse,parseGreenhouse,type GreenhouseProgress} from './greenhouseMission';
 import {parseEconomy,importEconomy,assertCoinXP,type Economy} from './coinEconomy';
 import {parseAppearance,validateOwnedAppearance,type Appearance} from './appearance';
-export const BACKUP_VERSION=37 as const;
+export const BACKUP_VERSION=38 as const;
 import {initialMarket,parseMarket,type MarketProgress} from './marketMission';
 import {initialSpace,parseSpace,type SpaceProgress} from './spaceMission';
 import {initialGeo,parseGeo,type GeoProgress} from './geoparkMission';
@@ -52,7 +53,7 @@ export function importBackup(raw: unknown, current: GameState, options:{replaceP
   if (!raw || typeof raw !== 'object') throw new Error('Berkas bukan cadangan Jelajah Sains.');
   const b = raw as {version:number;missions?:Record<string,unknown>;world:unknown;environment?:unknown;appearance?:unknown;economy?:unknown};
   if (b.version === 1) return { game: { ...structuredClone(current), M01: preserveProgressReward(parseProgress(raw),current.M01) }, scope: 'M01' };
-  if (![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,BACKUP_VERSION].includes(b.version) || !b.missions) throw new Error('Format atau versi cadangan tidak didukung.');
+  if (![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,BACKUP_VERSION].includes(b.version) || !b.missions) throw new Error('Format atau versi cadangan tidak didukung.');
   if(b.version>=19&&options.replaceProfile&&b.economy!==null){const restored=parseEconomy(b.economy);if(current.economy&&restored.profileId!==current.economy.profileId)current=initialGame();}
   if(b.version>=19&&b.economy!==null)assertCoinXP(parseEconomy(b.economy),b.missions);
   const garden = parseGarden(b.missions.M14);
@@ -121,6 +122,7 @@ export function importBackup(raw: unknown, current: GameState, options:{replaceP
   const side = sideLessonRecords(current);
   if (b.version >= 36) for (const id of townGardenLessonIds) side[id] = mergeSideLesson(b.missions[id], side[id]);
   if (b.version >= 37) for (const id of trailLessonIds) side[id] = mergeSideLesson(b.missions[id], side[id]);
+  if (b.version >= 38) for (const id of coastGeoLessonIds) side[id] = mergeSideLesson(b.missions[id], side[id]);
   const economy=importEconomy(current.economy,b.version>=19?(b.economy===null?null:parseEconomy(b.economy)):null,options.replaceProfile);
   return { game: { ...structuredClone(side), environment, ...(economy?{economy}:{}), appearance:b.version>=18&&b.appearance!=null?(b.version>=20?validateOwnedAppearance(b.appearance,economy?.owned??[],current.appearance??undefined):parseAppearance(b.appearance,current.appearance??undefined,economy?.owned??[])):current.appearance?parseAppearance(current.appearance,current.appearance,economy?.owned??[]):null, M02:parseMarket(market), M03:parseGreenhouse(greenhouse), M04:parseCargo(cargo), M05:parseAlbum(album), M06:parseForestFood(food), M08:parseCell(cell), M09:parseHealth(health), M10:parseLift(lift), M11:parseLighthouse(lighthouse), M12:parseSeparation(separation), M15:parseBodyControl(bodyControl), M18:parseCorrosion(corrosion), M19:parseSeeds(seeds), M20:parseRestoration(restoration), M01: preserveProgressReward(parseProgress(b.missions.M01),current.M01), M14: parseGarden(garden), Rimba:parseRimba(rimba), S13:parseRiver(river), S14:parseBuoyancy(buoyancy), S15:parseIrrigation(irrigation), M17E1:parseWorkshop(workshop), M17E2:parseElectromagnet(magnet), M17E3:parseEnergy(energy), S16:parseCoastal(coast), M16E1:parsePressure(pressure), M16E2:parseHydraulic(hydraulic), M16E3:parseSolid(solid), M16E4:parsePontoon(pontoon), M13:parseGeo(geo), M07:parseSpace(space), world: parseTravel(b.world) }, scope: b.version===2?'both':b.version===3?'three':b.version===4?'four':b.version===5?'five':b.version===6?'six':b.version===7?'seven':b.version===8?'eight':b.version===9?'nine':b.version===10?'ten':b.version===11?'eleven':b.version===12?'twelve':b.version===13?'thirteen':b.version===14?'fourteen':b.version===15?'fifteen':b.version===16?'sixteen':'all' };
 }

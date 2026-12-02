@@ -1,3 +1,5 @@
+import { geoLessonStations } from './data/coastGeoLessons';
+import { atGeoMuster } from './data/geoparkRegion';
 import { trainingCartPlace } from './data/trailLessons';
 import { isSideLesson, sideGardenPlaces, sideLessonGroups, sideLessonIds, sideLessons, type SideLessonId } from './data/sideLessons';
 import { initialSideLessons, sideLessonRecords, sideLessonSteps, sideLessonTransition, type SideLessonEvent } from './game/sideLessonMission';
@@ -291,7 +293,11 @@ function dispatch(event: MissionEvent) {
   return result.ok;
 }
 function gateTo(target:RegionId):PlaceId {if(travel.region==='space')return 'spaceReturn';if(travel.region==='town'&&target==='space')return 'observatory';if(travel.region==='geopark')return 'geoReturn';if(travel.region==='workshop'&&target==='geopark')return 'geoTerminal';if(travel.region==='coast')return 'coastReturn';if(travel.region==='river'&&target==='coast')return 'riverCoastDock';return travel.region==='town'?(target==='workshop'||target==='geopark'?'workshopGate':target==='rimba'?'rimbaGate':target==='river'||target==='coast'?'riverGate':'gardenGate'):regions[travel.region].gate;}
+function sideRouteActive() {
+  return travel.activeMission === 'S21' && sideProgress.S21.accepted && !sideProgress.S21.completed;
+}
 function updateMission() {
+  if (world?.setGeoparkSideExercise(sideRouteActive()) && world.region === 'geopark') updateRegionUI();
   const activeSide = isSideLesson(travel.activeMission) ? sideProgress[travel.activeMission] : null;
   const side = activeSide && sideLessons[activeSide.mission];
   const isRestoration = travel.activeMission === 'M20';
@@ -397,7 +403,7 @@ function interactAt(id: PlaceId) {
   flushMarketCarry();
   const place = world?.places.find(p => p.id === id);
   if (!world || !started || travelling || !place || Math.hypot(world.position.x-place.x,world.position.z-place.z)>world.interactionRadius+.05) return;
-  const dedicatedSide = id === trainingCartPlace.id || sideGardenPlaces.some(place => place.id === id)
+  const dedicatedSide = id === trainingCartPlace.id || [...sideGardenPlaces, ...geoLessonStations].some(place => place.id === id)
     ? sideLessonIds.find(key => sideLessons[key].start === id || sideLessons[key].tasks.some(task => task.place === id))
     : undefined;
   const activeSide = isSideLesson(travel.activeMission) ? travel.activeMission : undefined;
@@ -715,7 +721,7 @@ function updateRegionUI() {
   $('mini-map').innerHTML=`${regionMapSvg()}<span>${icon('map')} Peta wilayah <kbd>M</kbd></span>`;
   $('world').setAttribute('aria-label',`Dunia 3D ${r.name}. Gunakan WASD atau kontrol sentuh untuk berjalan.`);
 }
-function refreshWorld() {world?.setEnvironment(environment);world?.setLighthouseBeacon(lighthouse.restored);world?.setCargo(cargo);refreshGreenhouse();world?.setMarket(market);world?.setSpace(space);world?.setGeopark(geopark);world?.setPontoon(pontoon);world?.setSolid(solid);world?.setHydraulic(hydraulic);world?.setPressureChecked(pressure.sensorChecked);world?.setCoastal(coastal);world?.setEnergy(energy);world?.setElectromagnet(electromagnet);world?.setWorkshop(workshop);world?.setIrrigation(irrigation);world?.setTrial(progress.trial===35);world?.setGarden(garden);world?.setRimba(rimba);}
+function refreshWorld() {world?.setEnvironment(environment);world?.setLighthouseBeacon(lighthouse.restored);world?.setCargo(cargo);refreshGreenhouse();world?.setMarket(market);world?.setSpace(space);world?.setGeopark(geopark);world?.setGeoparkSideExercise(sideRouteActive());world?.setPontoon(pontoon);world?.setSolid(solid);world?.setHydraulic(hydraulic);world?.setPressureChecked(pressure.sensorChecked);world?.setCoastal(coastal);world?.setEnergy(energy);world?.setElectromagnet(electromagnet);world?.setWorkshop(workshop);world?.setIrrigation(irrigation);world?.setTrial(progress.trial===35);world?.setGarden(garden);world?.setRimba(rimba);}
 async function changeRegion(target: RegionId) {
   if(!world||travelling||world.region===target||world.cargo.aboard) return;
   greenhouseUI.recover();
@@ -740,6 +746,8 @@ const sideLessonUI = createSideLessonUI({
       const target = world.places.find(item => item.id === expected);
       if (!target || place !== expected || Math.hypot(world.position.x - target.x, world.position.z - target.z) > world.interactionRadius + .05)
         return 'Dekati lokasi langkah aktif dahulu.';
+      if (id === 'S21' && expected === 'geoMuster' && !atGeoMuster(world.position))
+        return 'Masuki tanda hijau pada titik kumpul untuk mencatat kedatangan.';
     }
     const result = sideLessonTransition(current, event);
     if (result.ok) {
@@ -1230,7 +1238,7 @@ function settings() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(makeBackup(currentGame()), null, 2)], { type: 'application/json' }));
     const a = document.createElement('a'); a.href = url; a.download = `jelajah-sains-cadangan-v${BACKUP_VERSION}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    $('settings-feedback').textContent = `Cadangan v${BACKUP_VERSION} dibuat, termasuk S01–S12, M20, simulasi lingkungan, profil, dompet dan penampilan. Simpan berkas di tempat yang aman.`;
+    $('settings-feedback').textContent = `Cadangan v${BACKUP_VERSION} dibuat, termasuk S01–S12, S17–S21, M20, simulasi lingkungan, profil, dompet dan penampilan. Simpan berkas di tempat yang aman.`;
   };
   $('import').onclick = () => $<HTMLInputElement>('import-file').click();
   async function applyImport(raw:unknown,replaceProfile=false){
@@ -1246,7 +1254,7 @@ function settings() {
     appearance=g.appearance??appearance;world?.setPlayerAppearance(appearance);progress=g.M01;garden=g.M14;travel=g.world;rimba=g.Rimba;river=g.S13;buoyancy=g.S14;irrigation=g.S15;workshop=g.M17E1;electromagnet=g.M17E2;energy=g.M17E3;coastal=g.S16;pressure=g.M16E1;hydraulic=g.M16E2;solid=g.M16E3;pontoon=g.M16E4;geopark=g.M13;space=g.M07;marketCarryMm=0;market=g.M02;greenhouse=g.M03;cargo=g.M04;album=g.M05;forestFood=g.M06;cells=g.M08;health=g.M09;lift=g.M10;lighthouse=g.M11;separation=g.M12;bodyControl=g.M15;corrosion=g.M18;seeds=g.M19;environment=g.environment;restoration=g.M20;sideProgress=sideLessonRecords(g);world?.recoverCargo();greenhouseUI.recover();clearInput();
     world?.setRimba(rimba);world?.setRegion(travel.region);refreshWorld();updateRegionUI();updateMission();saveLabel('● Tersimpan · cadangan dan dompet');
       $('settings-feedback').textContent = (imported.scope==='M01'?'Cadangan valid dimuat: hanya M01 versi 1. M14, Pos Rimba, dan wilayah saat ini tetap dipertahankan. S13 juga tetap tersimpan.':imported.scope==='both'?'Cadangan valid dimuat: M01 dan M14 versi 2. Pos Rimba tetap dipertahankan. S13 juga tetap tersimpan.':imported.scope==='three'?'Cadangan valid dimuat: M01, M14, Pos Rimba, dan wilayah versi 3 dipulihkan. S13 tetap tersimpan.':imported.scope==='four'?'Cadangan valid dimuat: M01, M14, Pos Rimba, S13, dan wilayah versi 4 dipulihkan.':imported.scope==='five'?'Cadangan valid dimuat: M01, M14, Pos Rimba, S13, S14, dan wilayah versi 5 dipulihkan.':imported.scope==='six'?'Cadangan valid dimuat: enam misi lama versi 6; M17-E1 tetap dipertahankan.':imported.scope==='seven'?'Cadangan valid dimuat: tujuh misi/episode versi 7; M17-E2 tetap dipertahankan.':imported.scope==='eight'?'Cadangan valid dimuat: delapan misi versi 8; M17-E3 tetap dipertahankan.':imported.scope==='nine'?'Cadangan valid versi 9 dimuat. S16 yang tidak tercakup tetap dipertahankan.':imported.scope==='ten'?'Cadangan valid versi 10 dimuat. M16-E1 dan M16-E2 yang tidak tercakup tetap dipertahankan.':imported.scope==='eleven'?'Cadangan valid versi 11 dimuat. M16-E2 dan M16-E3 yang tidak tercakup tetap dipertahankan.':imported.scope==='sixteen'?'Cadangan valid versi 16 dimuat. M02 yang tidak tercakup tetap dipertahankan.':imported.scope==='fifteen'?'Cadangan valid versi 15 dimuat. M07 yang tidak tercakup tetap dipertahankan.':imported.scope==='fourteen'?'Cadangan valid versi 14 dimuat. M13 yang tidak tercakup tetap dipertahankan.':imported.scope==='thirteen'?'Cadangan valid versi 13 dimuat. M16-E4 yang tidak tercakup tetap dipertahankan.':imported.scope==='twelve'?'Cadangan valid versi 12 dimuat. M16-E3 yang tidak tercakup tetap dipertahankan.':'Cadangan valid dimuat: M01, M14, Pos Rimba, S13, S14, S15, M17-E1, M17-E2, M17-E3, S16, M16-E1, M16-E2, M16-E3, M16-E4, M13, M07, M02, dan wilayah dipulihkan. Hadiah pertama tidak digandakan.')+(imported.scope!=='all'?' M17-E1, M17-E2, M17-E3, S16, M16-E1, M16-E2, M16-E3, M16-E4, M13, M07, M02, dan misi lain yang tidak tercakup tetap dipertahankan.':'');
-      $('settings-feedback').textContent+=' Cadangan v37 memuat S07–S12. Impor v1–v36 mempertahankan latihan tersebut pada profil yang sama. Cadangan v36 memuat S01–S06. Impor v1–v35 mempertahankan latihan pada profil yang sama. Cadangan v35 memuat M20. Impor v1–v34 mempertahankan proyek profil yang sama. Cadangan v34 memuat simulasi lingkungan. Impor v1–v33 mempertahankan percobaan profil yang sama. Cadangan v33 memuat M19. Impor v1–v32 mempertahankan M19 profil yang sama. Cadangan v32 memuat M18. Impor v1–v31 mempertahankan M18 profil yang sama. Cadangan v31 memuat M15. Impor v1–v30 mempertahankan M15 profil yang sama. Cadangan v30 memuat M12. Impor v1–v29 mempertahankan M12 profil yang sama. Cadangan v29 memuat M11. Impor v1–v28 mempertahankan M11 profil yang sama. Cadangan v28 memuat M10. Impor v1–v27 mempertahankan M10 profil yang sama. Cadangan v27 memuat M09. Impor v1–v26 mempertahankan M09 profil yang sama. Cadangan v26 memuat M08. Impor v1–v25 mempertahankan M08 profil yang sama. Cadangan v25 memuat M06. Impor v1–v24 mempertahankan M06 profil yang sama. Cadangan v24 memuat album enam pengamatan. Cadangan v23 memulihkan bukti M05 lama dan v1–v22 mempertahankan album profil yang sama. Cadangan v22 memuat M04. Versi v1–v21 mempertahankan M04 jika profil tetap sama. Cadangan v21 memuat M03; v1–v20 mempertahankan M03 jika profil tetap sama. V20 memuat pembelian, kepemilikan, profil dan dompet; v19 memuat hadiah koin; v18 memuat penampilan; cadangan lama mempertahankan penampilan saat ini. ID yang tidak dikenal memakai pilihan aman.';
+      $('settings-feedback').textContent+=' Cadangan v38 memuat S17–S21. Impor v1–v37 mempertahankan latihan tersebut pada profil yang sama. Cadangan v37 memuat S07–S12. Impor v1–v36 mempertahankan latihan tersebut pada profil yang sama. Cadangan v36 memuat S01–S06. Impor v1–v35 mempertahankan latihan pada profil yang sama. Cadangan v35 memuat M20. Impor v1–v34 mempertahankan proyek profil yang sama. Cadangan v34 memuat simulasi lingkungan. Impor v1–v33 mempertahankan percobaan profil yang sama. Cadangan v33 memuat M19. Impor v1–v32 mempertahankan M19 profil yang sama. Cadangan v32 memuat M18. Impor v1–v31 mempertahankan M18 profil yang sama. Cadangan v31 memuat M15. Impor v1–v30 mempertahankan M15 profil yang sama. Cadangan v30 memuat M12. Impor v1–v29 mempertahankan M12 profil yang sama. Cadangan v29 memuat M11. Impor v1–v28 mempertahankan M11 profil yang sama. Cadangan v28 memuat M10. Impor v1–v27 mempertahankan M10 profil yang sama. Cadangan v27 memuat M09. Impor v1–v26 mempertahankan M09 profil yang sama. Cadangan v26 memuat M08. Impor v1–v25 mempertahankan M08 profil yang sama. Cadangan v25 memuat M06. Impor v1–v24 mempertahankan M06 profil yang sama. Cadangan v24 memuat album enam pengamatan. Cadangan v23 memulihkan bukti M05 lama dan v1–v22 mempertahankan album profil yang sama. Cadangan v22 memuat M04. Versi v1–v21 mempertahankan M04 jika profil tetap sama. Cadangan v21 memuat M03; v1–v20 mempertahankan M03 jika profil tetap sama. V20 memuat pembelian, kepemilikan, profil dan dompet; v19 memuat hadiah koin; v18 memuat penampilan; cadangan lama mempertahankan penampilan saat ini. ID yang tidak dikenal memakai pilihan aman.';
     $('settings-feedback').append(document.createTextNode(' Dompet direkonsiliasi berdasarkan riwayat transaksi; saldo tidak dijumlahkan.'));
    }catch(error){
     if(error instanceof ProfileReplacementRequired){

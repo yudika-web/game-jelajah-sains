@@ -1,3 +1,4 @@
+import { rockSamples } from '../data/coastGeoLessons';
 import {EnvironmentKit} from './environmentKit';
 import * as THREE from 'three';
 import {geoPlaces} from '../data/geoparkRegion';
@@ -22,6 +23,22 @@ export function buildGeopark({root,box:b,label,npc}:Builder){
   if(p.id==='raka'){npc(p.x,p.z);continue;}
   const table=['geoEarth','geoDivergent','geoConvergent','geoTransform'].includes(p.id);
   if(table){k.box(4.06,.10,.06,'#e7d4a5',p.x,.91,p.z+.23);k.sign('MAKET · MODEL DIPERCEPAT',p.x,1.04,p.z+.27,2.6);b(4,.12,2,'#aa8d65',p.x,.78,p.z-.8);for(const dx of [-1.6,1.6])b(.16,.75,.16,'#786b56',p.x+dx,.375,p.z-.8);}
+  else if (p.id === 'sideRockRack' || p.id === 'sideRailBench') {
+   const z = p.z - .7;
+   b(2.35,.13,1,'#aa8d65',p.x,.92,z);
+   for (const dx of [-.92,.92]) b(.14,.85,.14,'#786b56',p.x+dx,.45,z);
+   if (p.id === 'sideRockRack') {
+    for (const [i, sample] of rockSamples.entries()) {
+     const x = p.x + (i - 1) * .63;
+     k.rock(x,1.14,z,.29,.25,.26,sample.base,i);
+     k.box(.35,.035,.13,sample.accent,x,1,z+.32);
+    }
+   } else {
+    for (const dz of [-.20,.20]) for (const dx of [-.54,.54])
+     b(.95,.10,.10,'#607578',p.x+dx,1.08,z+dz);
+    for (const dx of [-.91,-.47,.02,.47,.91]) b(.10,.06,.66,'#735c4d',p.x+dx,1,z);
+   }
+  }
   else if(p.id==='geoBook'||p.id==='geoNotes')k.book(p.id,p.x,p.z-.6,p.color,p.id==='geoNotes');
   else if(!['geoMuster','geoReturn'].includes(p.id)){b(.1,1.2,.1,'#8b7859',p.x,.6,p.z-.6);b(1.6,.85,.12,p.color,p.x,1.35,p.z-.6);}
   label(p.short,p.x,table?3:2.5,p.z,p.id);
@@ -47,7 +64,7 @@ export function buildGeopark({root,box:b,label,npc}:Builder){
  for(const x of [-8,0,8]){b(1.8,.02,7,'#c9bc9a',x,.05,-8.5);label(x===0?'B · TERBUKA':x<0?'A · BANGUNAN':'C · TEBING',x,2,-11);}
  b(4,.025,3,'#6d9a82',0,.06,-19);label('TITIK KUMPUL · KONFIRMASI',0,2.7,-19,'geoMuster');
  k.finish();
- return{tables,barriers,frame(p:GeoProgress,fraction:number){barriers.visible=p.exercise;crack.visible=p.exercise;for(const t of tables){const f=p.trial?.id===t.id?(p.trial.phase==='running'?fraction:1):p.records.some(r=>r.id===t.id)?1:0;const pose=platePose(t.id,f);t.left.position.set(pose.leftX,-pose.subduction,pose.leftZ);t.left.rotation.z=t.id==='convergent'?-pose.subduction:0;t.right.position.set(pose.rightX,0,pose.rightZ);t.newCrust.scale.x=Math.max(.01,pose.newCrust);}
+ return{tables,barriers,frame(p:GeoProgress,fraction:number,sideExercise:boolean){barriers.visible=p.exercise||sideExercise;crack.visible=p.exercise;for(const t of tables){const f=p.trial?.id===t.id?(p.trial.phase==='running'?fraction:1):p.records.some(r=>r.id===t.id)?1:0;const pose=platePose(t.id,f);t.left.position.set(pose.leftX,-pose.subduction,pose.leftZ);t.left.rotation.z=t.id==='convergent'?-pose.subduction:0;t.right.position.set(pose.rightX,0,pose.rightZ);t.newCrust.scale.x=Math.max(.01,pose.newCrust);}
  root.userData.geoModels=3;root.userData.geoExercise=p.exercise;
  }};
 }
