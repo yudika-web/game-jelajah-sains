@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {spacePlaces} from '../data/spaceRegion';
 import {astroConfig as c,spaceStages,stageInfo,type SpaceStage} from '../data/spaceContent';
-import {astronomicalState,moonOffset,moonTargets} from '../game/astronomyModel';
+import {astronomicalState,moonOffset,moonTargets,type SideAstronomyPreview} from '../game/astronomyModel';
 import type {SpaceProgress} from '../game/spaceMission';
 import type {PlaceId} from '../data/content';
 import {buildSpaceStation} from './spaceStation';
@@ -35,14 +35,21 @@ export function buildSpace({root,label,npc}:Builder){
  const cameraPoint=new THREE.Vector3(),earthObserver=new THREE.Vector3(),moonTarget=new THREE.Vector3(),detailPosition=new THREE.Vector3(),detailTarget=new THREE.Vector3(),detailOffset=new THREE.Vector3();let low=false;
  function quality(value:boolean){low=value;const level=value?levels.low:levels.normal;for(const m of models){m.earth.geometry=level.earth;m.moon.geometry=level.moon;m.sun.geometry=level.sun;m.atmosphere.geometry=level.earth;m.atmosphere.visible=!value;m.halo.visible=!value;m.earth.material.uniforms.uCloudAmount.value=value?.5:1;}root.userData.spaceQuality=value?'low':'normal';}
  quality(false);
- return{sky,models,cameraPoint,earthObserver,moonTarget,detailPosition,detailTarget,quality,frame(p:SpaceProgress,angle:number,focus:SpaceStage|null,detail=false,guides:SpaceGuides={labels:true,orbits:true,light:true}){
+ return{sky,models,cameraPoint,earthObserver,moonTarget,detailPosition,detailTarget,quality,frame(p:SpaceProgress,angle:number,focus:SpaceStage|null,detail=false,guides:SpaceGuides={labels:true,orbits:true,light:true},preview:SideAstronomyPreview|null=null){
   station.visible=!focus;backdrop.visible=!focus;
-  for(const m of models){m.g.visible=!focus||m.stage===focus;const active=p.trial?.stage===m.stage,a=active?angle:0,state=astronomicalState(m.stage==='rotation'?a:0,m.stage==='revolution'?a:0,m.stage==='phases'?a:0),offsetX=m.stage==='revolution'?0:-state.earth.x,offsetZ=m.stage==='revolution'?0:-state.earth.z;
+  for(const m of models){m.g.visible=!focus||m.stage===focus;const instrument=preview?.stage===m.stage?preview:null,
+   a=instrument?.angleMdeg??(p.trial?.stage===m.stage?angle:0), light=instrument?.stage==='rotation'?instrument.lightMdeg:0,
+   state=astronomicalState(m.stage==='rotation'?a:0,m.stage==='revolution'?a:light,m.stage==='phases'?a:0),offsetX=m.stage==='revolution'?0:-state.earth.x,offsetZ=m.stage==='revolution'?0:-state.earth.z;
+   if (m.stage === 'rotation') {
+    const offset = (instrument?.stage === 'rotation' ? instrument.markerOffsetMdeg : 0) * Math.PI / 180000;
+    const radius = c.earthRadius + .018;
+    m.marker.position.set(-Math.cos(offset) * radius, 0, Math.sin(offset) * radius);
+   }
    m.sun.position.set(offsetX,0,offsetZ);m.spin.position.set(state.earth.x+offsetX,0,state.earth.z+offsetZ);m.spin.rotation.y=m.stage==='rotation'?a/1000*Math.PI/180:0;m.moon.position.set(state.moon.x+offsetX,state.moon.y,state.moon.z+offsetZ);
    for(const material of [m.earth.material,m.atmosphere.material])material.uniforms.uLight.value.set(state.earthLight.x,state.earthLight.y,state.earthLight.z);m.moon.material.uniforms.uLight.value.set(state.moonLight.x,state.moonLight.y,state.moonLight.z);
    m.direction.set(state.earth.x,state.earth.y,state.earth.z).normalize();m.lightArrow.position.copy(m.sun.position).addScaledVector(m.direction,c.sunRadius+.12);m.lightArrow.setDirection(m.direction);m.lightArrow.visible=guides.light&&!detail;m.orbit.visible=guides.orbits&&!detail;m.tickGroup.visible=guides.orbits&&!detail;m.axis.visible=guides.orbits&&m.stage!=='phases';
    m.sunLabel.position.copy(m.sun.position).y+=1.04;m.earthLabel.position.copy(m.spin.position).y+=.65;m.moonLabel.position.copy(m.moon.position).y+=.40;m.sunLabel.visible=guides.labels&&!detail;m.earthLabel.visible=guides.labels&&!detail;m.moonLabel.visible=guides.labels&&m.stage==='phases'&&!detail;
-   if(focus===m.stage){cameraPoint.copy(m.g.position);cameraPoint.x+=m.stage==='revolution'?0:-1.72;cameraPoint.y-=1.02;m.g.updateMatrixWorld(true);m.spin.getWorldPosition(m.worldEarth);m.moon.getWorldPosition(m.worldMoon);detailTarget.copy(m.worldEarth);detailPosition.copy(m.worldEarth).add(detailOffset.set(m.stage==='rotation'?state.markerNormal.x*1.6:-1.4,.65,m.stage==='rotation'?state.markerNormal.z*1.6+1.1:1.35));
+   if(focus===m.stage){cameraPoint.copy(m.g.position);cameraPoint.x+=m.stage==='revolution'?0:light===0?-1.72:1.72;cameraPoint.y-=1.02;m.g.updateMatrixWorld(true);m.spin.getWorldPosition(m.worldEarth);m.moon.getWorldPosition(m.worldMoon);detailTarget.copy(m.worldEarth);detailPosition.copy(m.worldEarth).add(detailOffset.set(m.stage==='rotation'?state.markerNormal.x*1.6:-1.4,.65,m.stage==='rotation'?state.markerNormal.z*1.6+1.1:1.35));
     if(m.stage==='phases'){m.direction.copy(m.worldMoon).sub(m.worldEarth).normalize();earthObserver.copy(m.worldEarth).addScaledVector(m.direction,c.earthRadius+.012);moonTarget.copy(m.worldMoon);detailTarget.copy(m.worldMoon);detailPosition.copy(m.worldMoon).add(detailOffset.set(-.55,.25,.6));}
    }
    root.userData.spaceMoonLit=Math.round(state.illuminated*1000);

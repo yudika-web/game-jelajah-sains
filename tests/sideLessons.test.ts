@@ -1,3 +1,4 @@
+import { moonReadings, rotationReading, rotationSettings, stationInterval } from '../src/data/spaceSideLessons';
 import { geoNavigation, geoPlaces } from '../src/data/geoparkRegion';
 import { lightReadings, pressureReadings, railReadings } from '../src/data/coastGeoLessons';
 import { expect, test } from 'vitest';
@@ -10,11 +11,16 @@ import { regionOf, regions } from '../src/data/regions';
 
 const first = '2026-12-01T00:00:00.000Z';
 const later = () => '2027-03-01T00:00:00.000Z';
+const instrumentAnswers: Partial<Record<SideLessonId, readonly string[]>> = {
+  S22: ['A/0/0', 'A/0/180'],
+  S23: ['0/earth/new', '1/earth/first', '2/earth/full', '3/earth/last'],
+  S24: ['1/1', '0/1', '1/1'],
+};
 const accept = (id: SideLessonId) => sideLessonTransition(initialSideLesson(id), { type: 'accept' }).progress;
 function record(p: SideLessonProgress, now = () => first) {
   const step = p.answers.length;
   const task = sideLessons[p.mission].tasks[step];
-  return sideLessonTransition(p, { type: 'record', step, choice: task.kind === 'choice' ? task.answer : null }, now).progress;
+  return sideLessonTransition(p, { type: 'record', step, choice: task.kind === 'choice' ? task.answer : task.kind === 'instrument' ? instrumentAnswers[p.mission]![step] : null }, now).progress;
 }
 function finish(p: SideLessonProgress, now = () => first) {
   while (!p.completed) p = record(p, now);
@@ -43,7 +49,7 @@ test('S05 is independent of clock, reload, and other missions and keeps the firs
   const partial = record(record(accept('S05')));
   const backup = makeBackup({ ...initial, S05: partial, world: { region: 'garden', activeMission: 'S05' } });
   const resumed = importBackup(backup, initial).game;
-  expect(backup.version).toBe(38);
+  expect(backup.version).toBe(39);
   expect(resumed.S05).toEqual(partial);
   expect(resumed.world.activeMission).toBe('S05');
   expect(resumed.M14).toEqual(initial.M14);
@@ -60,7 +66,7 @@ test('S05 is independent of clock, reload, and other missions and keeps the firs
   expect(reconcileCoins(earned.economy, { ...resumed, S05: replayed }, 'mission-completion').grants).toEqual([]);
 });
 
-test('v35 preserves each local side mission, and stale v38 or an invalid receipt cannot remove earned XP', () => {
+test('v35 preserves each local side mission, and stale v39 or an invalid receipt cannot remove earned XP', () => {
   const current = { ...initialGame(), S01: finish(accept('S01')), S06: record(accept('S06')) };
   const newest = reconcileCoins(newEconomy(), current, 'mission-completion').economy;
   const old = makeBackup(initialGame());
@@ -101,10 +107,10 @@ test('v36 restores Kota and Kebun and preserves local Rimba and Bengkel sessions
   expect(() => importBackup({ ...v36, version: 37 }, current)).toThrow('S07');
 });
 
-test('v37 preserves local coastal and Geopark records and v38 requires them', () => {
+test('v37 preserves local coastal and Geopark records and v39 requires them', () => {
   const older = makeBackup({ ...initialGame(), S12: finish(accept('S12')) });
   const missions: Partial<typeof older.missions> = { ...older.missions };
-  for (const id of ['S17', 'S18', 'S19', 'S20', 'S21'] as const) delete missions[id];
+  for (const id of ['S17', 'S18', 'S19', 'S20', 'S21', 'S22', 'S23', 'S24'] as const) delete missions[id];
   const current = { ...initialGame(), S17: record(accept('S17')), S21: finish(accept('S21')) };
   const restored = importBackup({ ...older, version: 37, missions }, current).game;
   expect(restored.S17).toEqual(current.S17);
@@ -128,4 +134,47 @@ test('S21 exercise fences close both side corridors while the way from B to the 
   for (const x of [-8, 8]) {
     expect(findPath({ x: gate.x, z: gate.z + 1.4 }, { x, z: destination.z }, exercise)).toEqual([]);
   }
+});
+
+test('S22 keeps the selected site and lamp while accepting a second configuration', () => {
+  expect(rotationReading(rotationSettings('B/180/90')!)).toBe('day');
+  const day = sideLessonTransition(accept('S22'), { type: 'record', step: 0, choice: 'B/180/90' }).progress;
+  for (const choice of ['A/180/0', 'B/0/90', 'B/180/180', 'B/180/360']) {
+    expect(sideLessonTransition(day, { type: 'record', step: 1, choice }).progress).toBe(day);
+  }
+  const night = sideLessonTransition(day, { type: 'record', step: 1, choice: 'B/180/270' }).progress;
+  expect(parseSideLesson(finish(night), 'S22').answers).toEqual(['B/180/90', 'B/180/270', 'rotate']);
+});
+
+test('S23 reads the M07 geometry and requires the view from Earth before recording', () => {
+  expect(moonReadings.map(row => row.phase)).toEqual(['new', 'first', 'full', 'last']);
+  expect(moonReadings.map(row => Math.round(row.illuminatedPermille / 10))).toEqual([0, 50, 100, 50]);
+  const ready = accept('S23');
+  expect(sideLessonTransition(ready, { type: 'record', step: 0, choice: '0/system/new' }).progress).toBe(ready);
+  expect(sideLessonTransition(ready, { type: 'record', step: 0, choice: '1/earth/first' }).progress).toBe(ready);
+});
+
+test('S24 accounts for energy and permits either panel setting in shadow', () => {
+  expect(stationInterval(0, '1/0', 2000)).toMatchObject({ sourceMWh: 6000, finalMWh: 2000, surplusMWh: 2000 });
+  const bright = record(accept('S24'));
+  expect(sideLessonTransition(bright, { type: 'record', step: 1, choice: '1/0' }).progress).toBe(bright);
+  for (const choice of ['0/1', '1/1']) {
+    expect(stationInterval(1, choice, 4000)).toMatchObject({ sourceMWh: 0, servedMWh: 4000, finalMWh: 0, unmetMWh: 0 });
+    const shadow = sideLessonTransition(bright, { type: 'record', step: 1, choice }).progress;
+    expect(parseSideLesson(finish(shadow), 'S24').completed).toBe(true);
+  }
+  expect(stationInterval(2, '1/1', 0)).toMatchObject({ sourceMWh: 6000, servedMWh: 4000, finalMWh: 2000 });
+});
+
+test('v38 preserves local W08 side records, and v39 requires the three records', () => {
+  const older = makeBackup({ ...initialGame(), S21: finish(accept('S21')) });
+  const missions: Partial<typeof older.missions> = { ...older.missions };
+  for (const id of ['S22', 'S23', 'S24'] as const) delete missions[id];
+  const current = { ...initialGame(), S22: record(accept('S22')), S24: finish(accept('S24')) };
+  const restored = importBackup({ ...older, version: 38, missions }, current).game;
+  expect(restored.S22).toEqual(current.S22);
+  expect(restored.S24).toEqual(current.S24);
+  expect(restored.S21).toEqual(older.missions.S21);
+  expect(importBackup(makeBackup(restored), initialGame()).game).toEqual(restored);
+  expect(() => importBackup({ ...older, missions }, current)).toThrow('S22');
 });

@@ -109,7 +109,7 @@ test('M18 rejects a confounded design, resumes day 1, and rewards a controlled c
   const download = page.waitForEvent('download');
   await tap(page, 'export');
   const save = JSON.parse(readFileSync((await (await download).path())!, 'utf8'));
-  expect(save.version).toBe(38);
+  expect(save.version).toBe(39);
   expect(save.missions.M18).toMatchObject({ demo: 'recorded', completed: true, reward: 100, trial: { day: 3 } });
   expect(Object.keys(save.missions.M18.comparisons)).toEqual(['salt']);
   expect(save.economy.ledger.map((row: { missionId: string }) => row.missionId)).toEqual(['M18']);

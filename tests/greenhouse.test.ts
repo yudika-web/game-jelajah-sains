@@ -152,7 +152,7 @@ describe('M03 evidence and storage', () => {
     expect(granted.grants.map(x => x.missionId)).toEqual(['M03']);
     expect(importBackup(v20, game).game.M03).toEqual(game.M03);
     const current = makeBackup(game);
-    expect(current.version).toBe(38);
+    expect(current.version).toBe(39);
     expect(importBackup(current, initialGame()).game).toEqual(game);
     lab.send({ type: 'reset' });
     const reset = { ...game, M03: lab.progress };
@@ -164,7 +164,7 @@ describe('M03 evidence and storage', () => {
     expect(reset.economy?.owned).toEqual(['outfit-field']);
     expect(reset.appearance?.outfit).toBe('outfit-field');
     for (const id of ['S02', 'S04'] as const) expect(current.missions[id]).toEqual(initialGame()[id]);
-    expect(Object.hasOwn(current.missions, 'S22')).toBe(false);
+    expect(Object.hasOwn(current.missions, 'S25')).toBe(false);
   });
   it('keeps each added station and each M14 destination reachable', () => {
     expect(greenhouseObstacles).toHaveLength(5);

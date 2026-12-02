@@ -1,3 +1,4 @@
+import type { SideAstronomyPreview } from '../game/astronomyModel';
 import { sideGardenObstacles } from '../data/sideLessons';
 import { buildEnvironmentStation } from './environmentStation';
 import { environmentIds, environmentScenarios } from '../data/environmentScenarios';
@@ -301,6 +302,22 @@ export class World {
   spaceDetail=false;spaceGuides:SpaceGuides={labels:true,orbits:true,light:true};readonly spaceInstrumentCamera=new SpaceInstrumentCamera();
   spaceFocus:SpaceStage|null=null;spaceEarthView=false;spaceAngle=0;onSpaceFrame:(dt:number,active:boolean)=>void=()=>{};
   setSpace(p:SpaceProgress){this.spaceProgress=p;}
+  private sideAstronomy: SideAstronomyPreview | null = null;
+  setSpaceInstrumentView(stage: SpaceStage | null, earth: boolean) {
+    if (this.spaceFocus !== stage || this.spaceEarthView !== earth) {
+      this.spaceInstrumentCamera.reset();
+      this.spaceInstrumentCamera.ready = !stage;
+    }
+    this.spaceFocus = stage;
+    this.spaceEarthView = earth;
+    if (!earth) this.camera.layers.set(0);
+  }
+  setSideAstronomy(preview: SideAstronomyPreview | null) {
+    if (!preview && !this.sideAstronomy) return;
+    this.sideAstronomy = preview;
+    this.spaceAngle = preview?.angleMdeg ?? 0;
+    this.setSpaceInstrumentView(preview?.stage ?? null, preview?.stage === 'phases' && preview.earthView);
+  }
   private geoView:ReturnType<typeof buildGeopark>|null=null;
   private geoProgress=initialGeo();
   private geoSideExercise = false;geoFraction=0;geoFocus:PlateId|'earth'|null=null;
@@ -499,7 +516,7 @@ export class World {
     this.scene.remove(this.regionRoot);
     disposeRegion(this.regionRoot);
     this.regionRoot.clear(); this.regionRoot = Object.assign(new THREE.Group(),{name:'active-region'});this.regionDisposals++; this.scene.add(this.regionRoot);
-    this.ambientView=null;this.townView=null;this.townIndicators=[];this.canvas.dataset.townActors='0';this.canvas.dataset.townAmbientTime='0';this.canvas.dataset.townLabels='0';this.marketView=null;this.marketFocus=null;this.iceParcel.visible=false;this.spaceView=null;this.spaceFocus=null;this.spaceDetail=false;this.spaceInstrumentCamera.reset();this.spaceEarthView=false;this.camera.layers.set(0);this.geoView=null;this.geoFocus=null;this.npcs = []; this.npcLabels.clear(); this.regionLabels = []; this.collisionBoxes = []; this.lastNear = undefined; this.gardenView = null; this.greenhouseView = null; this.rimbaView=null;this.riverView=null;this.workshopView=null;this.electromagnetView=null;this.energyView=null;this.hydraulicView=null;this.solidView=null;this.pontoonView=null;this.pontoonFocus=null;this.solidFocus=false;this.hydraulicFocus=false; this.pushing=false;this.playerAnimator.pushing=false;this.playerRig.tools.bucket.visible=false;
+    this.ambientView=null;this.townView=null;this.townIndicators=[];this.canvas.dataset.townActors='0';this.canvas.dataset.townAmbientTime='0';this.canvas.dataset.townLabels='0';this.marketView=null;this.marketFocus=null;this.iceParcel.visible=false;this.spaceView=null;this.sideAstronomy=null;this.spaceFocus=null;this.spaceDetail=false;this.spaceInstrumentCamera.reset();this.spaceEarthView=false;this.camera.layers.set(0);this.geoView=null;this.geoFocus=null;this.npcs = []; this.npcLabels.clear(); this.regionLabels = []; this.collisionBoxes = []; this.lastNear = undefined; this.gardenView = null; this.greenhouseView = null; this.rimbaView=null;this.riverView=null;this.workshopView=null;this.electromagnetView=null;this.energyView=null;this.hydraulicView=null;this.solidView=null;this.pontoonView=null;this.pontoonFocus=null;this.solidFocus=false;this.hydraulicFocus=false; this.pushing=false;this.playerAnimator.pushing=false;this.playerRig.tools.bucket.visible=false;
     this.pressureView=null;this.coastalView=null;this.coastalFocus=null;this.region = region;const sky=region==='space'?'#081426':'#d9e9e3';(this.scene.background as THREE.Color).set(sky);const fog=this.scene.fog as THREE.Fog;fog.color.set(sky);fog.near=region==='rimba'?62:environmentStyle.fog.near;fog.far=region==='rimba'?109:environmentStyle.fog.far;this.boat.configure(region==='coast'?coastalDocks:docks); this.barrier.visible = false;
     if (region === 'town') this.buildTown();
     else if(region==='space'){
@@ -753,7 +770,7 @@ export class World {
       this.playerRig.tools.rod.getObjectByName('rod-tip')!.getWorldPosition(this.rodTip);
       this.riverView.frame(activityDelta(dt,this.paused,document.hidden,document.hasFocus()),this.reducedMotion,this.fishingSession?.phase??'idle',this.fishingSession?.elapsed??0,this.fishingGroup,this.rodTip,this.position,this.fishingSession?.site??'A');
     }
-    this.onSpaceFrame(dt,this.region==='space'&&!document.hidden&&document.hasFocus());this.spaceView?.frame(this.spaceProgress,this.spaceAngle,this.spaceFocus,this.spaceDetail,this.spaceGuides);document.body.classList.toggle('space-instrument',this.region==='space'&&!!this.spaceFocus);document.body.classList.toggle('space-region',this.region==='space');this.canvas.dataset.spaceDetail=String(this.spaceDetail);this.canvas.dataset.spaceQuality=this.lowQuality?'low':'normal';this.canvas.dataset.spaceGuides=JSON.stringify(this.spaceGuides);this.canvas.dataset.spaceFocus=this.spaceFocus??'';this.canvas.dataset.spaceEarthView=String(this.spaceEarthView);this.canvas.dataset.spaceAngle=String(this.spaceAngle);this.canvas.dataset.spaceModels=this.spaceView?'3':'0';
+    this.onSpaceFrame(dt,this.region==='space'&&!document.hidden&&document.hasFocus());this.spaceView?.frame(this.spaceProgress,this.spaceAngle,this.spaceFocus,this.spaceDetail,this.spaceGuides,this.sideAstronomy);document.body.classList.toggle('space-instrument',this.region==='space'&&!!this.spaceFocus);document.body.classList.toggle('space-region',this.region==='space');this.canvas.dataset.spaceDetail=String(this.spaceDetail);this.canvas.dataset.spaceQuality=this.lowQuality?'low':'normal';this.canvas.dataset.spaceGuides=JSON.stringify(this.spaceGuides);this.canvas.dataset.spaceFocus=this.spaceFocus??'';this.canvas.dataset.spaceEarthView=String(this.spaceEarthView);this.canvas.dataset.spaceAngle=String(this.spaceAngle);this.canvas.dataset.spaceModels=this.spaceView?'3':'0';
     if(this.region==='space'&&this.expeditionView){
       this.spaceInterior!.visible=this.expedition.showInterior;
       this.player.updateMatrixWorld(true);const socket=this.playerRig.spaceGear?.tetherSocket;this.expeditionView.frame(this.expedition,socket?socket.getWorldPosition(this.tetherPoint):null);

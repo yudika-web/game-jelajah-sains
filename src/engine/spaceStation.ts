@@ -28,7 +28,7 @@ export function buildSpaceStation(parent:THREE.Group){
  const pane=new THREE.Mesh(new THREE.PlaneGeometry(38,3.15),new THREE.MeshBasicMaterial({color:'#70b8cf',transparent:true,opacity:.055,depthWrite:false,side:THREE.DoubleSide}));pane.position.set(0,2.6,-5.35);pane.name='observation-window';root.add(pane);
  box(40,.34,.35,'#c5d5e0',0,.85,-5.35);box(40,.25,.4,'#c5d5e0',0,4.35,-5.35);
  for(const x of [-19,-5.5,5.5,19])box(.2,3.6,.38,'#92a8b8',x,2.65,-5.35);
- // Three distinct consoles. Their complete bodies stay inside existing navigation footprints.
+ // Keep console bodies inside their navigation footprints.
  for(const p of spacePlaces){
   if(['spaceNara','spaceReturn','spaceLocker','spaceAirlock'].includes(p.id))continue;
   const book=p.id==='spaceBook',notes=p.id==='spaceNotes',instrument=['spaceRotation','spaceRevolution','spaceMoon'].includes(p.id);
@@ -39,6 +39,11 @@ export function buildSpaceStation(parent:THREE.Group){
   for(const dx of [-.7,0,.7])box(.2,.035,.12,'#83cdd4',p.x+dx,.90,z+.07);
   if(p.id==='spaceRotation'){cylinder(.20,.07,'#355774',p.x-.6,.95,z+.08);cylinder(.10,.09,'#83cdd4',p.x-.6,1.02,z+.08);}
   if(p.id==='spaceRevolution')for(const[dx,dz]of [[-.45,0],[0,.2],[.45,0],[0,-.2]])box(.19,.045,.14,'#83cdd4',p.x+dx,.94,z+dz);
+  if(p.id==='spacePower'){
+   box(.68,.09,.38,'#396889',p.x-.55,.94,z+.08);
+   box(.42,.16,.30,'#5d9986',p.x+.45,.99,z+.08);
+   for(const dx of [-.75,-.55,-.35])box(.023,.018,.38,'#9acbd7',p.x+dx,1,z+.08);
+  }
   if(p.id==='spaceMoon'){box(.65,.10,.4,'#355774',p.x,.95,z+.10);for(const dx of [-.16,.16]){cylinder(.12,.33,'#92a8b8',p.x+dx,1.10,z+.12,Math.PI/2);cylinder(.085,.02,'#18354b',p.x+dx,1.10,z+.295,Math.PI/2);}}
   box(.65,.06,.08,'#92a8b8',p.x,.52,z+.46);
   if(book){for(let i=0;i<4;i++)box(.12,.32,.24,['#7fafd4','#e6b966'][i%2],p.x-.5+i*.15,1.06,z+.05);}

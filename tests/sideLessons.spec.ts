@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { importBackup, initialGame, makeBackup } from '../src/game/gameState';
+import { completeTrip } from './expedition.helpers';
+import { moonTargets } from '../src/game/astronomyModel';
 import { diveGo, wearAndEnter } from './diving.helpers';
 import { initialRimba, rimbaTransition, type RimbaEvent } from '../src/game/rimbaMission';
 
@@ -90,7 +92,7 @@ test('S01–S03 from their Kota stations preserve M02 and M09 progress', async (
   await done(page, 'S03');
   await expect(body(page)).toContainText('Sebagian besar zat gizi diserap');
   const backup = await saved(page);
-  expect(backup.version).toBe(38);
+  expect(backup.version).toBe(39);
   expect(backup.missions.M02.history).toEqual([]);
   expect(backup.missions.M09.history).toEqual([]);
   expect(backup.economy.ledger.map((row: { missionId: string }) => row.missionId)).toEqual(['S01', 'S02', 'S03']);
@@ -223,7 +225,7 @@ test('S07–S09 follow safe Rimba routes and save field evidence separately from
   await page.screenshot({ path: info.outputPath('02-petak-restorasi.jpg'), type: 'jpeg' });
 
   const backup = await saved(page);
-  expect(backup.version).toBe(38);
+  expect(backup.version).toBe(39);
   expect(backup.missions.M05.observations).toEqual({});
   expect(backup.missions.M06.observations).toEqual([]);
   expect(backup.economy.ledger.map((row: { missionId: string }) => row.missionId)).toEqual(['S08', 'S07', 'S09']);
@@ -384,7 +386,7 @@ test('S17–S18 require explicit instrument records after real free diving and M
   await done(page, 'S18');
   await page.screenshot({ path: info.outputPath('02-cahaya-tetap.jpg'), type: 'jpeg' });
   const after = await saved(page);
-  expect(after.version).toBe(38);
+  expect(after.version).toBe(39);
   expect(after.missions['M16-E1']).toEqual(prior.M16E1);
   expect(after.missions.S16).toEqual(prior.S16);
   expect(after.economy.ledger.filter((row: { missionId: string }) => ['S17', 'S18'].includes(row.missionId))
@@ -455,5 +457,110 @@ test('S19–S21 restore independently of M13 and require the marked route and ex
   expect(after.missions.M13).toEqual(prior.M13);
   expect(after.economy.ledger.filter((row: { missionId: string }) => ['S19', 'S20', 'S21'].includes(row.missionId))
     .map((row: { missionId: string }) => row.missionId)).toEqual(['S19', 'S20', 'S21']);
+  expect(errors).toEqual([]);
+});
+
+test('S22–S24 run from the station interior with independent controls, readings and saves', async ({ page }, info) => {
+  test.setTimeout(300_000);
+  page.setDefaultTimeout(20_000);
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await start(page);
+  const prior = await loadLessonSave(page, 'all-through-m07-v16.json', { region: 'town', activeMission: 'S22' });
+  expect(prior.M07.completed).toBe(true);
+  expect(prior.M17E3.completed).toBe(true);
+
+  await go(page, 'observatory', 'Observatorium Kota · pengantar simulasi');
+  await tap(page, 'enter-region');
+  await page.locator('[data-expedition="walk:shuttleDoor"]').tap();
+  await expect(el(page, 'panel-title')).toHaveText('Kendaraan ekspedisi', { timeout: 45_000 });
+  await page.locator('[data-expedition=board]').tap();
+  await completeTrip(page, false);
+  await expect(el(page, 'world')).toHaveAttribute('data-expedition-phase', 'interior');
+  await expect(el(page, 'active-mission')).toHaveValue('S22');
+  await tap(page, 'journal');
+  await expect(body(page)).toContainText('0 dari 3 bukti');
+
+  await go(page, 'spaceRotation', 'Siang dan Malam pada Penanda');
+  await tap(page, 'side-accept');
+  await expect(el(page, 'world')).toHaveAttribute('data-space-focus', 'rotation');
+  await tap(page, 'side-instrument-submit');
+  await expect(el(page, 'side-feedback')).toContainText('menghadap lampu');
+  await el(page, 'side-site').selectOption('B');
+  await el(page, 'side-lamp').selectOption('180');
+  await expect(el(page, 'side-instrument-live')).toContainText('Pos B · lampu kanan · Siang');
+  await page.screenshot({ path: info.outputPath('01-rotasi-pos-b.jpg'), type: 'jpeg' });
+  await tap(page, 'side-instrument-submit');
+  await expect(el(page, 'side-site')).toBeDisabled();
+  await expect(el(page, 'side-lamp')).toHaveValue('180');
+  await el(page, 'side-spin').selectOption('270');
+  await expect(el(page, 'world')).toHaveAttribute('data-space-angle', '270000');
+  await expect(el(page, 'side-instrument-live')).toContainText('Malam');
+  await tap(page, 'side-instrument-submit');
+  await answer(page, 'rotate');
+  await done(page, 'S22');
+  await expect(el(page, 'side-space-rotation')).toContainText('270°');
+  await expect(el(page, 'world')).toHaveAttribute('data-space-focus', '');
+
+  await selectMission(page, 'S23');
+  await go(page, 'spaceMoon', 'Fase Bulan dari Bumi');
+  await tap(page, 'side-accept');
+  await el(page, 'side-phase').selectOption('new');
+  await tap(page, 'side-instrument-submit');
+  await expect(el(page, 'side-feedback')).toContainText('pandangan dari Bumi');
+  for (const [index, name, percent] of [[0, 'new', 0], [1, 'first', 50], [2, 'full', 100], [3, 'last', 50]] as const) {
+    await el(page, 'side-orbit').selectOption(String(index));
+    await expect(el(page, 'world')).toHaveAttribute('data-space-angle', String(moonTargets[index]));
+    await el(page, 'side-view').selectOption('earth');
+    await expect(el(page, 'world')).toHaveAttribute('data-space-earth-view', 'true');
+    await expect(el(page, 'side-instrument-live')).toContainText(`${percent}% terang`);
+    if (index === 2) {
+      await expect(el(page, 'world')).toHaveAttribute('data-space-camera-ready', 'true');
+      await page.screenshot({ path: info.outputPath('02-purnama-dari-bumi.jpg'), type: 'jpeg' });
+    }
+    await el(page, 'side-phase').selectOption(name);
+    await tap(page, 'side-instrument-submit');
+  }
+  await done(page, 'S23');
+  await expect(el(page, 'side-space-phases')).toContainText('Perbani akhir');
+
+  await go(page, 'spacePower', 'Daya untuk Stasiun Antariksa');
+  await expect(el(page, 'active-mission')).toHaveValue('S24');
+  await tap(page, 'side-accept');
+  await tap(page, 'side-panel-link');
+  await tap(page, 'side-instrument-submit');
+  await expect(el(page, 'side-feedback')).toContainText('arah aliran');
+  await tap(page, 'side-battery-link');
+  await expect(el(page, 'side-instrument-live')).toContainText('Panel 6 Wh');
+  await expect(el(page, 'side-instrument-live')).toContainText('Baterai 2 Wh → 4 Wh');
+  await tap(page, 'side-instrument-submit');
+  await expect(page.locator('body')).toHaveAttribute('data-save-state', 'committed');
+  await page.reload();
+  await tap(page, 'start');
+  await tap(page, 'journal');
+  await expect(body(page)).toContainText('1 dari 3 bukti');
+  await tap(page, 'side-go');
+  await expect(el(page, 'side-instrument-submit')).toBeVisible({ timeout: 45_000 });
+  await expect(el(page, 'side-instrument-live')).toContainText('Belum terpenuhi 4 Wh');
+  await tap(page, 'side-battery-link');
+  await expect(el(page, 'side-instrument-live')).toContainText('Baterai 4 Wh → 0 Wh');
+  await tap(page, 'side-instrument-submit');
+  await tap(page, 'side-panel-link');
+  await tap(page, 'side-battery-link');
+  await tap(page, 'side-instrument-submit');
+  await done(page, 'S24');
+  await expect(el(page, 'side-space-power')).toContainText('0 Wh → 2 Wh');
+  await page.screenshot({ path: info.outputPath('03-neraca-daya-stasiun.jpg'), type: 'jpeg' });
+
+  const after = await saved(page);
+  expect(after.version).toBe(39);
+  // Compare wire values: JSON serializes geometric -0 coordinates as 0.
+  expect(after.missions.M07).toEqual(JSON.parse(JSON.stringify(prior.M07)));
+  expect(after.missions['M17-E3']).toEqual(prior.M17E3);
+  expect(after.missions.S22.answers).toEqual(['B/180/90', 'B/180/270', 'rotate']);
+  expect(after.missions.S23.answers).toEqual(['0/earth/new', '1/earth/first', '2/earth/full', '3/earth/last']);
+  expect(after.missions.S24.answers).toEqual(['1/1', '0/1', '1/1']);
+  expect(after.economy.ledger.filter((row: { missionId: string }) => ['S22', 'S23', 'S24'].includes(row.missionId))
+    .map((row: { missionId: string }) => row.missionId)).toEqual(['S22', 'S23', 'S24']);
   expect(errors).toEqual([]);
 });

@@ -1,9 +1,11 @@
+import { spacePowerPlace } from './spaceSideLessons';
 import {environmentObstacles} from './environmentLayout';
 import {expeditionPlaces} from './spaceExpedition';
 import type {Place} from './content';
 import type {NavigationArea} from '../engine/navigation';
 export const spacePlaces:Place[]=[
  ...expeditionPlaces,
+ spacePowerPlace,
  {id:'spaceNara',name:'Bu Nara · mentor simulasi',short:'Bu Nara',action:'Bicara',x:-4,z:12,color:'#997cb6'},
  {id:'spaceReturn',name:'Terminal kembali ke Kota',short:'Dok kendaraan / Kota',action:'Naik kendaraan',x:7.3,z:13.5,color:'#7994a9'},
  {id:'spaceBook',name:'Buku astronomi',short:'Buku astronomi',action:'Baca',x:-12,z:7,color:'#7398b5'},

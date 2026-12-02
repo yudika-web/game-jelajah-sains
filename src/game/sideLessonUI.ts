@@ -1,3 +1,6 @@
+import { spaceSideIds } from '../data/spaceSideLessons';
+import { bindSpaceSideForm, spaceSideForm, spaceSideSummary } from './spaceSideLessonUI';
+import type { SideAstronomyPreview } from './astronomyModel';
 import type { PlaceId } from '../data/content';
 import { trailLessonIds } from '../data/trailLessons';
 import { coastGeoLessonIds } from '../data/coastGeoLessons';
@@ -9,13 +12,14 @@ import {
   careAnimals, careCategories, compostMaterials, compostReadings, digestionRoute, iceModules, measurements,
   sideLessons, type SideLessonId,
 } from '../data/sideLessons';
-import type { SideLessonEvent, SideLessonProgress } from './sideLessonMission';
+import { sideTaskEvidence, type SideLessonEvent, type SideLessonProgress } from './sideLessonMission';
 
 interface Options {
   get(id: SideLessonId): SideLessonProgress;
   send(id: SideLessonId, event: SideLessonEvent, place?: PlaceId): string;
   open(title: string, html: string, kicker: string): void;
   navigate(place: PlaceId): void;
+  preview(view: SideAstronomyPreview | null): void;
 }
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -24,7 +28,7 @@ const recordLabel = 'Simpan pilihan';
 function evidence(p: SideLessonProgress) {
   const tasks = sideLessons[p.mission].tasks.slice(0, p.answers.length);
   if (!tasks.length) return '<p>Belum ada bukti tercatat.</p>';
-  return `<ol class="side-evidence">${tasks.map(task => `<li><strong>${task.title}</strong><span>${task.evidence}</span></li>`).join('')}</ol>`;
+  return `<ol class="side-evidence">${tasks.map((task, index) => `<li><strong>${task.title}</strong><span>${sideTaskEvidence(task, p.answers[index], p.answers.slice(0, index))}</span></li>`).join('')}</ol>`;
 }
 
 function welfare(p: SideLessonProgress, preview?: { care: NonNullable<Decision['care']>; correct: boolean }) {
@@ -46,6 +50,8 @@ function welfare(p: SideLessonProgress, preview?: { care: NonNullable<Decision['
 
 function model(p: SideLessonProgress, atStation = false): string {
   const n = p.answers.length;
+  const space = spaceSideIds.find(id => id === p.mission);
+  if (space) return spaceSideSummary(space, p.answers);
   const trail = trailLessonIds.find(id => id === p.mission);
   if (trail) return trailLessonModel(trail, n, atStation);
   const coastGeo = coastGeoLessonIds.find(id => id === p.mission);
@@ -92,7 +98,7 @@ export function createSideLessonUI(o: Options) {
       : `<p>${p.accepted ? 'Berlangsung' : 'Belum dimulai'} · ${p.answers.length} dari ${lesson.tasks.length} bukti tercatat.</p>`;
     open(id, `Jurnal · ${lesson.title}`, `${summary}<p>${lesson.objective}</p>
       ${p.reward ? '<p>Hadiah pertama tercatat · 50 XP dan 30 Koin Sains.</p>' : ''}
-      ${p.completed ? model(p) : ''}<h3>Bukti</h3>${evidence(p)}
+      ${p.completed || spaceSideIds.some(space => space === id) ? model(p) : ''}<h3>Bukti</h3>${evidence(p)}
       <div class="side-actions">
         ${next ? '<button class="primary" id="side-go">Ke langkah aktif</button>' : ''}
         ${reset ? '<button class="danger" id="side-confirm-reset">Kosongkan bukti latihan ini</button><button class="secondary" id="side-cancel-reset">Batal</button>'
@@ -119,6 +125,7 @@ export function createSideLessonUI(o: Options) {
       <label>${task.prompt}<select id="side-answer" name="answer" required><option value="">Pilih…</option>
         ${task.choices.map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}
       </select></label><button class="primary" type="submit">${recordLabel}</button></form>`
+      : task.kind === 'instrument' ? spaceSideForm(task, p.answers)
       : `<p>${task.prompt}</p><button class="primary" id="side-observe">${task.action}</button>`;
     const body = !atStep ? '<p>Langkah berikutnya berada di lokasi lain.</p><button class="primary" id="side-go">Ke lokasi langkah berikutnya</button>'
       : !p.accepted ? `<p>${lesson.intro}</p><button class="primary" id="side-accept">Terima ${id}</button>`
@@ -139,10 +146,11 @@ export function createSideLessonUI(o: Options) {
       const message = o.send(id, { type: 'record', choice, step }, place);
       if (o.get(id).answers.length !== step) {
         station(id, place, message);
-        (el('side-result') ?? el('side-go') ?? el('side-answer') ?? el('side-observe'))?.focus();
+        (el('side-result') ?? el('side-go') ?? el('side-answer') ?? el('side-observe') ?? el('side-instrument-submit'))?.focus();
       } else el('side-feedback').textContent = message;
     };
     if (task.kind === 'observe') { el('side-observe').onclick = () => record(null); return; }
+    if (task.kind === 'instrument') { bindSpaceSideForm(task, p.answers, o.preview, record); return; }
     const select = el<HTMLSelectElement>('side-answer');
     const care = task.care;
     if (care) select.onchange = () => {

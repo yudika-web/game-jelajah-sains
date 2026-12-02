@@ -1,3 +1,4 @@
+import type { SideTask } from '../data/sideLessonDefinition';
 import { sideLessonIds, sideLessons, type SideLessonId } from '../data/sideLessons';
 
 export interface SideLessonProgress {
@@ -27,8 +28,9 @@ export function sideLessonRecords(game: SideLessonRecords): SideLessonRecords {
   return Object.fromEntries(sideLessonIds.map(id => [id, game[id]])) as SideLessonRecords;
 }
 
-function expectedAnswers(id: SideLessonId) {
-  return sideLessons[id].tasks.map(task => task.kind === 'observe' ? null : task.answer);
+export function sideTaskEvidence(task: SideTask, choice: unknown, prior: readonly (string | null)[]): string | null {
+  if (task.kind === 'instrument') return typeof choice === 'string' ? task.record(choice, prior) : null;
+  return choice === (task.kind === 'observe' ? null : task.answer) ? task.evidence : null;
 }
 
 export function sideLessonTransition(p: SideLessonProgress, event: SideLessonEvent, now = () => new Date().toISOString()) {
@@ -41,32 +43,33 @@ export function sideLessonTransition(p: SideLessonProgress, event: SideLessonEve
 
   const task = lesson.tasks[p.answers.length];
   if (!p.accepted || !task || p.answers.length !== event.step) return result(p, 'Buka langkah yang aktif untuk mencatat bukti.');
-  const answer = task.kind === 'choice' ? task.answer : null;
-  if (event.choice !== answer) return result(p, task.kind === 'choice' ? task.hint : 'Gunakan alat pada langkah ini.');
+  const evidence = sideTaskEvidence(task, event.choice, p.answers);
+  if (evidence === null) return result(p, task.kind === 'observe' ? 'Gunakan alat pada langkah ini.' : task.hint);
 
-  const answers = [...p.answers, answer];
+  const answers = [...p.answers, event.choice];
   const completed = answers.length === lesson.tasks.length;
   const first = completed && p.reward === 0;
   return result({
     ...p, answers, completed, reward: first ? 50 : p.reward,
     firstCompletedAt: first ? now() : p.firstCompletedAt,
     rewardProof: first ? [...answers] : p.rewardProof,
-  }, task.evidence);
+  }, evidence);
 }
 
 export function parseSideLesson(raw: unknown, id: SideLessonId): SideLessonProgress {
   const invalid = (): never => { throw new Error(`Progres ${id} tidak valid.`); };
   if (!raw || typeof raw !== 'object') return invalid();
   const p = raw as SideLessonProgress;
-  const expected = expectedAnswers(id);
+  const { tasks } = sideLessons[id];
   const matches = (answers: unknown): answers is (string | null)[] => Array.isArray(answers)
-    && answers.length <= expected.length && expected.slice(0, answers.length).every((answer, index) => answer === answers[index]);
+    && answers.length <= tasks.length && tasks.slice(0, answers.length).every((task, index) =>
+      sideTaskEvidence(task, answers[index], answers.slice(0, index)) !== null);
 
   if (p.version !== 1 || p.mission !== id || typeof p.accepted !== 'boolean' || !matches(p.answers)) return invalid();
-  if ((!p.accepted && p.answers.length) || p.completed !== (p.answers.length === expected.length)) return invalid();
+  if ((!p.accepted && p.answers.length) || p.completed !== (p.answers.length === tasks.length)) return invalid();
   if (p.reward === 50) {
     if (typeof p.firstCompletedAt !== 'string' || !Number.isFinite(Date.parse(p.firstCompletedAt))
-      || !matches(p.rewardProof) || p.rewardProof.length !== expected.length) return invalid();
+      || !matches(p.rewardProof) || p.rewardProof.length !== tasks.length) return invalid();
   } else if (p.reward !== 0 || p.completed || p.firstCompletedAt !== null || p.rewardProof !== null) return invalid();
 
   return {
@@ -86,7 +89,7 @@ export function sideLessonSteps(p: SideLessonProgress) {
   return [
     { title: 'Terima latihan', detail: objective, place: start, done: p.accepted },
     ...tasks.map((task, index) => ({
-      title: task.title, detail: task.kind === 'observe' ? task.action : task.prompt, place: task.place, done: index < p.answers.length,
+      title: task.title, detail: task.kind === 'choice' ? task.prompt : task.action, place: task.place, done: index < p.answers.length,
     })),
   ];
 }

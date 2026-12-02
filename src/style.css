@@ -800,3 +800,6 @@ body[data-mode='ifp'] .m15-option { font-size: 1.06rem; }
 .side-rail-row { display: grid; grid-template-columns: 3.2rem 1fr 3rem; gap: .35rem; align-items: center; margin: .55rem 0; }
 .side-rail-sections { display: grid; grid-template-columns: 1fr 25%; gap: var(--rail-gap); }
 .side-rail-sections i { display: block; height: .48rem; background: #425c60; border-radius: .12rem; }
+
+.side-switch { display: flex; align-items: center; gap: .7rem; min-height: 2.75rem; }
+.side-switch input { width: 1.3rem; height: 1.3rem; }

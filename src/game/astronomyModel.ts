@@ -25,3 +25,7 @@ const rounded=(n:number)=>Math.round(n*1e6)/1e6;
 const vector=(v:AstroVector)=>({x:rounded(v.x),y:rounded(v.y),z:rounded(v.z)});
 export function spaceObservation(stage:SpaceStage,angleMdeg:number,movedMdeg:number){const s=astronomicalState(stage==='rotation'?angleMdeg:0,stage==='revolution'?angleMdeg:0,stage==='phases'?angleMdeg:0);return{stage,angleMdeg,movedMdeg,day:s.day,quadrant:Math.round(wrapAngle(angleMdeg)/c.quarter)%4,phase:stage==='phases'?phaseFromGeometry(angleMdeg):null,illuminatedPermille:Math.round(s.illuminated*1000),marker:vector(s.marker),earth:vector(s.earth),moon:vector(s.moon)};}
 export type SpaceObservation=ReturnType<typeof spaceObservation>;
+
+export type SideAstronomyPreview =
+ | { stage:'rotation'; angleMdeg:number; lightMdeg:number; markerOffsetMdeg:number }
+ | { stage:'phases'; angleMdeg:number; earthView:boolean };

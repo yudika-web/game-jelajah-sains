@@ -7,11 +7,11 @@ interface Task {
   place: PlaceId;
   title: string;
   prompt: string;
-  evidence: string;
 }
 
 export interface Decision extends Task {
   kind: 'choice';
+  evidence: string;
   choices: Choices;
   answer: string;
   hint: string;
@@ -20,10 +20,19 @@ export interface Decision extends Task {
 
 interface Observation extends Task {
   kind: 'observe';
+  evidence: string;
   action: string;
 }
 
-export type SideTask = Decision | Observation;
+export interface SideInstrument extends Task {
+  kind: 'instrument';
+  instrument: 'rotation' | 'phase' | 'power';
+  action: string;
+  hint: string;
+  record(choice: string, prior: readonly (string | null)[]): string | null;
+}
+
+export type SideTask = Decision | Observation | SideInstrument;
 export interface SideLesson {
   title: string;
   objective: string;

@@ -71,7 +71,7 @@ test('environment round-trips in v34 and old v33 imports preserve active scenari
   const p = tick(start(initialEnvironment(), 'runoff'), 'runoff', 'intervene');
   const game = { ...initialGame(), environment: p, M14: observedGarden(2), S15: measuredIrrigation(true), M17E3: suppliedEnergy() };
   const backup = makeBackup(game);
-  expect(backup.version).toBe(38);
+  expect(backup.version).toBe(39);
   expect(importBackup(backup, initialGame()).game).toEqual(game);
   const { environment: omitted, ...old } = backup;
   const restored = importBackup({ ...old, version: 33 }, { ...game, M14: initialGame().M14 }).game;

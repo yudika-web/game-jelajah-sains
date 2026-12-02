@@ -6,6 +6,7 @@ import {buildSpace} from '../src/engine/spaceWorld';
 import {disposeRegion} from '../src/engine/disposeRegion';
 import {SpaceInstrumentCamera} from '../src/engine/spaceInstrumentCamera';
 import {revolvedSpace,openSpace} from './helpers/space';
+import {initialSpace} from '../src/game/spaceMission';
 import {moonTargets,astronomicalState} from '../src/game/astronomyModel';
 const scene=()=>{const root=new THREE.Group();return{root,view:buildSpace({root,box(){},label(){},npc(){}})};};
 describe('visual presentation cannot change M07 science',()=>{
@@ -21,4 +22,22 @@ describe('visual presentation cannot change M07 science',()=>{
  });
  it('station detail and repeated frames do not allocate scene objects; stars remain fixed',()=>{const {root,view}=scene(),stars=root.getObjectByName('stable-starfield') as THREE.Points,positions=Array.from(stars.geometry.getAttribute('position').array),p=openSpace(revolvedSpace(),'phases');let before=0;root.traverse(()=>before++);for(let i=0;i<100;i++)view.frame(p,i*900,'phases',i%2===0);let after=0;root.traverse(()=>after++);expect(after).toBe(before);expect(Array.from(stars.geometry.getAttribute('position').array)).toEqual(positions);disposeRegion(root);});
  it('instrument pose eases to a stable view; reduced motion jumps there without changing FOV',()=>{const camera=new THREE.PerspectiveCamera(48,1,.1,110),controller=new SpaceInstrumentCamera(),position=new THREE.Vector3(1,2,3),target=new THREE.Vector3(1,1,0);camera.position.set(20,6,10);controller.update(camera,position,target,1/60,false);expect(controller.ready).toBe(false);for(let i=0;i<100;i++)controller.update(camera,position,target,1/60,false);expect(controller.ready).toBe(true);controller.reset();controller.update(camera,new THREE.Vector3(5,4,3),target,0,true);expect(controller.ready).toBe(true);expect(camera.position.toArray()).toEqual([5,4,3]);expect(camera.fov).toBe(48);});
+});
+
+it('side rotation uses the chosen lamp and site and restores the original station markers afterward', () => {
+ const {root,view}=scene(),p=initialSpace(),m=view.models[0];
+ const markerDirection=()=>m.marker.getWorldPosition(new THREE.Vector3()).sub(m.spin.getWorldPosition(new THREE.Vector3())).normalize();
+ for(const [angle,sign] of [[90000,1],[270000,-1]] as const){
+  view.frame(p,0,'rotation',false,undefined,{stage:'rotation',angleMdeg:angle,lightMdeg:180000,markerOffsetMdeg:90000});
+  root.updateMatrixWorld(true);
+  expect(m.sun.position.x).toBeCloseTo(4);
+  const light=m.earth.material.uniforms.uLight.value as THREE.Vector3;
+  expect(markerDirection().dot(light)).toBeCloseTo(sign);
+ }
+ view.frame(p,0,null);
+ root.updateMatrixWorld(true);
+ expect(m.sun.position.x).toBeCloseTo(-4);
+ expect(markerDirection().x).toBeCloseTo(-1);
+ expect(p).toEqual(initialSpace());
+ disposeRegion(root);
 });

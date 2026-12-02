@@ -1,6 +1,6 @@
 # Status patch lanjutan Jelajah Sains
 
-Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjutan Misi dan Fitur**. Tahap 00–14 telah diterapkan pada rangkaian cabang pengembangan.
+Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjutan Misi dan Fitur**. Tahap 00–15 telah diterapkan pada rangkaian cabang pengembangan.
 
 | Tahap | Hasil |
 | --- | --- |
@@ -19,12 +19,12 @@ Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjut
 | 12 | S01–S06 di Kota dan Kebun. Alat ukur, wadah es, pencernaan, titik tanam, kandang edukasi, dan kompos. [Panduan dan bukti](side-lessons-stage-12-review.md) |
 | 13 | S07–S12 di Rimba dan Bengkel. Ciri organisme, penyebaran biji, restorasi, roda gerobak, magnet, dan bidang miring. [Panduan dan bukti](side-lessons-stage-13-review.md) |
 | 14 | S17–S21 di Pesisir dan Geopark. Tekanan dan cahaya dalam air, tekstur batuan, pemuaian rel, serta rute titik kumpul. [Panduan dan bukti](side-lessons-stage-14-review.md) |
+| 15 | S22–S24 di Antariksa. Siang dan malam, fase Bulan dilihat dari Bumi, serta pasokan panel dan baterai. [Panduan dan bukti](side-lessons-stage-15-review.md) |
 
-## 6 tahap tersisa
+## 5 tahap tersisa
 
 | Tahap | Pekerjaan yang belum diterapkan |
 | --- | --- |
-| 15 | **S22–S24 di Antariksa**. Siang dan malam, fase Bulan, serta energi panel dan baterai. |
 | 16 | **Mode Kelas dan IFP Bersama**. Pengaturan sesi guru, pilihan bab atau episode, giliran, jeda, dan progres kelas terpisah. |
 | 17 | **Evaluasi dan rekap guru lokal**. Bank soal, rubrik, telaah alasan, riwayat percobaan, filter dan ekspor CSV. |
 | 18 | **Pengumpulan lewat LAN**. Alamat dan QR lokal, sesi guru, penerimaan hasil dengan pemulihan dan pengiriman ulang, serta uji beberapa perangkat. |
