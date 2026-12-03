@@ -1,5 +1,7 @@
 # Evaluasi akhir dan rekap guru lokal
 
+Ekstrak ZIP ke folder pendek, buka `JS`, lalu jalankan `JALANKAN_JELAJAH_SAINS.bat`. Build HTML sudah tersedia di dalam paket. Peluncur memerlukan Node.js 22.12 atau lebih baru. [Paket siap main Tahap 17](../unduhan/Jelajah-Sains-Tahap-17-Windows.zip)
+
 ## Evaluasi siswa
 
 1. Buka **Kelas → Siapkan sesi baru** dan pilih bab atau episode. Sesudah misi tuntas, pilih **Evaluasi akhir** pada kartu misi atau lewat panel **Kelas**. Pada bab berepisode, evaluasi tiap episode terbuka setelah episode selesai. Evaluasi bab terbuka setelah seluruh syarat bab terpenuhi.
@@ -33,3 +35,7 @@ Jawaban, bukti, serta rubrik tersimpan pada perangkat dan alamat browser yang sa
 Sumber model tersedia pada panduan tiap misi. Tiga percontohan memeriksa jaringan makanan dan indeks mangsa, pencatatan laju napas, serta indikator proyek pemulihan. [M06](forest-food-web-review.md) · [M09](health-m09-review.md) · [M20](restoration-m20-review.md)
 
 [Rekap percobaan awal dan perbaikan setelah telaah guru](evidence/assessment/01-rekap-guru.jpg)
+
+## Verifikasi paket
+
+Build produksi, 1.022 uji unit, dan 16 uji peluncur lulus. Paket yang diekstrak di Linux lulus uji Chromium dengan emulasi IFP untuk menyimpan percobaan, melanjutkan setelah muat ulang, mengubah bobot rubrik, menelaah jawaban, memfilter sesi, dan mengunduh CSV. Skenario Mode Kelas sebelumnya juga lulus pada paket yang sama.
