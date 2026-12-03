@@ -23,6 +23,8 @@ Sistem ini lokal. Jika seluruh data browser dihapus atau cadangan lama dipakai p
 
 Mode Kelas menyimpan pengaturan, giliran, waktu aktif, bukti percobaan, serta dompet kelompok pada basis data lokal `jelajah-sains-kelas` versi 1. Ekspor melalui Pengaturan Petualangan tetap memakai cadangan petualangan v39. Sesi dapat dipilih kembali melalui panel **Kelas** pada perangkat dan alamat browser yang sama. [Panduan Mode Kelas](classroom-stage-16-review.md)
 
+Evaluasi Tahap 17 menambah catatan jawaban terkunci, bukti saat pengiriman, bantuan konsep yang dibuka, dan telaah guru per percobaan. Rubrik disimpan per sesi. Catatan itu memakai basis data lokal yang sama dengan sesi kelas. Reset misi dan perbaikan jawaban mempertahankan percobaan yang sudah terkirim. Rekap CSV merangkum hasil sesuai filter, sedangkan ekspor cadangan v39 tetap mencakup progres Petualangan. [Panduan evaluasi dan rekap](assessment-stage-17-review.md)
+
 ## Tahap 08: pembelian dan kepemilikan
 
 Tahap 08 memperkenalkan **v20**, model wallet **2**, skema IndexedDB tetap **2**. v19/model 1 dibaca sebagai ledger hadiah dengan kepemilikan berbayar kosong; receipt hadiah dan identitas tidak diganti. Semua format v1–v19 tetap diterima.

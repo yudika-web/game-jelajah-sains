@@ -88,6 +88,13 @@ test('M20 class pack supports a partial result and reload with a single reward',
   await page.screenshot({ path: info.outputPath('01-ringkasan-sampah-air.jpg'), type: 'jpeg' });
 
   await tap(page, 'close-panel');
+  await tap(page,'mission-evaluation');
+  await page.locator('[data-evaluation-mission=M20]').tap();
+  const evaluation = el(page,'evaluation-evidence');
+  await expect(evaluation).toContainText('Sampah tercampur: 800 g awal · 300 g acuan · 200 g pada menit 120.');
+  await expect(evaluation).toContainText('Akhir tanpa tindakan · Sampah tercampur 1.000 g');
+  await expect(evaluation).toContainText('Cadangan air media: 250 mL awal · 400 mL acuan · 550 mL pada menit 120.');
+  await tap(page,'close-panel');
   await tap(page, 'settings');
   const file = page.waitForEvent('download');
   await tap(page, 'export');

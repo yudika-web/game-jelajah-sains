@@ -1,7 +1,10 @@
+import { assessmentProgress } from './assessmentEvidence';
 import { classConfig, checkClassRun, classGameScope, classLaunch, initialClassRun, type ClassConfig, type ClassRun } from './classroom';
 import { importBackup, initialGame, makeBackup, type Backup, type GameState } from './gameState';
 import { newEconomy, parseEconomy, reconcileCoins, type Economy } from './coinEconomy';
 import { SaveConflict } from './storage';
+import type { AssessmentId } from '../data/assessmentBank';
+import { classroomAssessments, defaultRubric, makeAssessmentAttempt, makeAssessmentReview, validateRubric, type AssessmentAttempt, type AssessmentResponse, type Rubric } from './assessment';
 
 export interface Classroom {
   id: string;
@@ -119,5 +122,99 @@ export function saveClassroom(current: Classroom, game: GameState, run: ClassRun
         finish({session,grants});
       }, fail);
     }, fail);
+  });
+}
+
+export interface AssessmentOwner { id: string; mode: 'classroom' | 'adventure' }
+interface AssessmentRecord { owner: string; mission: AssessmentId; attempts: AssessmentAttempt[] }
+interface ClassRubric { session: string; weights: Rubric }
+const assessmentKey = (owner: AssessmentOwner, mission: AssessmentId) => `${owner.mode==='classroom'?'assessment':'practice'}:${owner.id}:${mission}`;
+const rubricKey = (id:string) => `rubric:${id}`;
+const classOwner = (id:string): AssessmentOwner => ({ id,mode:'classroom' });
+const prefixRange = (prefix:string) => IDBKeyRange.bound(prefix,`${prefix}\uffff`);
+
+export function loadAssessments(owner: AssessmentOwner, mission: AssessmentId) {
+  return transact<{ attempts: AssessmentAttempt[]; rubric: Rubric }>('readonly',(store,finish,fail)=>{
+    read(store.get(assessmentKey(owner,mission)),(record: AssessmentRecord | undefined)=>{
+      const attempts = record?.attempts ?? [];
+      if (owner.mode==='adventure') { finish({attempts,rubric:defaultRubric}); return; }
+      read(store.get(rubricKey(owner.id)),(rubric: ClassRubric | undefined)=>finish({attempts,rubric:rubric?.weights??defaultRubric}),fail);
+    },fail);
+  });
+}
+
+export function submitAssessment(owner: AssessmentOwner, mission: AssessmentId, response: AssessmentResponse, previousCount: number, game: GameState) {
+  return transact<AssessmentAttempt>('readwrite',(store,finish,fail)=>{
+    const key = assessmentKey(owner,mission);
+    function submit(progress: GameState) {
+      read(store.get(key),(record: AssessmentRecord | undefined)=>{
+        const attempts = record?.attempts??[];
+        if (attempts.length!==previousCount) throw Error('Jawaban sudah berubah di tab lain. Buka kembali evaluasi.');
+        const attempt = makeAssessmentAttempt(mission,assessmentProgress(progress,mission),response,attempts.length+1);
+        store.put({ owner:owner.id,mission,attempts:[...attempts,attempt] } satisfies AssessmentRecord,key);
+        finish(attempt);
+      },fail);
+    }
+    read(store.get(activeKey),active=>{
+      if (owner.mode==='adventure' && active===undefined) { submit(game); return; }
+      if (owner.mode!=='classroom'||active!==owner.id) throw new SaveConflict();
+      read(store.get(sessionKey(owner.id)),value=>{
+        const session = decode(value);
+        if (!classroomAssessments(session.config).includes(mission)) throw Error('Evaluasi ini berada di luar pilihan sesi kelas.');
+        submit(session.game);
+      },fail);
+    },fail);
+  });
+}
+
+export interface ClassroomAssessmentReport {
+  session: Classroom;
+  rubric: Rubric;
+  records: Partial<Record<AssessmentId,AssessmentAttempt[]>>;
+}
+
+export function loadClassroomAssessmentReports() {
+  return transact<ClassroomAssessmentReport[]>('readonly',(store,finish,fail)=>{
+    read(store.getAll(prefixRange('session:')),(rows: StoredClassroom[])=>{
+      read(store.getAll(prefixRange('rubric:')),(rubrics: ClassRubric[])=>{
+        read(store.getAll(prefixRange('assessment:')),(assessments: AssessmentRecord[])=>{
+          const bySession = new Map<string,ClassroomAssessmentReport>();
+          const weights = new Map(rubrics.map(rubric=>[rubric.session,rubric.weights]));
+          for (const value of rows) {
+            const session = decode(value);
+            bySession.set(session.id,{session,rubric:weights.get(session.id)??defaultRubric,records:{}});
+          }
+          for (const { owner,mission,attempts } of assessments) {
+            const report = bySession.get(owner);
+            if (report) report.records[mission] = attempts;
+          }
+          finish([...bySession.values()].sort((a,b)=>b.session.createdAt.localeCompare(a.session.createdAt)));
+        },fail);
+      },fail);
+    },fail);
+  });
+}
+
+export function saveClassRubric(id: string, weights: Rubric) {
+  return transact<void>('readwrite',(store,finish,fail)=>{
+    read(store.get(sessionKey(id)),value=>{
+      const session = decode(value);
+      store.put({ session:session.id,weights:validateRubric(weights) } satisfies ClassRubric,rubricKey(id));
+      finish(undefined);
+    },fail);
+  });
+}
+
+export function reviewAssessment(session: string, mission: AssessmentId, id: string, previousReviewAt: string | null, level: number, note: string) {
+  return transact<void>('readwrite',(store,finish,fail)=>{
+    const key = assessmentKey(classOwner(session),mission);
+    read(store.get(key),(record: AssessmentRecord | undefined)=>{
+      const attempt = record?.attempts.find(item=>item.id===id);
+      if (!record||!attempt) throw Error('Percobaan tidak ditemukan. Muat ulang rekap.');
+      if ((attempt.review?.at??null)!==previousReviewAt) throw Error('Telaah sudah diubah. Buka kembali rekap sebelum menyimpan.');
+      attempt.review = makeAssessmentReview(level,note);
+      store.put(record,key);
+      finish(undefined);
+    },fail);
   });
 }

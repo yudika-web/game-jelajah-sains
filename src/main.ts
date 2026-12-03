@@ -1,6 +1,7 @@
 import { classAllows, classAssistance, classLaunch, classPrimary, classSelectedAttempt, resetClassAttempt, type ClassConfig, type ClassRun, type ClassTarget } from './game/classroom';
-import { createClassroom, listClassrooms, loadActiveClassroom, openClassroom, saveClassroom, type Classroom } from './game/classroomStorage';
+import { createClassroom, listClassrooms, loadActiveClassroom, openClassroom, saveClassroom, submitAssessment, type Classroom, type AssessmentOwner } from './game/classroomStorage';
 import { classElapsed, createClassroomUI } from './game/classroomUI';
+import { createAssessmentUI } from './game/assessmentUI';
 import { healthIds, type HealthId } from './data/healthContent';
 import { bodyControlIds, type BodyControlId } from './data/bodyControlContent';
 import { spacePowerPlace } from './data/spaceSideLessons';
@@ -165,6 +166,7 @@ app.innerHTML = `
       <div class="progress-caption"><span id="progress-text">0 dari 6 langkah</span><span>+100 XP</span></div>
       <p id="garden-status" hidden></p><p id="class-help-note" hidden>Sebutkan bukti dan jelaskan alasanmu sebelum menyimpulkan.</p><ol id="mission-steps"></ol>
       <button class="mission-details" id="mission-details">Lihat semua langkah ${icon('arrow')}</button>
+      <button class="mission-details" id="mission-evaluation" type="button" hidden>Evaluasi akhir ${icon('arrow')}</button>
       <div class="mission-note">${icon('leaf')} Amati. Bandingkan. Temukan.</div>
     </aside>
     <div id="class-status" class="class-status" hidden></div>
@@ -382,6 +384,7 @@ function updateMission() {
   $('progress-text').textContent = `${done} dari ${list.length} langkah${completed ? ' · Selesai!' : ''}`;
   $('mission-steps').innerHTML = effectiveList.map((s, i) => `<li class="${s.done ? 'done' : list.findIndex(t => !t.done) === i ? 'active' : ''}"><span class="step-number">${s.done ? '✓' : String(i + 1).padStart(2, '0')}</span><button data-guide="${s.place}"><strong>${s.title}</strong><small>${s.detail}</small></button></li>`).join('');
   $('mission-steps').querySelectorAll<HTMLButtonElement>('[data-guide]').forEach(b => { b.onclick = () => navigate(b.dataset.guide as PlaceId); });
+  $('mission-evaluation').hidden = !assessmentUI.available();
 }
 const walletUI=createWalletUI({open:openPanel,started:()=>started});
 const divingUI=createDivingUI({world:()=>world,started:()=>started,blocked:()=>panel.open||classPaused()||classBusy||wardrobeUI.isOpen()||shopUI.isOpen(),open:openPanel,close:closePanel,clear:()=>clearInput(),toast});
@@ -1448,10 +1451,27 @@ async function switchClass(open:()=>Promise<Classroom | null>, restoreAdventure:
   }
   if (!started) startPlaying();
 }
+function assessmentOwner(): AssessmentOwner | null {
+  if (classroom) return { id:classroom.id,mode:'classroom' };
+  return economy ? { id:economy.profileId,mode:'adventure' } : null;
+}
+const assessmentUI = createAssessmentUI({
+  open:openPanel, back:()=>void classroomUI.menu(), game:currentGame, current:()=>classroom, owner:assessmentOwner,
+  async submit(owner, mission, response, previousCount) {
+    await saveChain;
+    const active = assessmentOwner();
+    if (storageBlocked||classBusy||importBusy||owner.id!==active?.id||owner.mode!==active.mode)
+      throw Error('Sesi berubah atau progres belum tersimpan. Buka kembali evaluasi.');
+    const committed = classroom?.game ?? await loadGame();
+    if (owner.mode==='adventure'&&committed.economy?.profileId!==owner.id) throw new SaveConflict();
+    return submitAssessment(owner,mission,response,previousCount,committed);
+  },
+});
 const classroomUI = createClassroomUI({
   current:()=>classroom, run:()=>classRun, activeMission:()=>travel.activeMission,
   choices:Array.from($<HTMLSelectElement>('active-mission').options, option=>[option.value as MissionId,option.textContent??option.value] as const),
   list:listClassrooms, open:openPanel, close:closePanel,
+  evaluate:()=>void assessmentUI.list(), report:()=>void assessmentUI.report(),
   create: config => switchClass(()=>createClassroom(config,classroom?.id??null),false),
   select: id => switchClass(()=>openClassroom(id,classroom?.id??null),id===null),
   async update(run) {
@@ -1476,6 +1496,7 @@ const classroomUI = createClassroomUI({
   },
 });
 $('class-mode').onclick = $('welcome-class').onclick = () => { if (!classBusy) void classroomUI.menu(); };
+$('mission-evaluation').onclick = () => { if (!classBusy&&!classPaused()) void assessmentUI.list(); };
 window.setInterval(() => {
   const now = performance.now(), elapsed = Math.round(now - classTick);
   classTick = now;

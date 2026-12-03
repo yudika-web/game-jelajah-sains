@@ -1,6 +1,7 @@
 import { classAssistance, classConfig, classGrades, classSelectedAttempt, classStarts, extraClassTargets, type ClassConfig, type ClassRun, type ClassTarget } from './classroom';
 import type { Classroom } from './classroomStorage';
 import type { MissionId } from './gameState';
+import { classroomAssessments } from './assessment';
 
 interface ClassroomUIContext {
   current(): Classroom | null;
@@ -14,6 +15,8 @@ interface ClassroomUIContext {
   select(id: string | null): Promise<void>;
   update(run: ClassRun): Promise<void>;
   reset(target: ClassTarget): Promise<void>;
+  evaluate(): void;
+  report(): void;
 }
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -80,10 +83,13 @@ export function createClassroomUI(c: ClassroomUIContext) {
         ${opts([['ifp','IFP · sentuhan tunggal'],['hp','HP · analog sentuh'],['laptop','Laptop · keyboard dan mouse']])}</select></label>` : '';
     open(run?.paused ? 'Jeda diskusi' : 'Mode Kelas dan IFP Bersama', `${summary}
       <div class="class-actions">${button('class-new','Siapkan sesi baru',session?'secondary':'primary')}
-      ${session ? button('class-exit','Kembali ke Petualangan') : ''}</div>
+      ${session && classroomAssessments(session.config).length ? button('class-evaluate','Evaluasi akhir') : ''}
+      ${button('class-report','Rekap guru lokal')}${session ? button('class-exit','Kembali ke Petualangan') : ''}</div>
       <p>Alat latihan dipinjam dari pembimbing atau tersedia di stasiun. Durasi hanya menjadi penanda kegiatan.</p><h3>Sesi tersimpan</h3><div id="class-list" class="destination-list"><p>Memuat sesi…</p></div>`);
     bind('class-new',create);
     bind('class-exit',()=>void operate(()=>c.select(null),c.close));
+    bind('class-evaluate',c.evaluate);
+    bind('class-report',c.report);
     if (run && attempt) {
       const update = (change:Partial<ClassRun>, success:()=>void=()=>void menu()) => void operate(()=>c.update({...c.run()!,...change}),success);
       bind('class-pause',()=>update({paused:true}));

@@ -1,6 +1,6 @@
 # Status patch lanjutan Jelajah Sains
 
-Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjutan Misi dan Fitur**. Tahap 00–16 telah diterapkan pada rangkaian cabang pengembangan.
+Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjutan Misi dan Fitur**. Tahap 00–17 telah diterapkan pada rangkaian cabang pengembangan.
 
 | Tahap | Hasil |
 | --- | --- |
@@ -21,12 +21,12 @@ Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjut
 | 14 | S17–S21 di Pesisir dan Geopark. Tekanan dan cahaya dalam air, tekstur batuan, pemuaian rel, serta rute titik kumpul. [Panduan dan bukti](side-lessons-stage-14-review.md) |
 | 15 | S22–S24 di Antariksa. Siang dan malam, fase Bulan dilihat dari Bumi, serta pasokan panel dan baterai. [Panduan dan bukti](side-lessons-stage-15-review.md) |
 | 16 | Mode Kelas dan IFP Bersama. Pengaturan guru, giliran, jeda, kontrol, dan progres per sesi. [Panduan dan bukti](classroom-stage-16-review.md) |
+| 17 | Evaluasi 20 bab dan 14 episode, jawaban terkunci, riwayat perbaikan, rubrik, telaah guru, dan ekspor CSV. [Panduan dan bukti](assessment-stage-17-review.md) |
 
-## 4 tahap tersisa
+## 3 tahap tersisa
 
 | Tahap | Pekerjaan yang belum diterapkan |
 | --- | --- |
-| 17 | **Evaluasi dan rekap guru lokal**. Bank soal, rubrik, telaah alasan, riwayat percobaan, filter dan ekspor CSV. |
 | 18 | **Pengumpulan lewat LAN**. Alamat dan QR lokal, sesi guru, penerimaan hasil dengan pemulihan dan pengiriman ulang, serta uji beberapa perangkat. |
 | 19 | **Eksplorasi bebas dan aksesibilitas**. Kegiatan Kebun, jurnal habitat, markas, pemancingan, materi 2D, audio, audit visual dan kontrol. |
 | 20 | **Regresi dan paket final**. Audit 20 misi utama dan 24 misi sampingan, perangkat fisik, kinerja, kompatibilitas, panduan guru, dan ZIP rilis akhir. |

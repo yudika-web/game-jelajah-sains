@@ -1,5 +1,7 @@
 # Jelajah Sains
 
+**Evaluasi dan rekap guru lokal.** Buka **Evaluasi akhir** sesudah misi utama. **Kelas → Rekap guru lokal** menampilkan hasil pertama dan hasil perbaikan, rubrik yang bisa disetel, telaah alasan, serta ekspor CSV. [Panduan evaluasi dan rekap](docs/assessment-stage-17-review.md)
+
 **Mode Kelas dan IFP Bersama.** Buka **Kelas** untuk memilih bab atau episode, menyiapkan kelompok, mengatur giliran, dan melanjutkan sesi di perangkat yang sama. [Panduan dan bukti](docs/classroom-stage-16-review.md) · [Status patch lanjutan](docs/patch-status.md).
 
 **Paket siap main Tahap 16.** Ekstrak ZIP ke folder pendek, buka folder `JS`, lalu jalankan `JALANKAN_JELAJAH_SAINS.bat` dengan Node.js 22.12 atau lebih baru. [Unduh paket Windows/HTML](unduhan/Jelajah-Sains-Tahap-16-Windows.zip)
