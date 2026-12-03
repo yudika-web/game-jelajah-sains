@@ -6,7 +6,7 @@ import path from 'node:path';
 import http from 'node:http';
 import {spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
-const zip=path.resolve('unduhan/JS-Windows.zip');
+const zip=path.resolve(process.env.JELAJAH_TEST_ZIP??'unduhan/JS-Windows.zip');
 
 test('ready ZIP has bounded ASCII paths, valid CRC and manifest, real CRLF launchers and no development evidence',async()=>{
  const script=`import zipfile,json,hashlib,sys,ntpath

@@ -14,12 +14,13 @@
     "preview": "vite preview --host 0.0.0.0 --port 4173 --strictPort",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "start": "node scripts/local/launch.mjs",
+    "start": "node --experimental-sqlite scripts/local/launch.mjs",
     "prepare:local": "node scripts/local/prepare.mjs",
     "diagnose:local": "node scripts/local/diagnose.mjs",
     "test:launcher": "node --test tests/local-launcher/*.test.mjs"
   },
   "dependencies": {
+    "qrcode-generator": "2.0.4",
     "three": "0.186.1"
   },
   "devDependencies": {

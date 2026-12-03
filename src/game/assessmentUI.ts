@@ -5,7 +5,7 @@ import {
   rubricAreas, rubricLevels, validateRubric, type AssessmentAttempt, type AssessmentResponse,
   type Rubric, type RubricArea,
 } from './assessment';
-import { assessmentCSV, assessmentItemIds, assessmentReportRows, type AssessmentReportRow } from './assessmentReport';
+import { assessmentCSV, assessmentItemIds, assessmentReportRows, downloadCSV, type AssessmentReportRow } from './assessmentReport';
 import {
   loadAssessments, loadClassroomAssessmentReports, reviewAssessment, saveClassRubric,
   type AssessmentOwner, type Classroom, type ClassroomAssessmentReport,
@@ -19,6 +19,7 @@ interface AssessmentUIContext {
   game(): GameState;
   current(): Classroom | null;
   owner(): AssessmentOwner | null;
+  deliveries(): void;
   submit(owner: AssessmentOwner, mission: AssessmentId, response: AssessmentResponse, previousCount: number): Promise<AssessmentAttempt>;
 }
 const button = (id:string,label:string,cls='secondary') => `<button type="button" class="${cls}" id="${id}">${label}</button>`;
@@ -123,9 +124,11 @@ export function createAssessmentUI(context: AssessmentUIContext) {
         ${latest && !latest.review ? `<p>${owner.mode==='classroom'?'Alasan dan refleksi menunggu telaah guru.':'Latihan Petualangan mencatat hasil soal terstruktur. Telaah alasan tersedia dalam sesi kelas.'}</p>` : ''}
         ${latest ? `<p id="evaluation-locked">Jawaban terkirim dan terkunci.</p>` : ''}
         ${attempts.map(attempt=>`<details class="assessment-attempt" ${attempt===latest?'open':''}><summary>Percobaan ${attempt.number} · ${resultStatus(attempt)} · ${score(attempt,rubric)}</summary>${attemptDetails(attempt)}</details>`).join('')}
-        <div class="assessment-actions">${progress.complete && latest ? button('evaluation-retry','Mulai perbaikan','primary') : ''}${back}</div>`);
+        <div class="assessment-actions">${latest && context.current()?.lan ? button('evaluation-lan','Hasil untuk guru','primary') : ''}
+          ${progress.complete && latest ? button('evaluation-retry','Mulai perbaikan',context.current()?.lan?'secondary':'primary') : ''}${back}</div>`);
       bind(result,'evaluation-back',()=>void list());
       bind(result,'evaluation-retry',()=>form(owner,mission,attempts.length));
+      bind(result,'evaluation-lan',context.deliveries);
     } catch (error) { if (live(view)) feedback(view,error); }
   }
 
@@ -240,12 +243,7 @@ export function createAssessmentUI(context: AssessmentUIContext) {
     if (selected) bind(view,'evaluation-rubric',()=>rubricForm(selected));
     const exportButton = view.querySelector<HTMLButtonElement>('#evaluation-export')!;
     exportButton.disabled = !rows.length;
-    exportButton.onclick = ()=>{
-      const url = URL.createObjectURL(new Blob([assessmentCSV(rows)],{type:'text/csv;charset=utf-8'}));
-      const link = document.createElement('a');
-      link.href=url; link.download='jelajah-sains-rekap.csv'; link.click();
-      window.setTimeout(()=>URL.revokeObjectURL(url),1000);
-    };
+    exportButton.onclick = ()=>downloadCSV('jelajah-sains-rekap.csv',assessmentCSV(rows));
     for (const field of ['grade','session','chapter'] as const) {
       const select = view.querySelector<HTMLSelectElement>('#evaluation-filter-'+field)!;
       select.value=filters[field];

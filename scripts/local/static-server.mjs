@@ -34,7 +34,7 @@ export async function validateDist(root) {
   return directory;
 }
 
-export async function createStaticServer({ root, appRoot }) {
+export async function createStaticServer({ root, appRoot, api }) {
   const directory = await validateDist(root);
   const identity = { server: SERVER_ID, instance: instanceId(appRoot), build: buildId(directory) };
   const server = http.createServer(async (req, res) => {
@@ -43,12 +43,13 @@ export async function createStaticServer({ root, appRoot }) {
       res.end(req.method === 'HEAD' ? undefined : message);
     };
     try {
-      if (!['GET', 'HEAD'].includes(req.method)) return reply(405, 'Hanya GET dan HEAD tersedia.');
       const raw = req.url ?? '';
       if (!raw.startsWith('/') || raw.startsWith('//') || raw.includes('#')) return reply(400, 'URL tidak valid.');
       const pathname = decodeURIComponent(raw.split('?')[0]);
       if (/[\u0000-\u001f\u007f\\:]/.test(pathname)) return reply(400, 'URL tidak valid.');
       if (pathname.split('/').some(part => part === '..' || part === '.' || part.startsWith('.'))) return reply(403, 'Akses ditolak.');
+      if (api && pathname.startsWith(api.prefix+'/')) return await api.handle(req,res,pathname);
+      if (!['GET', 'HEAD'].includes(req.method)) return reply(405, 'Hanya GET dan HEAD tersedia.');
       if (pathname === STATUS_PATH) return reply(200, JSON.stringify(identity), 'application/json; charset=utf-8');
       const filePath = path.resolve(directory, `.${pathname === '/' ? '/index.html' : pathname}`);
       if (!inside(directory, filePath)) return reply(403, 'Akses ditolak.');

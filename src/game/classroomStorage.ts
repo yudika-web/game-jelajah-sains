@@ -1,10 +1,11 @@
 import { assessmentProgress } from './assessmentEvidence';
 import { classConfig, checkClassRun, classGameScope, classLaunch, initialClassRun, type ClassConfig, type ClassRun } from './classroom';
 import { importBackup, initialGame, makeBackup, type Backup, type GameState } from './gameState';
-import { newEconomy, parseEconomy, reconcileCoins, type Economy } from './coinEconomy';
+import { newEconomy, newProfileId, parseEconomy, reconcileCoins, type Economy } from './coinEconomy';
 import { SaveConflict } from './storage';
 import type { AssessmentId } from '../data/assessmentBank';
 import { classroomAssessments, defaultRubric, makeAssessmentAttempt, makeAssessmentReview, validateRubric, type AssessmentAttempt, type AssessmentResponse, type Rubric } from './assessment';
+import { checkLANEnrollment, upcomingLANState, validGroup, validInvite, type LANDelivery, type LANEnrollment } from './lanTypes';
 
 export interface Classroom {
   id: string;
@@ -14,9 +15,10 @@ export interface Classroom {
   run: ClassRun;
   game: GameState;
   economy: Economy;
+  lan?: LANEnrollment;
 }
 interface StoredClassroom extends Omit<Classroom, 'game'> { version: 1; game: Backup }
-type ClassroomInfo = Pick<Classroom, 'id' | 'createdAt' | 'config'>;
+type ClassroomInfo = Pick<Classroom, 'id' | 'createdAt' | 'config'> & { invite?:string };
 
 const database = 'jelajah-sains-kelas';
 const activeKey = 'active';
@@ -60,8 +62,11 @@ function decode(value: unknown): Classroom {
     || typeof row.createdAt !== 'string' || !Number.isFinite(Date.parse(row.createdAt))) throw Error('Sesi kelas tidak dapat dibaca.');
   const config = classConfig(row.config), economy = parseEconomy(row.economy);
   if (economy.profileId !== row.id) throw Error('Dompet sesi kelas tidak cocok.');
+  const lan = row.lan===undefined ? undefined : checkLANEnrollment(row.lan);
+  if (lan && (lan.code!==config.code||lan.session.grade!==config.grade||lan.session.target!==config.target))
+    throw Error('Pengaturan sesi kelas dan LAN tidak cocok.');
   return { id:row.id, revision:row.revision, createdAt:row.createdAt, config, economy,
-    run:checkClassRun(row.run, config), game:classGameScope(importBackup(row.game, initialGame()).game, config) };
+    run:checkClassRun(row.run, config), game:classGameScope(importBackup(row.game, initialGame()).game, config), ...(lan?{lan}:{}) };
 }
 function encode(value: Classroom): StoredClassroom {
   return { ...value, version:1, game:makeBackup(classGameScope(value.game, value.config)) };
@@ -70,7 +75,10 @@ export function listClassrooms() {
   return transact<ClassroomInfo[]>('readonly', (store, finish, fail) => {
     read(store.getAll(IDBKeyRange.bound('session:', 'session:\uffff')), (rows: StoredClassroom[]) => {
       finish(rows.filter(row=>typeof row.id==='string'&&/^[a-f0-9-]{36}$/i.test(row.id)&&typeof row.createdAt==='string')
-        .map(row=>({ id:row.id, createdAt:row.createdAt, config:classConfig(row.config) }))
+        .map(row=>{
+          const invite=row.lan?.session?.invite;
+          return { id:row.id,createdAt:row.createdAt,config:classConfig(row.config),invite:validInvite(invite)?invite:undefined };
+        })
         .sort((a,b)=>b.createdAt.localeCompare(a.createdAt)));
     }, fail);
   });
@@ -92,11 +100,14 @@ export function openClassroom(id: string | null, expected: string | null) {
     }, fail);
   });
 }
-export function createClassroom(value: ClassConfig, expected: string | null) {
+function newClassroom(value:ClassConfig): Classroom {
   const config = classConfig(value), economy = newEconomy();
   const { region, activeMission } = classLaunch(config.target, config.start);
-  const row: Classroom = { id:economy.profileId, revision:1, createdAt:new Date().toISOString(), config, run:initialClassRun(), economy,
+  return { id:economy.profileId, revision:1, createdAt:new Date().toISOString(), config, run:initialClassRun(), economy,
     game:{ ...initialGame(), world:{region,activeMission} } };
+}
+export function createClassroom(value: ClassConfig, expected: string | null) {
+  const row=newClassroom(value);
   return transact<Classroom>('readwrite', (store, finish, fail) => {
     read(store.get(activeKey), current => {
       if ((current ?? null) !== expected) throw new SaveConflict();
@@ -104,6 +115,45 @@ export function createClassroom(value: ClassConfig, expected: string | null) {
       store.put(row.id, activeKey);
       finish(row);
     }, fail);
+  });
+}
+
+export function prepareLANJoin(invite:string,code:string) {
+  if (!validInvite(invite)||!validGroup(code)) throw Error('Kode sesi atau kelompok tidak valid.');
+  const key=`lan-join:${invite}:${code}`;
+  return transact<string>('readwrite',(store,finish,fail)=>{
+    read(store.get(key),(existing: string | undefined)=>{
+      const token=existing??Array.from(crypto.getRandomValues(new Uint8Array(32)),value=>value.toString(16).padStart(2,'0')).join('');
+      if (!existing) store.put(token,key);
+      finish(token);
+    },fail);
+  });
+}
+
+export function linkLANClassroom(enrollment:LANEnrollment,expected:string|null) {
+  const lan=checkLANEnrollment(enrollment), {session,code,token}=lan;
+  const key=`lan-session:${session.id}:${code}`;
+  return transact<Classroom>('readwrite',(store,finish,fail)=>{
+    read(store.get(activeKey),active=>{
+      if ((active??null)!==expected) throw new SaveConflict();
+      read(store.get(key),(existing: string | undefined)=>{
+        if (existing) {
+          read(store.get(sessionKey(existing)),value=>{
+            const restored=decode(value);
+            if (restored.lan?.token!==token||restored.lan.session.id!==session.id) throw Error('Izin sesi tersimpan tidak cocok.');
+            store.put(restored.id,activeKey);
+            finish(restored);
+          },fail);
+          return;
+        }
+        const row=newClassroom({ grade:session.grade,code,target:session.target,start:'first',help:'guided',sideMissions:false,minutes:null });
+        row.lan=lan;
+        store.add(encode(row),sessionKey(row.id));
+        store.add(row.id,key);
+        store.put(row.id,activeKey);
+        finish(row);
+      },fail);
+    },fail);
   });
 }
 export function saveClassroom(current: Classroom, game: GameState, run: ClassRun) {
@@ -132,6 +182,8 @@ const assessmentKey = (owner: AssessmentOwner, mission: AssessmentId) => `${owne
 const rubricKey = (id:string) => `rubric:${id}`;
 const classOwner = (id:string): AssessmentOwner => ({ id,mode:'classroom' });
 const prefixRange = (prefix:string) => IDBKeyRange.bound(prefix,`${prefix}\uffff`);
+const deliveryPrefix = (session:Classroom)=>`lan-delivery:${session.id}:`;
+const deliveryKey = (session:Classroom,attemptId:string)=>deliveryPrefix(session)+attemptId;
 
 export function loadAssessments(owner: AssessmentOwner, mission: AssessmentId) {
   return transact<{ attempts: AssessmentAttempt[]; rubric: Rubric }>('readonly',(store,finish,fail)=>{
@@ -146,12 +198,15 @@ export function loadAssessments(owner: AssessmentOwner, mission: AssessmentId) {
 export function submitAssessment(owner: AssessmentOwner, mission: AssessmentId, response: AssessmentResponse, previousCount: number, game: GameState) {
   return transact<AssessmentAttempt>('readwrite',(store,finish,fail)=>{
     const key = assessmentKey(owner,mission);
-    function submit(progress: GameState) {
+    function submit(progress: GameState, session?:Classroom) {
       read(store.get(key),(record: AssessmentRecord | undefined)=>{
         const attempts = record?.attempts??[];
         if (attempts.length!==previousCount) throw Error('Jawaban sudah berubah di tab lain. Buka kembali evaluasi.');
         const attempt = makeAssessmentAttempt(mission,assessmentProgress(progress,mission),response,attempts.length+1);
         store.put({ owner:owner.id,mission,attempts:[...attempts,attempt] } satisfies AssessmentRecord,key);
+        if (session?.lan) store.add({ attemptId:attempt.id,number:attempt.number,mission,
+          status:'unsent',updatedAt:Date.now(),request:null,receipt:null,message:'',
+        } satisfies LANDelivery,deliveryKey(session,attempt.id));
         finish(attempt);
       },fail);
     }
@@ -161,8 +216,42 @@ export function submitAssessment(owner: AssessmentOwner, mission: AssessmentId, 
       read(store.get(sessionKey(owner.id)),value=>{
         const session = decode(value);
         if (!classroomAssessments(session.config).includes(mission)) throw Error('Evaluasi ini berada di luar pilihan sesi kelas.');
-        submit(session.game);
+        submit(session.game,session);
       },fail);
+    },fail);
+  });
+}
+
+export function listLANDeliveries(local:Classroom) {
+  return transact<LANDelivery[]>('readonly',(store,finish,fail)=>{
+    read(store.getAll(prefixRange(deliveryPrefix(local))),(rows: LANDelivery[])=>
+      finish(rows.sort((a,b)=>a.mission.localeCompare(b.mission)||a.number-b.number)),fail);
+  });
+}
+
+export function beginLANDelivery(local:Classroom,attemptId:string) {
+  return transact<{job:string;attempt:AssessmentAttempt}|null>('readwrite',(store,finish,fail)=>{
+    const key=deliveryKey(local,attemptId);
+    read(store.get(key),(row:LANDelivery|undefined)=>{
+      if (!row||!local.lan) throw Error('Simpan evaluasi pada sesi LAN dahulu.');
+      if (row.status==='confirmed'||upcomingLANState(row)==='sending') { finish(null); return; }
+      read(store.get(assessmentKey(classOwner(local.id),row.mission)),(record:AssessmentRecord|undefined)=>{
+        const attempt=record?.attempts.find(value=>value.id===attemptId);
+        if (!attempt) throw Error('Jawaban lokal belum dapat dibaca.');
+        const job=newProfileId();
+        store.put({...row,status:'sending',request:job,updatedAt:Date.now()},key);
+        finish({job,attempt});
+      },fail);
+    },fail);
+  });
+}
+
+export function completeLANDelivery(local:Classroom,attemptId:string,job:string,result:Pick<LANDelivery,'status'|'message'|'receipt'>) {
+  return transact<void>('readwrite',(store,finish,fail)=>{
+    const key=deliveryKey(local,attemptId);
+    read(store.get(key),(row:LANDelivery|undefined)=>{
+      if (row?.request===job) store.put({...row,...result,request:null,updatedAt:Date.now()},key);
+      finish(undefined);
     },fail);
   });
 }

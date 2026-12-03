@@ -19,6 +19,16 @@ export type AssessmentReportRow = ReturnType<typeof assessmentReportRows>[number
 const cell = (value:string|number) => '"'+String(value).replace(/"/g,'""')+'"';
 // Force code and author-entered text to remain literal in spreadsheet software.
 const literal = (value:string) => value ? "'"+value : '';
+export const csvText = literal;
+export function spreadsheetCSV(headings:readonly string[],rows:readonly (readonly (string|number)[])[]) {
+  return '\uFEFF'+[headings,...rows].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n';
+}
+export function downloadCSV(filename:string,csv:string) {
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');
+  link.href=url; link.download=filename; link.click();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 const scoreLabel = (attempt: AssessmentAttempt | undefined, rubric: AssessmentReportRow['rubric']) =>
   attempt ? `${assessmentScore(attempt,rubric)}${attempt.review?'':' (sementara)'}` : '';
 const headings = [
@@ -43,7 +53,7 @@ export function assessmentCSV(rows: readonly AssessmentReportRow[]) {
     ];
     return attempts.length ? attempts.map(values) : [values()];
   });
-  return '\uFEFF'+[headings,...featured].map(row=>row.map(cell).join(',')).join('\r\n')+'\r\n';
+  return spreadsheetCSV(headings,featured);
 }
 
 export const assessmentItemIds = (mission: AssessmentId) => ['K','D','P','R'].map(suffix=>`${mission}-${suffix}`);

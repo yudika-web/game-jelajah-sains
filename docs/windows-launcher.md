@@ -1,6 +1,6 @@
 # Membuka Jelajah Sains di Windows
 
-Paket ini memakai **Node.js**, bukan EXE mandiri. Tidak perlu Electron, akun, atau backend. Setelah disiapkan, bermain tidak memerlukan npm, build ulang, ataupun internet.
+Paket berjalan dengan **Node.js**. Setelah disiapkan, pemain dapat membuka build dari peluncur tanpa pemasangan dependensi tambahan atau koneksi internet. Pengumpulan kelas opsional dijalankan oleh peluncur yang sama.
 
 ## Pertama kali
 
@@ -42,9 +42,9 @@ Jika port 5173 dipakai aplikasi lain atau Vite, peluncur menolak membuka aplikas
 
 Jendela server menampilkan alamat laptop **http://localhost:5173** dan kandidat IPv4 jaringan privat, misalnya **http://192.168.1.10:5173**. Di HP/IFP, gunakan alamat IP laptop itu, bukan `localhost`.
 
-Perangkat harus berada pada jaringan Wi-Fi/LAN yang sama. Windows Firewall mungkin meminta izin Node.js pada jaringan privat. Wi-Fi tamu, isolasi perangkat, firewall sekolah, atau VPN dapat menghalangi sambungan. Kandidat IP dapat berasal dari adaptor virtual; pilih adaptor Wi-Fi/Ethernet yang terhubung. Daftar IP bukan jaminan sambungan berhasil. **Akses LAN dari perangkat lain belum diuji pada lingkungan Linux ini.**
+Perangkat harus berada pada jaringan Wi-Fi/LAN yang sama. Windows Firewall mungkin meminta izin Node.js pada jaringan privat. Wi-Fi tamu, isolasi perangkat, firewall sekolah, atau VPN dapat menghalangi sambungan. Pilih IP adaptor Wi-Fi/Ethernet yang terhubung.
 
-Server menyajikan isi `dist` saja, dengan endpoint identitas tanpa data pemain. Folder sumber, cadangan, log, dan berkas lain pada repository tidak disajikan. Progres HP dan IFP tetap tersimpan pada browser masing-masing; tidak disinkronkan dengan laptop.
+Untuk mengumpulkan evaluasi, buka **Panel Guru LAN** dari alamat localhost dan masukkan kunci yang tampil pada jendela peluncur. Panel menampilkan kode sesi, alamat, dan QR siswa. Progres bermain disimpan pada browser tiap perangkat. Pengumpulan menyimpan jawaban dan tanda terima pada laptop guru. [Panduan LAN dan pemulihan](lan-stage-18-review.md)
 
 ## Bila gagal
 

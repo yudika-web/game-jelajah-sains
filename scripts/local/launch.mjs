@@ -3,20 +3,29 @@ import { networkInterfaces } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { APP_ROOT, PORT, LOCAL_URL, requireNode, createLog, reporter, openBrowser, writeOutcome } from './common.mjs';
 import { createStaticServer, listenOrReuse } from './static-server.mjs';
+import { createLANCollection, LAN_API } from './lan-server.mjs';
 
 export function lanAddresses(interfaces = networkInterfaces()) {
   return [...new Set(Object.values(interfaces).flat().filter(entry => entry && (entry.family === 'IPv4' || entry.family === 4) && !entry.internal && /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(entry.address)).map(entry => entry.address))];
 }
 
-export async function launch({ root = APP_ROOT, port = PORT, browser = true, log = createLog('jalankan') } = {}) {
+export async function launch({ root = APP_ROOT, port = PORT, browser = true, log = createLog('jalankan'), lanPath } = {}) {
   const say = reporter(log);
   say(`Log: ${log.file}`);
   requireNode();
-  const { server, identity } = await createStaticServer({ root: path.join(root, 'dist'), appRoot: root });
+  const publicRoot = path.join(root, 'dist');
+  const collection = createLANCollection({ publicRoot,dataRoot:lanPath,addresses:lanAddresses });
+  const { server, identity } = await createStaticServer({ root:publicRoot, appRoot:root, api:{prefix:LAN_API,handle:collection.handle} });
+  server.once('close',collection.close);
   const { reused } = await listenOrReuse(server, identity, port);
   const url = port === PORT ? LOCAL_URL : `http://localhost:${port}`;
   say(reused ? 'Server Jelajah Sains dari folder dan build yang sama sudah aktif.' : 'Server aktif; biarkan jendela ini terbuka selama bermain');
   say(`Laptop: ${url}`);
+  if (collection.teacherKey) {
+    say(`Panel Guru LAN: ${url}/#guru`);
+    if (reused) say('Gunakan kunci guru dari jendela peluncur pertama.');
+    else console.log(`Kunci guru untuk peluncuran ini: ${collection.teacherKey}`);
+  }
   {
     const addresses = lanAddresses();
     say(addresses.length ? `Kandidat IPv4 LAN: ${addresses.map(address => `http://${address}:${port}`).join(' | ')}` : 'Tidak ditemukan IPv4 LAN privat. Periksa sambungan Wi-Fi/Ethernet.');

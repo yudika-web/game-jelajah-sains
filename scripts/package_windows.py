@@ -13,7 +13,7 @@ def package(output):
         data = (ROOT / name).read_bytes()
         assert data.count(b'\r\n') == data.count(b'\n') > 0, name
         files[name] = data
-    for name in ['common.mjs', 'launch.mjs', 'static-server.mjs']:
+    for name in ['common.mjs', 'launch.mjs', 'static-server.mjs', 'lan-server.mjs', 'lan-storage.mjs']:
         files['scripts/local/' + name] = (ROOT / 'scripts/local' / name).read_bytes()
     files['scripts/local/diagnose.mjs'] = (ROOT / 'scripts/local/diagnose-runtime.mjs').read_bytes()
     for name in ['index.html', 'character.html']:
@@ -34,6 +34,9 @@ def package(output):
         '   Build sudah disertakan: tidak perlu npm ci, build atau persiapan.\r\n'
         '4. Biarkan jendela server terbuka selama bermain. Ctrl+C menghentikannya.\r\n'
         '   Jika bermasalah, buka DIAGNOSTIK_JELAJAH_SAINS.bat.\r\n\r\n'
+        'Pengumpulan kelas opsional: buka http://localhost:5173/#guru dan masukkan\r\n'
+        'kunci dari jendela peluncur. Buat sesi, lalu pilih alamat dan tampilkan QR.\r\n'
+        'Bagikan QR dan kode sesi kepada kelompok pada jaringan sekolah yang sama.\r\n\r\n'
         'Alamat laptop tetap http://localhost:5173 . Jangan membuka index.html langsung.\r\n'
         'Jika server lama masih aktif dari folder lain, tutup jendela server lama sendiri.\r\n'
         'Tutup tab permainan versi lama setelah pembaruan; gunakan satu tab untuk menyimpan.\r\n'

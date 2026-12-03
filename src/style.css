@@ -831,3 +831,16 @@ body[data-mode='ifp'] .m15-option { font-size: 1.06rem; }
 .assessment-filters { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 150px),1fr)); gap: .7rem; }
 #assessment-report { min-width: 660px; }
 #assessment-report ul { min-width: 145px; padding-inline-start: 1rem; }
+
+.lan-invite { border: 1px solid #d5dfca; border-radius: 12px; padding: .65rem .85rem; }
+.lan-invite label { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.lan-invite img { display: block; max-width: 100%; height: auto; background: white; border-radius: 8px; }
+#lan-view summary { cursor: pointer; min-height: 44px; padding: .65rem .1rem; font-weight: 700; }
+#lan-view button, #lan-view select, #lan-view input { min-height: 44px; }
+#lan-view textarea { width: 100%; resize: vertical; }
+.lan-record { border-top: 1px solid #d5dfca; padding: .75rem 0; }
+.lan-record h3 { margin: 0 0 .45rem; }
+.lan-break { overflow-wrap: anywhere; }
+.lan-status { width: fit-content; padding: .3rem .65rem; border-radius: 8px; font-weight: 700; background: #ebf0e1; color: #2e4f38; }
+.lan-status[data-status="failed"], .lan-status[data-status="uncertain"] { background: #fff0d6; color: #684219; }
+.lan-status[data-status="confirmed"] { background: #dcebd3; color: #24452b; }

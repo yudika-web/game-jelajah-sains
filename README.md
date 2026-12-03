@@ -1,5 +1,7 @@
 # Jelajah Sains
 
+**Pengumpulan hasil lewat LAN.** Pada laptop peluncur buka **Kelas → Panel Guru LAN**, masuk dengan kunci di jendela peluncur, lalu buat sesi dan tampilkan QR. Kelompok menyimpan jawaban di browser sebelum mengirim ke guru. [Panduan LAN dan pemulihan](docs/lan-stage-18-review.md)
+
 **Evaluasi dan rekap guru lokal.** Buka **Evaluasi akhir** sesudah misi utama. **Kelas → Rekap guru lokal** menampilkan hasil pertama dan hasil perbaikan, rubrik yang bisa disetel, telaah alasan, serta ekspor CSV. [Panduan evaluasi dan rekap](docs/assessment-stage-17-review.md)
 
 **Mode Kelas dan IFP Bersama.** Buka **Kelas** untuk memilih bab atau episode, menyiapkan kelompok, mengatur giliran, dan melanjutkan sesi di perangkat yang sama. [Panduan dan bukti](docs/classroom-stage-16-review.md) · [Status patch lanjutan](docs/patch-status.md).

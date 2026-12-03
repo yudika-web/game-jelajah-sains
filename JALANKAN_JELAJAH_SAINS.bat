@@ -7,7 +7,7 @@ where node.exe >nul 2>nul
 if errorlevel 1 goto node_error
 node -e "const v=process.versions.node.split('.').map(Number);process.exit(v[0]>22||(v[0]===22&&v[1]>=12)?0:1)"
 if errorlevel 1 goto node_error
-node "scripts\local\launch.mjs"
+node --experimental-sqlite "scripts\local\launch.mjs"
 set "JELAJAH_EXIT=%ERRORLEVEL%"
 if not "%JELAJAH_EXIT%"=="0" echo Terjadi masalah. Baca pesan di atas dan jalankan DIAGNOSTIK_JELAJAH_SAINS.bat.
 popd

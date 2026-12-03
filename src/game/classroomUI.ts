@@ -8,7 +8,7 @@ interface ClassroomUIContext {
   run(): ClassRun | null;
   activeMission(): MissionId;
   choices: readonly (readonly [ClassTarget,string])[];
-  list(): Promise<readonly Pick<Classroom,'id'|'config'|'createdAt'>[]>;
+  list(): Promise<readonly (Pick<Classroom,'id'|'config'|'createdAt'> & {invite?:string})[]>;
   open(title: string, html: string, kicker?: string): void;
   close(): void;
   create(config: ClassConfig): Promise<void>;
@@ -17,6 +17,9 @@ interface ClassroomUIContext {
   reset(target: ClassTarget): Promise<void>;
   evaluate(): void;
   report(): void;
+  joinLAN(): void;
+  teacherLAN(): void;
+  deliveries(): void;
 }
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -85,11 +88,16 @@ export function createClassroomUI(c: ClassroomUIContext) {
       <div class="class-actions">${button('class-new','Siapkan sesi baru',session?'secondary':'primary')}
       ${session && classroomAssessments(session.config).length ? button('class-evaluate','Evaluasi akhir') : ''}
       ${button('class-report','Rekap guru lokal')}${session ? button('class-exit','Kembali ke Petualangan') : ''}</div>
+      <div class="class-actions">${button('class-lan-join','Gabung sesi LAN')}${button('class-lan-teacher','Panel Guru LAN')}
+      ${session?.lan ? button('class-lan-deliveries','Hasil untuk guru') : ''}</div>
       <p>Alat latihan dipinjam dari pembimbing atau tersedia di stasiun. Durasi hanya menjadi penanda kegiatan.</p><h3>Sesi tersimpan</h3><div id="class-list" class="destination-list"><p>Memuat sesi…</p></div>`);
     bind('class-new',create);
     bind('class-exit',()=>void operate(()=>c.select(null),c.close));
     bind('class-evaluate',c.evaluate);
     bind('class-report',c.report);
+    bind('class-lan-join',c.joinLAN);
+    bind('class-lan-teacher',c.teacherLAN);
+    bind('class-lan-deliveries',c.deliveries);
     if (run && attempt) {
       const update = (change:Partial<ClassRun>, success:()=>void=()=>void menu()) => void operate(()=>c.update({...c.run()!,...change}),success);
       bind('class-pause',()=>update({paused:true}));
@@ -110,7 +118,7 @@ export function createClassroomUI(c: ClassroomUIContext) {
       const list = byId('class-list');
       if (page!==currentPage || !list) return;
       list.innerHTML = sessions.length ? sessions.map(row=>`<button type="button" data-class-session="${row.id}" ${row.id===session?.id?'disabled':''}>
-        <strong>Kelas ${row.config.grade} · ${row.config.code}</strong><small>${name(row.config.target)}${row.id===session?.id?' · Aktif':''}</small></button>`).join('') : '<p>Belum ada sesi. Siapkan sesi untuk mulai.</p>';
+        <strong>Kelas ${row.config.grade} · ${row.config.code}</strong><small>${name(row.config.target)}${row.invite ? ` · LAN ${row.invite}` : ''}${row.id===session?.id?' · Aktif':''}</small></button>`).join('') : '<p>Belum ada sesi. Siapkan sesi untuk mulai.</p>';
       for (const el of list.querySelectorAll<HTMLButtonElement>('[data-class-session]'))
         el.onclick = () => void operate(()=>c.select(el.dataset.classSession!),c.close);
     } catch {
