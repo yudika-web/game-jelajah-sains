@@ -6,7 +6,7 @@
 
 **Mode Kelas dan IFP Bersama.** Buka **Kelas** untuk memilih bab atau episode, menyiapkan kelompok, mengatur giliran, dan melanjutkan sesi di perangkat yang sama. [Panduan dan bukti](docs/classroom-stage-16-review.md) · [Status patch lanjutan](docs/patch-status.md).
 
-**Paket siap main Tahap 17.** Ekstrak ZIP ke folder pendek, buka folder `JS`, lalu jalankan `JALANKAN_JELAJAH_SAINS.bat` dengan Node.js 22.12 atau lebih baru. [Unduh paket Windows/HTML](unduhan/Jelajah-Sains-Tahap-17-Windows.zip) · [Arsip Tahap 16](unduhan/Jelajah-Sains-Tahap-16-Windows.zip)
+**Paket siap main Tahap 18.** Ekstrak ZIP ke folder pendek, buka folder `JS`, lalu jalankan `JALANKAN_JELAJAH_SAINS.bat` dengan Node.js 22.12 atau lebih baru. [Unduh paket Windows/HTML](unduhan/Jelajah-Sains-Tahap-18-Windows.zip) · [Arsip Tahap 17](unduhan/Jelajah-Sains-Tahap-17-Windows.zip)
 
 **S22–S24 · Misi sampingan Antariksa.** Atur pencahayaan dan rotasi, cocokkan fase Bulan dari Bumi, lalu layani stasiun dengan panel dan baterai. [Panduan dan bukti](docs/side-lessons-stage-15-review.md) · [Status patch lanjutan](docs/patch-status.md).
 

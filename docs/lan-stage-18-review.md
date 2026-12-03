@@ -1,5 +1,7 @@
 # Kelas lewat LAN dan pengumpulan hasil
 
+Paket menyertakan build HTML, peluncur dan pustaka QR lokal. Gunakan Node.js 22.12 atau lebih baru. [Paket siap main Tahap 18](../unduhan/Jelajah-Sains-Tahap-18-Windows.zip)
+
 ## Guru
 
 1. Jalankan `JALANKAN_JELAJAH_SAINS.bat` pada laptop guru. Game dapat dimainkan seperti biasa melalui `http://localhost:5173`, termasuk saat internet terputus.
@@ -32,3 +34,10 @@ Hentikan peluncur sebelum menyalin folder database. Pada Windows, folder bawaan 
 Data penerimaan dan catatan telaah terhubung pada satu database di luar folder aset. CSV menyediakan salinan rekap yang bisa dibaca di Excel. Gunakan impor **Dari Teks/CSV** dengan UTF-8 dan pemisah koma.
 
 QR memakai QR Code Generator for JavaScript dengan lisensi MIT. [Pustaka dan lisensi](../public/licenses/qrcode-generator.txt)
+
+## Hasil uji
+
+- Paket yang diekstrak pada Linux lulus tiga skenario Chromium. Skenario LAN memakai profil guru dan dua profil siswa terpisah dengan ukuran layar IFP serta HP potret. Kedua kelompok menyimpan evaluasi M09-E2, lalu mengirimnya ke sesi yang sama.
+- Putus balasan disimulasikan setelah server memberi HTTP 201. Perangkat pertama memeriksa tanda terima setelah muat ulang. Perangkat kedua mengirim ulang ID yang sama dan mendapat HTTP 200 serta tanda terima yang sama. Rekap tetap berisi dua baris setelah peluncur dimulai ulang menggunakan salinan basis data, termasuk telaah sebelumnya. [Tangkapan layar status siswa](evidence/lan/02-hasil-belum-pasti.jpg)
+- Pembacaan QR paket menghasilkan tautan sesi yang tepat. Uji HTTP IPv4 privat memakai antarmuka jaringan pada mesin Linux dan memeriksa akses siswa serta penolakan panel guru pada alamat LAN. Uji perangkat fisik dan jaringan sekolah masuk ke Tahap 20.
+- Build produksi, 1.022 uji unit, dan 19 uji peluncur lulus. Tiga uji server LAN juga lulus pada Node.js 22.12.0.
