@@ -78,10 +78,15 @@ export function createFieldUI(c:Context){
     const value=(key:string)=>(byId(key) as HTMLSelectElement).value;
     async function done(text:string){
       const feedback=byId('field-feedback'),section=feedback.closest('section')!;
-      section.querySelectorAll<HTMLButtonElement>('button').forEach(button=>button.disabled=true);
+      const selections=Array.from(section.querySelectorAll('select'),select=>[select.id,select.value] as const);
+      section.querySelectorAll<HTMLButtonElement|HTMLSelectElement>('button,select').forEach(control=>control.disabled=true);
       feedback.textContent='Menyimpan catatan…';
       if(!await c.save() || !feedback.isConnected || !feedback.closest('dialog')?.open)return false;
       station(id,text);
+      for(const [key,value] of selections){
+        const select=document.getElementById(key) as HTMLSelectElement|null;
+        if(select)select.value=value;
+      }
       const status=byId('field-feedback');status.tabIndex=-1;status.focus();
       return true;
     }
