@@ -1,3 +1,4 @@
+import { buildDaySky, configureFieldShadows } from './daylight';
 import type { SideAstronomyPreview } from '../game/astronomyModel';
 import { sideGardenObstacles } from '../data/sideLessons';
 import { buildEnvironmentStation } from './environmentStation';
@@ -16,6 +17,7 @@ import { buildGreenhouse, type GreenhouseVisual } from './greenhouseWorld';
 import { greenhouseObstacles, isGreenhousePlace } from '../data/greenhouseRegion';
 import { initialC } from '../game/greenhouseModel';
 import {activityDelta} from './activityTime';
+import { terrainPigment, terrainSurface } from './landscape';
 import {buildRegionalEnvironment} from './regionalEnvironment';
 import {DivingController,UnderwaterEnvironment,diveNavigation,type DiveAction} from './divingController';
 import {buildDivingWorld} from './divingWorld';
@@ -191,6 +193,8 @@ export class World {
     this.canvas.dataset.environmentFill = String(station.update(value));
   }
 
+  private daySky:ReturnType<typeof buildDaySky>|null=null;
+  fieldMode=false;
   private regionRoot = Object.assign(new THREE.Group(),{name:'active-region'});private regionDisposals=0;
   swimming=false;private swimDistance=0;
   onSwimPractice:()=>void=()=>{};onBuoyancyFrame:(dt:number,active:boolean)=>void=()=>{};private buoyancyTrial:BuoyancyTrial|null=null;
@@ -361,6 +365,29 @@ export class World {
   private clock = new THREE.Clock();
   private lastNear: PlaceId | null | undefined;
   private elapsed = 0;
+  private frameSamples=0;
+  private sampleSeconds=0;
+  private resolutionScale=1;
+
+  // Adapt the 3D buffer only. Text, touch targets and the panel layout retain CSS resolution.
+  private sampleResolution(seconds:number){
+    if(document.hidden || seconds<=0 || seconds>1 || this.resetFrameTime){this.frameSamples=0;this.sampleSeconds=0;return;}
+    this.frameSamples++;this.sampleSeconds+=seconds;
+    if(this.frameSamples<8 || this.sampleSeconds<1.25)return;
+    const mean=this.sampleSeconds/this.frameSamples;
+    const target=mean>.065 ? Math.max(.55,this.resolutionScale-.15) :
+      mean<.023 ? Math.min(1,this.resolutionScale+.05) : this.resolutionScale;
+    this.frameSamples=0;this.sampleSeconds=0;
+    if(Math.abs(target-this.resolutionScale)<.005)return;
+    // Once fill-rate reductions alone are insufficient, drop the shadow pass before reducing further.
+    const shadowDetail=target>.72;
+    if(shadowDetail!==(this.resolutionScale>.72)){
+      configureFieldShadows(this.renderer,this.scene,this.regionRoot,this.region,this.lowQuality||!shadowDetail);
+    }
+    this.resolutionScale=target;
+    this.renderer.setPixelRatio(qualityPixelRatio(this.lowQuality,devicePixelRatio)*target);
+    this.canvas.dataset.pixelRatio=String(this.renderer.getPixelRatio());
+  }
   private facing = 0;
   private interacting: PlaceId | null = null;
   private npcLabelPosition = new THREE.Vector3();
@@ -413,6 +440,7 @@ export class World {
     for (let i = 0; i < 6; i++) this.box(this.barrier, 0.9, 0.65, 0.55, '#92724b', 6 + (i % 3) * 0.75, 0.35 + Math.floor(i / 3) * 0.55, -10.7);
     this.barrier.visible = false; this.scene.add(this.barrier);
     this.flushStatic();
+    this.installDaylight();
     this.resize();
     this.followCamera.update(this.position, .016, this.reducedMotion, true);
     addEventListener('resize', () => this.resize());
@@ -421,9 +449,16 @@ export class World {
     this.expedition.onChange=()=>{this.stop();this.lastNear=undefined;if(this.region==='space'){this.followCamera.setObstacles(this.expedition.outside?exteriorObstacles.map(o=>new THREE.Box3(new THREE.Vector3(o.min.x,o.min.y,o.min.z),new THREE.Vector3(o.max.x,o.max.y,o.max.z))):this.expedition.phase==='preparation'?preparationNavigation.obstacles.map(o=>new THREE.Box3(new THREE.Vector3(o.x-o.width/2,0,o.z-o.depth/2),new THREE.Vector3(o.x+o.width/2,3,o.z+o.depth/2))):spaceCameraBoxes());this.followCamera.resize(innerWidth,innerHeight);if(this.expedition.outside){this.evaCameraBefore={yaw:this.yaw,pitch:this.pitch};this.yaw=-1.4;this.pitch=.40;this.followCamera.update(this.position,.016,true,true);}else if(this.evaCameraBefore){this.yaw=this.evaCameraBefore.yaw;this.pitch=this.evaCameraBefore.pitch;this.evaCameraBefore=null;}}this.onExpeditionChange();};
     canvas.dataset.ready = 'true';
   }
+  private installDaylight(){
+    this.daySky=this.region==='space'?null:buildDaySky();
+    if(this.daySky)this.regionRoot.add(this.daySky);
+    configureFieldShadows(this.renderer,this.scene,this.regionRoot,this.region,this.lowQuality||this.resolutionScale<=.72);
+  }
+  setFieldDisplay(notes:import('../game/fieldNotes').FieldNotes){this.ambientView?.fieldDisplay?.(notes);}
   setLowQuality(low:boolean){
+    if(low!==this.lowQuality)configureFieldShadows(this.renderer,this.scene,this.regionRoot,this.region,low||this.resolutionScale<=.72);
     this.lowQuality=low;this.spaceView?.quality(low);
-    this.renderer.setPixelRatio(qualityPixelRatio(low,devicePixelRatio));
+    this.renderer.setPixelRatio(qualityPixelRatio(low,devicePixelRatio)*this.resolutionScale);
     this.canvas.dataset.quality=low?'low':'normal';
     this.canvas.dataset.pixelRatio=String(this.renderer.getPixelRatio());
   }
@@ -432,6 +467,10 @@ export class World {
     if (staticMesh) {
       geometry.translate(x, y, z);
       const c = new THREE.Color(color).getHex();
+      if (terrainSurface(c)) {
+        const pos=geometry.attributes.position, uv=geometry.attributes.uv;
+        for(let i=0;i<pos.count;i++) uv.setXY(i,pos.getX(i)/4,pos.getZ(i)/4);
+      }
       const bucket = this.staticGeometry.get(c) ?? [];
       bucket.push(geometry); this.staticGeometry.set(c, bucket);
       return;
@@ -440,9 +479,15 @@ export class World {
     mesh.position.set(x, y, z); parent.add(mesh); return mesh;
   }
   private flushStatic() {
+    const maps = new Map<string, THREE.Texture>();
     for (const [color, geometries] of this.staticGeometry) {
       const geometry = mergeGeometries(geometries);
-      this.regionRoot.add(new THREE.Mesh(geometry, environmentMaterial(color)));
+      const material=environmentMaterial(color), surface=terrainSurface(color);
+      if(surface){
+        const texture=maps.get(surface) ?? terrainPigment(surface);
+        maps.set(surface,texture);material.map=texture;
+      }
+      const mesh=new THREE.Mesh(geometry,material);mesh.name='land-static-batch';this.regionRoot.add(mesh);
       geometries.forEach(g => g.dispose());
     }
     this.staticGeometry.clear();
@@ -455,7 +500,7 @@ export class World {
     ctx.beginPath(); ctx.roundRect(4, 4, c.width-8, c.height-8, plantLabel?12:24); ctx.fill();
     ctx.fillStyle = building ? '#fff9e6' : '#244b42';
     ctx.font = '600 30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(text, c.width/2, c.height/2+1);
+    ctx.fillText(text, c.width/2, c.height/2+1, c.width-24);
     const texture = new THREE.CanvasTexture(c); texture.colorSpace = THREE.SRGBColorSpace;
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthTest: true, toneMapped: false }));
     sprite.position.set(x, y, z); const npcLabel=id==='cosmeticShop'||id==='nara'||id==='warga'||id==='ratri'||id==='sari'||id==='damar'||id==='lestari'||id==='bima';
@@ -504,11 +549,7 @@ export class World {
       } else this.label(place.id==='observatory'?'Observatorium':place.short, place.x, 2.1, place.z, place.id);
     }
     this.marketView=buildMarket(s);for(const o of [...marketObstacles, ...cellLabObstacles, healthBench, bodyControlBench])this.collisionBoxes.push(new THREE.Box3(new THREE.Vector3(o.x-o.width/2,townTableCamera.minY,o.z-o.depth/2),new THREE.Vector3(o.x+o.width/2,townTableCamera.maxY,o.z+o.depth/2)));
-    // Stylized distant hills, all local geometry.
-    for (let i = 0; i < 7; i++) {
-      const hill = new THREE.Mesh(new THREE.ConeGeometry(8 + i % 3, 9 + i % 4, 4), new THREE.MeshLambertMaterial({ color: i % 2 ? '#97b49a' : '#abc1a2' }));
-      hill.position.set(-35 + i * 12, 2, -33); s.add(hill);
-    }
+
   }
   setRegion(region: RegionId, fromGate = false) {
     if (this.region === region) return;
@@ -593,7 +634,7 @@ export class World {
     if(region==='garden') this.collisionBoxes.push(new THREE.Box3(new THREE.Vector3(-2.2,0,15.7),new THREE.Vector3(2.2,4.2,16.3)));
     if(fromGate&&region==='river'&&previous==='coast')this.boat.recover();
     if(region!=='town')this.ambientView=buildRegionalEnvironment(region==='space'?this.spaceInterior!:this.regionRoot,region);
-    this.flushStatic(); this.followCamera.setObstacles(this.collisionBoxes);if(region==='rimba')this.updateRimbaCamera();this.resetPosition();
+    this.flushStatic(); this.installDaylight(); this.followCamera.setObstacles(this.collisionBoxes);if(region==='rimba')this.updateRimbaCamera();this.resetPosition();
     if(fromGate && region === 'town') { this.position.set(previous==='workshop'?-15:previous==='rimba'?7:previous==='river'?-1:-14,0,previous==='workshop'?-3:previous==='rimba'?13:previous==='river'?-3:0); this.followCamera.update(this.position,.016,this.reducedMotion,true); }
     if(fromGate&&region==='town'&&previous==='space'){this.position.set(2,0,-8.4);this.followCamera.update(this.position,.016,this.reducedMotion,true);}
     if(fromGate&&region==='river'&&previous==='coast'){this.position.set(0,0,12);this.followCamera.update(this.position,.016,this.reducedMotion,true);}
@@ -621,6 +662,7 @@ export class World {
     const gauge=this.playerRig.tools.bucket.getObjectByName('bucket-fill-indicator')!;gauge.scale.y=Math.max(.01,p.bucket/4000);gauge.visible=p.bucket>0;
     const water=this.playerRig.tools.bucket.getObjectByName('bucket-water')!;water.visible=p.bucket>0;water.position.y=-.49+.36*p.bucket/4000;
     if(this.region==='rimba'&&opened)this.updateRimbaCamera();
+    if(this.daySky)this.daySky.material.uniforms.haze.value=this.region==='rimba'&&!p.report?0.30:0;
     const color=this.region==='space'?'#081426':this.region==='rimba'?(p.report?'#d3dfce':'#cbb59a'):'#d9e9e3';
     (this.scene.background as THREE.Color).set(color);(this.scene.fog as THREE.Fog).color.set(color);
     this.canvas.dataset.cartRepaired=String(p.repaired);this.canvas.dataset.cartWater=String(p.cart);this.canvas.dataset.bucketWater=String(p.bucket);
@@ -688,7 +730,7 @@ export class World {
     this.renderer.setSize(innerWidth, innerHeight);
   }
   private frame() {
-    const elapsed = this.clock.getDelta();
+    const elapsed = this.clock.getDelta();this.sampleResolution(elapsed);
     const dt = this.resetFrameTime ? 0 : movementDelta(elapsed);
     const cargoActive = this.cargo.aboard && !this.paused && !document.hidden && document.hasFocus();
     const cargoDt = cargoActive && this.cargoFrameActive && !this.resetFrameTime ? cargoFrameDelta(elapsed) : 0;
@@ -869,6 +911,10 @@ export class World {
       const maxPixels=plant?38:Math.min(174,innerWidth*.36);
       const width=Math.min(trailSign?5:plant?.65:['sari','damar','lestari','coastLestari'].includes(label.userData.place)?2:3.2,distance*2*Math.tan(this.camera.fov*Math.PI/360)*maxPixels/innerHeight);
       label.scale.set(width,width/(plant?2:512/96),1);
+    }
+    if(this.daySky)this.daySky.visible=!this.waterEnvironment.underwater&&!this.rov.active;
+    if(this.fieldMode)for(const label of this.regionLabels){
+      if(label.visible && label.userData.place!==nearest && !label.userData.rimbaTrailSign)label.visible=false;
     }
     if (this.greenhouseView) {
       this.greenhouseView.update(this.greenhouseVisual, this.reducedMotion, dt);

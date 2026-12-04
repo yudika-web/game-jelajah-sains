@@ -111,7 +111,7 @@ test('environment previews and 3D indicators persist across travel, tab closure 
   await page.screenshot({ path: info.outputPath('03-energi.jpg'), type: 'jpeg' });
 
   const after = await backup(page);
-  expect(after.version).toBe(39);
+  expect(after.version).toBe(40);
   expect(after.environment.runs.gardenWater).toMatchObject({ origin: 'class', initial: 250, history: [
     { action: 'baseline', minutes: 60, stored: 100 }, { action: 'intervene', minutes: 120, stored: 250 },
   ] });

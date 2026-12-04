@@ -1,5 +1,9 @@
 # Paket siap main Windows
 
+**Versi terbaru pada cabang ini** memuat Jelajah Bebas dan Atlas delapan wilayah. Unduh berkas, ekstrak seluruh ZIP, lalu buka folder `JS` dan jalankan `JALANKAN_JELAJAH_SAINS.bat`. Peluncur memerlukan Node.js 22.12 atau lebih baru. [Unduh ZIP Tahap 19](Jelajah-Sains-Tahap-19-Windows.zip?raw=true) · [Panduan bermain](../docs/field-stage-19-review.md)
+
+## Arsip M04
+
 Unduh **JS-Windows.zip** melalui tombol **Download raw**, lalu ekstrak seluruhnya ke folder pendek, misalnya `C:\Game`. Buka folder `JS` dan klik ganda `JALANKAN_JELAJAH_SAINS.bat`.
 
 Build produksi sudah disertakan. **Node.js >=22.12 masih diperlukan**; disarankan Node.js 24 LTS dari https://nodejs.org/. Pemain tidak memerlukan npm, Python, pemasangan dependensi atau build. Ini bukan EXE mandiri. Diagnostik tersedia melalui `DIAGNOSTIK_JELAJAH_SAINS.bat`.

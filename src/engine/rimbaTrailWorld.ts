@@ -39,7 +39,23 @@ export function buildRimbaTrails(env: EnvironmentKit) {
     env.box(width, 3.1, depth, guard ? '#c5bb92' : '#ad9770', x, 1.55, z);
     env.roof(x, 3.3, z, width, depth, guard ? '#557756' : '#647d87');
     env.box(1.16, 2.10, .12, '#5d654c', x, 1.05, z + depth / 2);
-    for (const dx of [-1.65, 1.65]) env.box(.92, .9, .12, '#a7c1b8', x + dx, 1.9, z + depth / 2);
+    const front=z+depth/2;
+    for(const dx of [-1.65,1.65]){
+      env.box(1.06,1.04,.13,'#596957',x+dx,1.87,front+.04);
+      env.box(.85,.80,.06,'#a7c7bf',x+dx,1.87,front+.14);
+      env.box(.07,.84,.06,'#f0d8a2',x+dx,1.87,front+.19);
+      env.box(.86,.07,.06,'#f0d8a2',x+dx,1.87,front+.19);
+      env.box(1.25,.13,.30,'#805d44',x+dx,1.35,front+.10);
+    }
+    for(const dx of [-width/2+.1,width/2-.1])env.box(.20,3.15,.24,'#755a43',x+dx,1.56,front);
+    env.box(width,.35,.22,'#897251',x,.18,front);
+    for(const dx of [-.64,.64])env.box(.15,2.23,.23,'#705c45',x+dx,1.12,front+.03);
+    env.box(1.48,.14,.24,'#ddc89c',x,2.24,front+.06);
+    env.box(.09,.19,.08,'#e4bc66',x+.37,1.03,front+.13);
+    for(let i=0;i<5;i++)env.box(.98,.045,.035,'#918369',x,.27+i*.34,front+.075);
+    env.sign(guard?'POS PENJAGA':'PONDOK RISET',x,2.69,front+.10,2.3);
+    for(const dx of [-width*.25,width*.25])for(let i=0;i<5;i++)
+      env.box(width/2+.15,.08,.065,'#a9b298',x+dx,3.81,z-depth*.45+depth*.22*i,0,0,-Math.sign(dx)*.35);
   }
 
   const { x, z, width, depth } = watchtower;

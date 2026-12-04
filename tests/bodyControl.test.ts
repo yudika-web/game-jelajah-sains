@@ -88,7 +88,7 @@ test('M15 earns a single combined award and round-trips v31 while retaining v30 
   expect(grants.map(grant => grant.missionId)).toEqual(['M15']);
   expect(reconcileCoins(economy, game, 'mission-completion').grants).toHaveLength(0);
   const backup = makeBackup({ ...game, economy });
-  expect(backup.version).toBe(39);
+  expect(backup.version).toBe(40);
   expect(importBackup(backup, initialGame()).game.M15).toEqual(p);
   const blank = makeBackup(initialGame());
   const { M15: omitted, ...missions } = blank.missions;

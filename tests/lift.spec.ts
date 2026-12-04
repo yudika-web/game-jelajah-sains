@@ -84,7 +84,7 @@ test('M10 compares two lifts, rejects stale readings and resumes the selected mo
   const download=page.waitForEvent('download');
   await tap(page,'export');
   const save=JSON.parse(readFileSync((await (await download).path())!,'utf8'));
-  expect(save.version).toBe(39);
+  expect(save.version).toBe(40);
   expect(save.missions.M10.records.ramp.workJ).toBe(120);
   expect(save.missions.M10.records.pulley.workJ).toBe(120);
   expect(save.missions.M10.records.ramp.trialId).toBeGreaterThan(save.missions.M10.records.pulley.trialId);

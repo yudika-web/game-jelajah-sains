@@ -49,7 +49,7 @@ test('S05 is independent of clock, reload, and other missions and keeps the firs
   const partial = record(record(accept('S05')));
   const backup = makeBackup({ ...initial, S05: partial, world: { region: 'garden', activeMission: 'S05' } });
   const resumed = importBackup(backup, initial).game;
-  expect(backup.version).toBe(39);
+  expect(backup.version).toBe(40);
   expect(resumed.S05).toEqual(partial);
   expect(resumed.world.activeMission).toBe('S05');
   expect(resumed.M14).toEqual(initial.M14);

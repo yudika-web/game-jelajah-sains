@@ -1,6 +1,6 @@
 # Status patch lanjutan Jelajah Sains
 
-Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjutan Misi dan Fitur**. Tahap 00–18 telah diterapkan pada rangkaian cabang pengembangan.
+Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjutan Misi dan Fitur**. Tahap 00–19 telah diterapkan pada rangkaian cabang pengembangan.
 
 | Tahap | Hasil |
 | --- | --- |
@@ -23,10 +23,10 @@ Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjut
 | 16 | Mode Kelas dan IFP Bersama. Pengaturan guru, giliran, jeda, kontrol, dan progres per sesi. [Panduan dan bukti](classroom-stage-16-review.md) |
 | 17 | Evaluasi 20 bab dan 14 episode, jawaban terkunci, riwayat perbaikan, rubrik, telaah guru, dan ekspor CSV. [Panduan dan bukti](assessment-stage-17-review.md) |
 | 18 | Pengumpulan hasil lewat LAN dengan QR lokal, sesi berkode, bukti penerimaan, pengiriman ulang, telaah, dan CSV guru. [Panduan dan bukti](lan-stage-18-review.md) |
+| 19 | Jelajah bebas di delapan wilayah, perawatan kebun, koleksi habitat, rak markas, pancing, materi 2D dan audio lokal. [Panduan dan perbandingan visual](field-stage-19-review.md) |
 
-## 2 tahap tersisa
+## 1 tahap tersisa
 
 | Tahap | Pekerjaan yang belum diterapkan |
 | --- | --- |
-| 19 | **Eksplorasi bebas dan aksesibilitas**. Kegiatan Kebun, jurnal habitat, markas, pemancingan, materi 2D, audio, audit visual dan kontrol. |
 | 20 | **Regresi dan paket final**. Audit 20 misi utama dan 24 misi sampingan, perangkat fisik, kinerja, kompatibilitas, panduan guru, dan ZIP rilis akhir. |

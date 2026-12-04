@@ -133,7 +133,7 @@ test('M11 restores the W05 beacon with muted evidence and resumes a mirror check
   await page.screenshot({ path: info.outputPath('04-jurnal.jpg'), type: 'jpeg' });
 
   const save = await exportGame(page);
-  expect(save.version).toBe(39);
+  expect(save.version).toBe(40);
   expect(save.missions.M11).toMatchObject({ periodSeconds: 1.5, sounds: { A: true, B: true },
     recordedAngle: -30, restored: true, completed: true, reward: 100 });
   expect(save.economy.ledger.map((row: { missionId: string }) => row.missionId)).toEqual(['M11']);

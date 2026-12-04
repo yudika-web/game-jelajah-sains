@@ -92,7 +92,7 @@ test('S01–S03 from their Kota stations preserve M02 and M09 progress', async (
   await done(page, 'S03');
   await expect(body(page)).toContainText('Sebagian besar zat gizi diserap');
   const backup = await saved(page);
-  expect(backup.version).toBe(39);
+  expect(backup.version).toBe(40);
   expect(backup.missions.M02.history).toEqual([]);
   expect(backup.missions.M09.history).toEqual([]);
   expect(backup.economy.ledger.map((row: { missionId: string }) => row.missionId)).toEqual(['S01', 'S02', 'S03']);
@@ -225,7 +225,7 @@ test('S07–S09 follow safe Rimba routes and save field evidence separately from
   await page.screenshot({ path: info.outputPath('02-petak-restorasi.jpg'), type: 'jpeg' });
 
   const backup = await saved(page);
-  expect(backup.version).toBe(39);
+  expect(backup.version).toBe(40);
   expect(backup.missions.M05.observations).toEqual({});
   expect(backup.missions.M06.observations).toEqual([]);
   expect(backup.economy.ledger.map((row: { missionId: string }) => row.missionId)).toEqual(['S08', 'S07', 'S09']);
@@ -386,7 +386,7 @@ test('S17–S18 require explicit instrument records after real free diving and M
   await done(page, 'S18');
   await page.screenshot({ path: info.outputPath('02-cahaya-tetap.jpg'), type: 'jpeg' });
   const after = await saved(page);
-  expect(after.version).toBe(39);
+  expect(after.version).toBe(40);
   expect(after.missions['M16-E1']).toEqual(prior.M16E1);
   expect(after.missions.S16).toEqual(prior.S16);
   expect(after.economy.ledger.filter((row: { missionId: string }) => ['S17', 'S18'].includes(row.missionId))
@@ -553,7 +553,7 @@ test('S22–S24 run from the station interior with independent controls, reading
   await page.screenshot({ path: info.outputPath('03-neraca-daya-stasiun.jpg'), type: 'jpeg' });
 
   const after = await saved(page);
-  expect(after.version).toBe(39);
+  expect(after.version).toBe(40);
   // Compare wire values: JSON serializes geometric -0 coordinates as 0.
   expect(after.missions.M07).toEqual(JSON.parse(JSON.stringify(prior.M07)));
   expect(after.missions['M17-E3']).toEqual(prior.M17E3);

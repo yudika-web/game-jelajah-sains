@@ -1,12 +1,12 @@
 import type { CameraDistance } from '../engine/cameraController';
-export interface Preferences { cameraDistance: CameraDistance; reducedMotion: boolean; lowQuality: boolean; }
+export interface Preferences { cameraDistance: CameraDistance; reducedMotion: boolean; lowQuality: boolean; music:boolean; effects:boolean; }
 const key = 'jelajah-sains.preferences.v1';
 export function loadPreferences(reducedMotion: boolean): Preferences {
-  const defaults: Preferences = { cameraDistance: 'normal', reducedMotion, lowQuality: false };
+  const defaults: Preferences = { cameraDistance: 'normal', reducedMotion, lowQuality: false, music:false, effects:true };
   try {
     const raw = JSON.parse(localStorage.getItem(key) ?? 'null');
     if (!raw || !['near', 'normal', 'far'].includes(raw.cameraDistance) || typeof raw.reducedMotion !== 'boolean' || typeof raw.lowQuality !== 'boolean') return defaults;
-    return raw;
+    return {...defaults,...raw,music:raw.music===true,effects:raw.effects!==false};
   } catch { return defaults; }
 }
 export function savePreferences(p: Preferences): boolean {

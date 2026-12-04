@@ -1,3 +1,4 @@
+import { coastalCanopies } from './fieldLandmarks';
 import { beaconOffsetZ, lighthousePlaces } from '../data/lighthouseContent';
 import {createSeaSurface} from './seaSurface';
 import {divePlaces} from '../data/diving';
@@ -33,10 +34,7 @@ export function buildCoastal({root,box:b,label,npc}:Builder){
  b(5,2.5,.18,'#b8a16c',-11,1.25,8);b(.18,2.5,4,'#a7b383',-13.4,1.25,10);b(.18,2.5,4,'#a7b383',-8.6,1.25,10);b(5.8,.22,4.8,'#597c70',-11,2.7,10);
  for(const x of [-13,-9])b(.15,2.3,.15,'#806b46',x,1.15,12);
  label('POS PESISIR',-11,3.1,10,undefined,true);npc(-7,8);
- for(const [x,z]of [[-15,-2],[-16,-13],[-5,-14]]){
-  b(.6,2.4,.6,'#856b4e',x,1.2,z);b(3,1.4,2.7,'#598d74',x,2.4,z);
-  for(const side of [-1,1]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.08,.14,1.9,5),new THREE.MeshLambertMaterial({color:'#8b7652'}));m.position.set(x+side*.4,.5,z);m.rotation.z=side*.5;root.add(m);}
- }
+ coastalCanopies(root);
  for(const [x,z]of [[-16,16],[-14,-15],[23,14],[23,-14]]){b(1.3,.5,.9,'#a4afa5',x,.2,z);b(.25,.5,.25,'#6e9a6c',x+.6,.25,z);}
  b(.6,.4,.6,'#ecd175',10,0,2);b(.10,.8,.10,'#f4ebca',10,.4,2);
  for(const d of Object.values(coastalDocks)){const ring=new THREE.Mesh(new THREE.RingGeometry(.5,.64,24),new THREE.MeshBasicMaterial({color:'#ffe5a3',side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.set(d.water.x,-.13,d.water.z);root.add(ring);}

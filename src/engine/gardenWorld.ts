@@ -92,7 +92,7 @@ export function buildGarden({root, box: b, label, npc}: Builder): GardenView {
   b(4.3,.5,.45,'#648564',0,3.4,16);
   label('KOTA SAINS →',0,4.1,16,'townGate',true);
   for (const [text,x,z] of [['PETAK A & B ↑',1.9,1.7],['← BUKU · TANDON →',1.9,5.5]] as const) {
-    b(.14,1.6,.14,'#92744e',x,.8,z); b(2.6,.6,.15,'#6d8b60',x,1.7,z); label(text,x,2.5,z,undefined,true);
+    b(.14,1.6,.14,'#92744e',x,.8,z); env.sign(text,x,1.64,z,2.32);
   }
   [[-14,-13],[-14,0],[-14,14],[14,-12],[14,-5],[14,6],[-4,-13],[6,-13]].forEach(([x,z],i)=>env.tree(x,z,i));
   const plants: { group: Group; index: number; seed: THREE.Mesh; stem: THREE.Mesh; leaves: THREE.Mesh[] }[] = [];

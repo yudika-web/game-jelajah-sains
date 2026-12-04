@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { schoolClock, buildFieldDisplay } from './fieldLandmarks';
+import { buildHinterland } from './landscape';
 import {EnvironmentKit} from './environmentKit';
 import {createCharacter} from './character';
 import {CharacterAnimator} from './characterAnimator';
@@ -7,6 +9,7 @@ import type {RegionId} from '../game/gameState';
 /** Decoration has no mission callbacks, inventory, reward or storage reference. */
 export function buildRegionalEnvironment(parent:THREE.Object3D,region:RegionId){
  const k=new EnvironmentKit(parent),sway:THREE.Object3D[]=[];
+ const groves=region==='space'?null:buildHinterland(k.root,region);
  if(region==='garden'){
   for(const [z,d]of [[-9,3],[-13,2]]){
    k.box(5,.24,d,'#936844',9,.16,z);k.box(4.75,.06,d-.24,'#684c34',9,.31,z);
@@ -61,6 +64,7 @@ export function buildRegionalEnvironment(parent:THREE.Object3D,region:RegionId){
  }
 
  if(region==='town'){
+  const clock=new EnvironmentKit(k.root);schoolClock(clock);clock.finishTinted();
   // Existing building footprints own these window boxes; keep the plaza and boutique entrance open.
   for(const x of [-11.5,-6.5]){k.box(1.5,.26,.42,'#ad885a',x,1.29,-5.76);for(let i=0;i<4;i++){k.rock(x-.5+i*.33,1.51,-5.70,.16,.20,.15,'#739b60',i);k.cylinder(.07,.07,'#d9b66d',x-.5+i*.33,1.74,-5.70);}}
   k.sign('PARA PENJELAJAH · JAGA JALUR TETAP LAPANG',-5,1.15,11.16,3.6);
@@ -77,13 +81,13 @@ export function buildRegionalEnvironment(parent:THREE.Object3D,region:RegionId){
   k.box(.7,1.1,.4,'#355774',-13.5,.64,4.55);k.box(.54,.32,.06,'#91c5d0',-13.5,1.12,4.78);k.box(.8,.09,.6,'#c5d5e0',-13.5,.90,4.6);
   for(const x of [-15.8,-10.2]){k.box(.12,.12,1.3,'#8bd2de',x,2.4,15.7);k.box(.08,.8,.08,'#6e99ac',x,1.95,16.3);}
  }
- k.finish();
+ k.finishTinted();
  const station=['garden','rimba','river','workshop','geopark','space'].includes(region)?ambientStation[region as keyof typeof ambientStation]:undefined;
  let actor:ReturnType<typeof createCharacter>|null=null,animator:CharacterAnimator|null=null;
  if(station){actor=createCharacter(station.kind);actor.root.name=`ambient-${region}`;actor.root.position.set(station.x,0,station.z);actor.root.rotation.y=station.yaw;actor.root.userData.decorative=true;k.root.add(actor.root);animator=new CharacterAnimator(actor,.9);animator.setPose(station.pose);animator.update(.2,0,true);if(region==='river')actor.tools.rod.visible=true;}
  let time=0;let cycle=-1;
- return {root:k.root,actor,frame(dt:number,active:boolean,reduced:boolean,low:boolean,player:THREE.Vector3){
-   k.optional.visible=!low;if(actor)actor.root.visible=!low;
+ return {root:k.root,actor,fieldDisplay:buildFieldDisplay(k.root,region),frame(dt:number,active:boolean,reduced:boolean,low:boolean,player:THREE.Vector3){
+   k.optional.visible=!low;if(groves)groves.visible=!low;if(actor)actor.root.visible=!low;
    if(!active||reduced||low)return;
    time+=Math.min(dt,.25);const next=Math.floor(time/3)%2;
    if(animator&&station&&next!==cycle){cycle=next;animator.setPose(next===0?station.pose:'none');}

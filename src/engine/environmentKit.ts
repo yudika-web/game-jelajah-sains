@@ -16,10 +16,23 @@ export class EnvironmentKit {
  liveBox(parent:THREE.Object3D,w:number,h:number,d:number,c:string,x:number,y:number,z:number){const m=new THREE.Mesh(this.cube,this.mat(c));m.scale.set(w,h,d);m.position.set(x,y,z);parent.add(m);return m;}
  roof(x:number,y:number,z:number,w:number,d:number,c:string){const slope=.35;for(const side of [-1,1])this.box(w/2+.25,.15,d+.45,c,x+side*w/4,y+.38,z,0,0,-side*slope);this.box(.13,.16,d+.50,'#e6d7b2',x,y+.82,z);}
  tree(x:number,z:number,i:number,palette=['#527653','#78965e']){
-  const h=2.3+(i%4)*.30;this.cylinder(.19,h,'#86684b',x,h/2-.05,z);
-  if(i%3===0){this.rock(x,h+.55,z,1.2,1.0,1.0,palette[0],i);this.rock(x+.25,h+1.3,z,.8,.75,.8,palette[1],i+2);}
-  else if(i%3===1){this.shape(new THREE.ConeGeometry(1.2,2.6,8),palette[0],x,h+.55,z);this.shape(new THREE.ConeGeometry(.85,1.7,8),palette[1],x,h+1.5,z);}
-  else{this.shape(new THREE.SphereGeometry(1,8,5),palette[0],x,h+.5,z,1.4,.65,1.2);this.rock(x-.15,h+1.0,z,.9,.60,.9,palette[1],i);}
+  const h=2.45+(i%4)*.30;
+  this.cylinder(.21,h,'#806548',x,h/2-.04,z);
+  for(let j=0;j<4;j++){
+   const a=i*1.91+j*2.4,dx=Math.cos(a),dz=Math.sin(a);
+   this.rock(x+dx*.19,.12,z+dz*.19,.28,.14,.24,'#806548',j);
+   const branch=new THREE.CylinderGeometry(.07,.13,.96,7);
+   branch.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(dx*.69,.73,dz*.69).normalize()));
+   this.shape(branch,'#806548',x+dx*.25,h-.38+j*.13,z+dz*.25);
+   const y=h+.13+j*.28,spread=i%3===1?.64:.91;
+   this.rock(x+dx*spread,y,z+dz*spread,1.02,.67,.93,palette[0],i+j);
+   this.rock(x+dx*spread,y+.38,z+dz*spread,.87,.48,.78,palette[1],i+j+1);
+  }
+  this.rock(x,h+1.32,z,.99,i%3===1?1.12:.64,.96,palette[1],i);
+  for(let j=0;j<6;j++){
+   const a=j*2.4+i;
+   this.shape(new THREE.ConeGeometry(.10,.32,3),palette[j%2],x+.36*Math.cos(a),.11,z+.36*Math.sin(a),1,1,1,.24,a,.35);
+  }
  }
  table(x:number,z:number,w=1.5,d=.65){this.box(w,.11,d,'#ad885a',x,.84,z);for(const dx of [-w*.38,w*.38])this.box(.10,.80,d*.8,'#765f44',x+dx,.40,z);}
  book(id:PlaceId,x:number,z:number,c:string,notes=false){const g=new THREE.Group();g.name=`object-${id}`;g.position.set(x,0,z);this.root.add(g);
@@ -32,6 +45,22 @@ export class EnvironmentKit {
   this.box(width,.34,.10,'#e9d7ac',x,y,z);
   if(typeof document==='undefined')return;
   const canvas=document.createElement('canvas');canvas.width=768;canvas.height=96;const ctx=canvas.getContext('2d')!;ctx.fillStyle='#e9d7ac';ctx.fillRect(0,0,768,96);ctx.fillStyle='#335c50';ctx.font='bold 34px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,384,48,740);const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(width-.04,.30),new THREE.MeshBasicMaterial({map}));m.position.set(x,y,z+.056);this.root.add(m);
+ }
+ finishTinted(){
+  const pieces:THREE.BufferGeometry[]=[];
+  for(const [hex,parts] of this.batches){
+   const color=new THREE.Color(hex);
+   for(const part of parts){
+    const array=new Float32Array(part.getAttribute('position').count*3);
+    for(let i=0;i<array.length;i+=3){array[i]=color.r;array[i+1]=color.g;array[i+2]=color.b;}
+    part.setAttribute('color',new THREE.BufferAttribute(array,3));pieces.push(part);
+   }
+  }
+  if(pieces.length){
+   const mesh=new THREE.Mesh(mergeGeometries(pieces),new THREE.MeshLambertMaterial({vertexColors:true}));
+   mesh.name='environment-batch';this.root.add(mesh);pieces.forEach(p=>p.dispose());
+  }
+  this.batches.clear();
  }
  finish(){for(const[c,parts]of this.batches){const m=new THREE.Mesh(mergeGeometries(parts),this.mat(c));m.name='environment-batch';this.root.add(m);parts.forEach(g=>g.dispose());}this.batches.clear();}
 }

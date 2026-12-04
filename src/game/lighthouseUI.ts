@@ -8,6 +8,7 @@ import {
 import type { PlaceId } from '../data/content';
 
 interface LighthouseContext {
+  effectsEnabled():boolean;
   get(): LighthouseProgress;
   send(event: LighthouseEvent, place?: PlaceId): string;
   open(title: string, html: string): void;
@@ -128,7 +129,7 @@ export function createLighthouseUI(ctx: LighthouseContext) {
     activeTone = undefined;
   }
   function listen(source: SoundId) {
-    if (!audioEnabled) return;
+    if (!audioEnabled || !ctx.effectsEnabled()) return;
     try {
       audio ??= new AudioContext();
       stopAudio();
@@ -210,8 +211,8 @@ export function createLighthouseUI(ctx: LighthouseContext) {
     const tabs = Object.entries(instruments).map(([id, label]) =>
       `<button id="m11-tab-${id}" class="secondary" aria-pressed="${id === active}">${label}</button>`).join('');
     const body = active === 'pendulum' ? pendulum(p) : active === 'sound' ? `<p>Bandingkan dua gelombang sinus pada skala waktu dan amplitudo yang sama. Amati grafik untuk mencatat keduanya.</p>
-      <label class="check-label"><input type="checkbox" id="m11-audio" ${audioEnabled ? 'checked' : ''}> Aktifkan audio</label>
-      <div class="lighthouse-sounds">${soundIds.map(id => soundCard(id, p, audioEnabled)).join('')}</div>
+      <label class="check-label"><input type="checkbox" id="m11-audio" ${ctx.effectsEnabled()?'':'disabled'} ${ctx.effectsEnabled()&&audioEnabled ? 'checked' : ''}> Aktifkan audio ${ctx.effectsEnabled()?'':'· efek dimatikan di Pengaturan'}</label>
+      <div class="lighthouse-sounds">${soundIds.map(id => soundCard(id, p, audioEnabled&&ctx.effectsEnabled())).join('')}</div>
       <p id="m11-tone-message" role="status"></p>` : mirror(p);
     show('Stasiun Uji Mercusuar', `<p>Model simulasi · ${lighthouseEvidenceCount(p)}/4 pengukuran tercatat.</p>
       <div class="lighthouse-actions" role="group" aria-label="Pilih alat">${tabs}</div>${body}
