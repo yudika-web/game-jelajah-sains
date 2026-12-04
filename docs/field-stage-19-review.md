@@ -46,3 +46,11 @@ Pengambilan sampel memakai Chromium Linux dengan SwiftShader, kanvas 1120 × 650
 | Antariksa | 83 | 50 |
 
 Di mesin ini resolusi adaptif mencapai faktor 0,55 pada Tahap 19. Kota memiliki waktu bingkai tertinggi, dengan persentil ke-95 sebesar 133 ms. Kelancaran pada GPU laptop, HP dan IFP fisik masih perlu diukur dalam Tahap 20.
+
+Warna tulisan dan latar papan petunjuk Kebun memiliki rasio kontras 5,30∶1 pada tekstur. Pilihan wilayah aktif dan biasa di Atlas memiliki rasio 7,66∶1 dan 7,91∶1. Pengukuran warna dasar ini melengkapi pemeriksaan keterbacaan dari kamera pemain.
+
+## Paket Windows/HTML
+
+[Unduh ZIP Tahap 19](../unduhan/Jelajah-Sains-Tahap-19-Windows.zip?raw=true). Ekstrak seluruhnya, buka folder `JS`, lalu jalankan `JALANKAN_JELAJAH_SAINS.bat` dengan Node.js 22.12 atau lebih baru.
+
+Paket berisi 34 entri. Pengujian launcher memeriksa CRC arsip, SHA-256 setiap berkas pada manifest, ekstraksi ke folder berspasi, dan server lokal tanpa dependensi proyek. SHA-256 ZIP adalah `728e93a101a2d82f2799005b5ae3f303c2b506ea71b30e14ca4c5e0dde72057c`.
