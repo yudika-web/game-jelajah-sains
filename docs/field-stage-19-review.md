@@ -53,4 +53,6 @@ Warna tulisan dan latar papan petunjuk Kebun memiliki rasio kontras 5,30∶1 pad
 
 [Unduh ZIP Tahap 19](../unduhan/Jelajah-Sains-Tahap-19-Windows.zip?raw=true). Ekstrak seluruhnya, buka folder `JS`, lalu jalankan `JALANKAN_JELAJAH_SAINS.bat` dengan Node.js 22.12 atau lebih baru.
 
-Paket berisi 34 entri. Pengujian launcher memeriksa CRC arsip, SHA-256 setiap berkas pada manifest, ekstraksi ke folder berspasi, dan server lokal tanpa dependensi proyek. SHA-256 ZIP adalah `728e93a101a2d82f2799005b5ae3f303c2b506ea71b30e14ca4c5e0dde72057c`.
+Paket berisi 34 entri. Pengujian launcher memeriksa CRC arsip, SHA-256 setiap berkas pada manifest, ekstraksi ke folder berspasi, dan server lokal tanpa dependensi proyek. SHA-256 ZIP adalah `37a718449ace21517e0b040805d536ea4c374f7cceb700de0fcf93cc537cb916`.
+
+Lima uji Chromium lulus dari ZIP yang sudah diekstrak. Uji mencakup perjalanan melalui gerbang Kota dan Kebun, pemulihan pilihan dan catatan setelah impor lama dan muat ulang, kontrol HP potret dan lanskap, navigasi keyboard, pembatalan sentuhan, suara mati, delapan bab tanpa WebGL, cadangan M14, serta pembatalan dan pemulihan pancing S13. Build produksi, 1.025 uji unit, dan 19 uji peluncur juga lulus.
