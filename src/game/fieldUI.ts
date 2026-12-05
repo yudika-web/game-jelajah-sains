@@ -35,7 +35,7 @@ export function createFieldUI(c:Context){
     if(local)destination=undefined;
     const route=path(here,selected);
     const buttons=Object.entries({...sites,[entry.place]:sites[entry.place]??entry.name}).map(([id,label])=>'<button class="secondary" data-field-go="'+id+'">'+label+'</button>').join('');
-    c.open('Atlas penjelajah',`<section class="field-atlas"><div class="atlas-photo" style="background-image:url(/atlas/${selected}.webp)"><div><small>${region.code}</small><h3>${region.name}</h3></div></div>
+    c.open('Atlas penjelajah',`<section class="field-atlas"><div class="atlas-photo" style="background-image:url(./atlas/${selected}.webp)"><div><small>${region.code}</small><h3>${region.name}</h3></div></div>
       <nav class="atlas-regions" aria-label="Pilih wilayah">${ordered.map(id=>'<button data-field-region="'+id+'" aria-pressed="'+(id===selected)+'">'+regions[id].name.split(' ·')[0]+'</button>').join('')}</nav>
       ${local?'<h3>Jelajahi dari sini</h3><div class="field-actions">'+buttons+'</div>':'<p class="field-route">'+route.map(id=>regions[id].name.split(' ·')[0]).join(' → ')+'</p>'+action('field-gate','Menuju keberangkatan ke '+regions[route[1]].name)}
       <footer>${action('field-local','Peta setempat')}${action('field-book','Koleksi habitat · '+c.notes().visited.length+'/8')}${action('field-leave','Kembali ke misi')}</footer></section>`,'EKSPLORASI BEBAS');

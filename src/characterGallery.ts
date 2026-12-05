@@ -8,7 +8,7 @@ import './characterGallery.css';
 import { playerVariant } from './engine/characterConfig';
 
 document.querySelector('#gallery')!.innerHTML = `
-  <header><a href="/">← Kembali ke Kota Sains</a><span>JELAJAH <b>SAINS</b></span><small>GALERI KARAKTER</small></header>
+  <header><a href="./">← Kembali ke Kota Sains</a><span>JELAJAH <b>SAINS</b></span><small>GALERI KARAKTER</small></header>
   <main>
     <div class="gallery-title"><div><p>KENALI PENJELAJAHMU</p><h1>Satu karakter. Tiga sudut pandang.</h1></div>
     <label>Karakter<select id="gallery-character"><option value="explorer">Siswa penjelajah</option><option value="explorerGirl">Siswi penjelajah</option><option value="nara">Bu Nara</option><option value="wira">Pak Wira</option><option value="sari">Bu Sari</option><option value="damar">Pak Damar</option><option value="lestari">Kak Lestari</option><option value="bima">Kak Bima</option><option value="raka">Kak Raka</option><option value="mira">Kak Mira · butik</option></select></label></div>
@@ -20,7 +20,7 @@ document.querySelector('#gallery')!.innerHTML = `
     <p class="gallery-note">Gunakan tombol untuk berganti antara tampilan seluruh tubuh dan detail wajah. Galeri tidak mengubah progres penyelidikan.</p>
   </main>`;
 
-document.querySelector<HTMLAnchorElement>('header a')!.href='/'+location.search;
+document.querySelector<HTMLAnchorElement>('header a')!.href='./'+location.search;
 const canvas = document.querySelector<HTMLCanvasElement>('#model-canvas')!;
 const stage = document.querySelector<HTMLElement>('#model-stage')!;
 const detailButton = document.querySelector<HTMLButtonElement>('#gallery-detail')!;

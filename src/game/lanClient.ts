@@ -6,7 +6,7 @@ class LANError extends Error {
 }
 
 async function request<T>(path:string, options:{token?:string; data?:unknown}={}): Promise<T> {
-  const response=await fetch('/api/kelas'+path,{
+  const response=await fetch('./api/kelas'+path,{
     cache:'no-store', method:options.data===undefined?'GET':'POST', signal:AbortSignal.timeout(8500), redirect:'error',
     headers:{
       ...(options.token ? {Authorization:'Bearer '+options.token} : {}),

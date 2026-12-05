@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { RegionId } from '../game/gameState';
 
 export function buildDaySky(){
-  const map=new THREE.TextureLoader().load('/assets/field-sky.webp');map.colorSpace=THREE.SRGBColorSpace;
+  const map=new THREE.TextureLoader().load('./assets/field-sky.webp');map.colorSpace=THREE.SRGBColorSpace;
   const material=new THREE.ShaderMaterial({
     uniforms:{dayMap:{value:map},haze:{value:0}},
     side:THREE.BackSide,depthWrite:false,

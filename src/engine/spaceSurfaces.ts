@@ -2,7 +2,7 @@ import * as THREE from 'three';
 /** Local equirectangular Natural Earth coastline + authored clouds/craters. No runtime web assets. */
 export function spaceTexture(file:string,fallback:[number,number,number]){
  if(typeof document==='undefined'){const t=new THREE.DataTexture(new Uint8Array([...fallback,255]),1,1);t.needsUpdate=true;return t;}
- const t=new THREE.TextureLoader().load(`/assets/space/${file}.png`);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=2;t.wrapS=THREE.RepeatWrapping;return t;
+ const t=new THREE.TextureLoader().load(`./assets/space/${file}.png`);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=2;t.wrapS=THREE.RepeatWrapping;return t;
 }
 const vertex=`varying vec3 nWorld;varying vec3 wPosition;varying vec2 vUv;void main(){vUv=uv;nWorld=normalize(mat3(modelMatrix)*normal);wPosition=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(wPosition,1.);}`;
 export function astronomicalMaterial(kind:'earth'|'moon',surface?:THREE.Texture,clouds?:THREE.Texture){
