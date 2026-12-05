@@ -92,3 +92,30 @@ Pengujian geometri memeriksa batas meja, tinggi, dan identitas objek pada permuk
 4. Buka `PENGEMBANGAN.md` di dalam ZIP untuk melihat prioritas sesudah rilis. [Daftar pengembangan](pengembangan-lanjutan.md)
 
 Build produksi berasal dari commit `dd67f4c13cede1ddb743aa7f78cfcc0df68e843b`. ZIP berisi 41 berkas, berukuran 1.135.635 byte dan memiliki SHA-256 `e94d883cd4e24c2eaff0879138ca6e5d2cfa3ba0d79abeb0c3e801cae327fa3c`. SHA setiap berkas tercantum di `JS/PAKET.json`.
+
+## Hasil pengujian
+
+Build produksi dan 1.032 tes unit lulus. Pada Node.js 22.12.0 dan 24.22.3, seluruh 19 tes peluncur lulus dengan opsi SQLite yang sama seperti peluncur Windows. Pemeriksaan meliputi CRC, hash isi, dan peluncuran dari folder ekstraksi dengan spasi dan karakter non-ASCII tanpa dependensi proyek.
+
+Pada ZIP rilis, **11 skenario Chromium lulus** dalam 12,7 menit. Pemain membandingkan gaya dan jarak M10, mengukur empat stasiun ROV M16, merancang dua intervensi M20, memperbaiki gerobak W03-LOG01 dan mengangkut dua muatan. Uji M12 mencakup klasifikasi dan pemisahan. Uji M17 memeriksa perakitan, pemutusan sumber, pergantian kabel dan respons lampu pada kontrol IFP serta laptop. Skenario luring mencakup EVA, selam, butik, saldo setelah pembelian dan muat ulang. Skenario LAN memakai peramban guru dan dua klien, memutus pengiriman, mengirim ulang ID yang sama, memeriksa tanda terima dan memulihkan rekap dari cadangan.
+
+Pada kandidat Tahap 20, uji tambahan menuntaskan M04 dengan kendaraan dan serah paket, enam pengamatan M05, percobaan M18, dua episode M19, serta pergantian kelompok Mode Kelas. Impor dua cadangan M05 v23 memulihkan progres parsial dan lengkap. Pada paket akhir, enam panel detail M12, M18 dan M19 diperiksa kembali dari Peta dengan permintaan jaringan luar diblokir. Tiga uji awal LAN, EVA dan selam melewati batas waktu ketika dua proses Chromium berbagi CPU. Ketiganya lulus saat pengulangan berurutan pada ZIP rilis.
+
+## Performa dunia
+
+Chromium 156 memakai SwiftShader pada Linux cloud dengan kuota empat CPU, jendela 1024 × 640 piksel CSS dan skala perangkat 1,25. Pengukuran dilakukan ketika karakter diam di titik masuk setiap wilayah. Sesudah 20 bingkai pemanasan, 90 selang antarpanggilan `requestAnimationFrame` menghasilkan angka berikut. P95 menyatakan ambang waktu yang mencakup 95% selang terukur.
+
+| Wilayah | Kualitas | Median (ms) | P95 (ms) |
+| --- | --- | ---: | ---: |
+| Kota | Normal | 83,4 | 150,0 |
+| Bengkel | Normal | 83,3 | 100,1 |
+| Bengkel | Rendah | 66,6 | 83,3 |
+| Kebun | Normal | 83,3 | 166,8 |
+| Kebun | Rendah | 66,6 | 83,3 |
+| Sungai | Normal | 66,7 | 100,0 |
+| Pesisir | Normal | 66,6 | 83,4 |
+| Rimba | Normal | 66,7 | 100,0 |
+| Geopark | Normal | 66,7 | 83,4 |
+| Antariksa | Normal | 66,7 | 116,6 |
+
+Perender perangkat lunak ini berada di bawah 30 bingkai/detik di semua titik ukur. Performa GPU perangkat sasaran, kelancaran saat melintasi wilayah, keterbacaan dari bangku belakang, peluncuran dengan klik ganda di Windows fisik, dan pengiriman pada Wi-Fi sekolah masih perlu diuji langsung. [Prioritas dan kriteria pilot](pengembangan-lanjutan.md)

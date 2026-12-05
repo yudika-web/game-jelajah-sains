@@ -17,7 +17,7 @@
     "start": "node --experimental-sqlite scripts/local/launch.mjs",
     "prepare:local": "node scripts/local/prepare.mjs",
     "diagnose:local": "node scripts/local/diagnose.mjs",
-    "test:launcher": "node --test tests/local-launcher/*.test.mjs"
+    "test:launcher": "node --experimental-sqlite --test tests/local-launcher/*.test.mjs"
   },
   "dependencies": {
     "qrcode-generator": "2.0.4",
