@@ -1,5 +1,7 @@
 # Jelajah Sains
 
+**Tahap 20 siap dimainkan.** Ekstrak ZIP, buka folder `JS`, lalu klik dua kali `JALANKAN_JELAJAH_SAINS.bat` pada Windows dengan Node.js 22.12 atau lebih baru. Di Bengkel dan Kebun, buka **Lihat detail alat** pada meja M12, M18, atau M19. [Unduh ZIP Windows/HTML](https://github.com/yudika-web/game-jelajah-sains/releases/download/tahap-20/Jelajah-Sains-Tahap-20-Windows.zip) · [Audit 44 misi](docs/tahap-20.md) · [Pengembangan lanjutan](docs/pengembangan-lanjutan.md)
+
 **Jelajah bebas.** Dari kartu misi, pilih **Jelajah bebas**. Pilih wilayah di Atlas untuk melihat rute lewat gerbang atau dermaga. Di Kebun, pemain dapat menanam, merawat hewan, serta mengolah kompos. Pengamatan habitat masuk ke Jurnal dan dapat dibawa dalam cadangan v40. [Panduan dan gambar permainan](docs/field-stage-19-review.md)
 
 **Pengumpulan hasil lewat LAN.** Pada laptop peluncur buka **Kelas → Panel Guru LAN**, masuk dengan kunci di jendela peluncur, lalu buat sesi dan tampilkan QR. Kelompok menyimpan jawaban di browser sebelum mengirim ke guru. [Panduan LAN dan pemulihan](docs/lan-stage-18-review.md)
@@ -8,7 +10,7 @@
 
 **Mode Kelas dan IFP Bersama.** Buka **Kelas** untuk memilih bab atau episode, menyiapkan kelompok, mengatur giliran, dan melanjutkan sesi di perangkat yang sama. [Panduan dan bukti](docs/classroom-stage-16-review.md) · [Status patch lanjutan](docs/patch-status.md).
 
-**Paket siap main Tahap 19.** Ekstrak ZIP ke folder pendek, buka folder `JS`, lalu jalankan `JALANKAN_JELAJAH_SAINS.bat` dengan Node.js 22.12 atau lebih baru. [Unduh paket Windows/HTML](unduhan/Jelajah-Sains-Tahap-19-Windows.zip) · [Arsip Tahap 18](unduhan/Jelajah-Sains-Tahap-18-Windows.zip)
+
 
 **S22–S24 · Misi sampingan Antariksa.** Atur pencahayaan dan rotasi, cocokkan fase Bulan dari Bumi, lalu layani stasiun dengan panel dan baterai. [Panduan dan bukti](docs/side-lessons-stage-15-review.md) · [Status patch lanjutan](docs/patch-status.md).
 

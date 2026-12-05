@@ -1,6 +1,6 @@
 # Paket siap main Windows
 
-**Versi terbaru pada cabang ini** memuat Jelajah Bebas dan Atlas delapan wilayah. Unduh berkas, ekstrak seluruh ZIP, lalu buka folder `JS` dan jalankan `JALANKAN_JELAJAH_SAINS.bat`. Peluncur memerlukan Node.js 22.12 atau lebih baru. [Unduh ZIP Tahap 19](Jelajah-Sains-Tahap-19-Windows.zip?raw=true) · [Panduan bermain](../docs/field-stage-19-review.md)
+**Tahap 20** memuat delapan wilayah, 44 misi dan enam alat eksperimen dengan tampilan rinci. Ekstrak ZIP lalu jalankan peluncur dalam folder `JS` dengan Node.js 22.12 atau lebih baru. [Unduh ZIP Tahap 20](https://github.com/yudika-web/game-jelajah-sains/releases/download/tahap-20/Jelajah-Sains-Tahap-20-Windows.zip) · [Panduan dan audit](../docs/tahap-20.md)
 
 ## Arsip M04
 
