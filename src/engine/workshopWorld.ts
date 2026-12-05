@@ -1,3 +1,4 @@
+import {addLiftDisplay, addCircuitDisplay} from './workshopInstruments';
 import {addExperimentBench, isExperimentBench} from './experimentBenches';
 import { liftBench } from '../data/liftContent';
 import {EnvironmentKit} from './environmentKit';
@@ -44,11 +45,7 @@ export function buildWorkshop({root,box:b,label,npc}:Builder):WorkshopView {
     const {x,z,width,depth}=liftBench;
     b(width,.14,depth,'#ac9069',x,.84,z);
     for(const side of [-1.55,1.55])b(.12,.76,.12,'#7f7057',x+side,.39,z);
-    k.box(1.28,.08,.42,'#c7ae73',x-.95,1.08,z,0,0,.24);
-    for(const side of [.17,1.43])b(.07,.70,.08,'#618982',x+side,1.26,z);
-    b(1.38,.07,.13,'#618982',x+.80,1.61,z);
-    k.cylinder(.13,.052,'#b9a06b',x+.80,1.44,z,Math.PI/2);
-    b(.32,.27,.30,'#759da0',x+.80,1.05,z);
+    addLiftDisplay(root);
    }else if(p.id!=='circuitBoard'&&p.id!=='energySupplyModel'){
     b(1.5,.13,.65,'#ac9069',p.x,.84,p.z-.7);for(const dx of [-.55,.55])b(.12,.8,.12,'#7f7057',p.x+dx,.4,p.z-.7);
     if(p.id==='circuitBook'||p.id==='faultNotes'||p.id==='liftBook'||p.id==='separationBook'||p.id==='corrosionBook'){b(.6,.1,.44,p.color,p.x,.98,p.z-.7);b(.50,.05,.4,'#fff0cb',p.x,1.05,p.z-.7);}
@@ -64,10 +61,10 @@ export function buildWorkshop({root,box:b,label,npc}:Builder):WorkshopView {
     }
     if(isExperimentBench(p.id)) addExperimentBench(root,p.id,p.x,.905,p.z-.7);
     if(p.id==='componentRack'){b(1.5,1.8,.28,'#9c7d55',p.x,1.4,p.z-.8);for(const y of [1,1.5,2])b(1.5,.1,.6,'#d7bb83',p.x,y,p.z-.65);for(const x of [-.4,0,.4])b(.12,.08,.4,'#d6ac4d',p.x+x,1.6,p.z-.6);}
-    if(p.id==='circuitSource'){b(.65,.45,.4,'#b69a53',p.x,1.13,p.z-.7);label('3 V DC',p.x,1.65,p.z-.7,p.id);}
-    if(p.id==='circuitSwitch')b(.65,.14,.35,'#587b7b',p.x,.98,p.z-.7);
-    if(p.id==='inspectionBench'){b(.65,.18,.4,'#7d7891',p.x,1,p.z-.7);b(.35,.12,.22,'#d7d9cb',p.x+.4,1.15,p.z-.7);}
-    if(p.id==='circuitWire'){b(.48,.06,.1,'#9e7850',p.x-.4,1,p.z-.7);b(.48,.06,.1,'#9e7850',p.x+.4,1,p.z-.7);}
+    if(p.id==='circuitSource'||p.id==='circuitSwitch'||p.id==='inspectionBench'||p.id==='circuitWire'){
+     addCircuitDisplay(root,p.id,p.x,p.z-.7);
+     if(p.id==='circuitSource')label('3 V DC',p.x,1.65,p.z-.7,p.id);
+    }
    }
    label(p.short,p.x,p.id==='componentRack'?3.2:p.id==='researchLamp'?3.3:2.5,p.z,p.id);
   }
@@ -78,7 +75,12 @@ export function buildWorkshop({root,box:b,label,npc}:Builder):WorkshopView {
  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.25,10,7),new THREE.MeshLambertMaterial({color:'#ccc7a4',emissive:'#000000'}));bulb.name='research-post-bulb';bulb.position.set(10,2.2,-7.7);bulb.userData.place='researchLamp';root.add(bulb);
  const glow=new THREE.Mesh(new THREE.SphereGeometry(.52,10,7),new THREE.MeshBasicMaterial({color:'#ffe48b',transparent:true,opacity:.16,depthWrite:false}));glow.name='research-post-glow';glow.position.copy(bulb.position);glow.visible=false;root.add(glow);
  // Cable replacement also appears at the inspected physical break, matching the board slot.
- const fieldWire=mesh(.34,.10,.14,'#dba449',7,1.02,-3.7);fieldWire.visible=false;
+ const fieldWire=mesh(.34,.075,.08,'#dba449',7,1.02,-3.7);fieldWire.visible=false;fieldWire.userData.place='circuitWire';
+ const switchPivot=new THREE.Group();
+ switchPivot.position.set(2.79,1.083,-3.7);switchPivot.name='field-switch';root.add(switchPivot);
+ const blade=k.liveBox(switchPivot,.42,.034,.06,'#c19c62',.21,0,0);
+ k.liveBox(blade,.25,1.5,1.5,'#54686a',.22,1,0);
+ switchPivot.traverse(n=>{n.userData.place='circuitSwitch';});
  k.finish();
- return{update(p){const state=evaluateCircuit(p);replacement.visible=fieldWire.visible=p.repaired;plug.visible=p.sourceConnected;switchLever.rotation.y=p.switchClosed?0:.8;bulb.material.color.set(state.lampOn?'#fff2aa':'#ccc7a4');bulb.material.emissive.set(state.lampOn?'#e9b63c':'#000000');glow.visible=state.lampOn;boardBulb.material.color.copy(bulb.material.color);boardBulb.material.emissive.copy(bulb.material.emissive);root.userData.lampOn=state.lampOn;}};
+ return{update(p){const state=evaluateCircuit(p);replacement.visible=fieldWire.visible=p.repaired;plug.visible=p.sourceConnected;switchLever.rotation.y=p.switchClosed?0:.8;switchPivot.rotation.z=p.switchClosed?0:.62;bulb.material.color.set(state.lampOn?'#fff2aa':'#ccc7a4');bulb.material.emissive.set(state.lampOn?'#e9b63c':'#000000');glow.visible=state.lampOn;boardBulb.material.color.copy(bulb.material.color);boardBulb.material.emissive.copy(bulb.material.emissive);root.userData.lampOn=state.lampOn;}};
 }

@@ -34,13 +34,27 @@ describe('M17-E1 circuit model and evidence',()=>{
 });
 describe('W06 navigation and backup compatibility',()=>{
  it('routes between every interaction approach using W06 obstacles',()=>{const approaches=[regions.workshop.spawn,...workshopPlaces.map(p=>({x:p.x,z:p.z+1.4}))];for(const a of approaches)for(const b of approaches){expect(walkable(b,workshopNavigation)).toBe(true);const route=findPath(a,b,workshopNavigation);expect(route.length,`${JSON.stringify(a)} -> ${JSON.stringify(b)}`).toBeGreaterThan(0);expect(route.every(p=>walkable(p,workshopNavigation))).toBe(true);}for(const p of workshopPlaces)expect(regionOf(p.id)).toBe('workshop');});
+ it('keeps each field instrument inside its own tabletop and attaches the place to its visible mesh',()=>{
+  const root=new THREE.Group();buildWorkshop({root,box:()=>{},label:()=>{},npc:()=>{}});
+  for(const id of ['liftBench','circuitSource','circuitSwitch','circuitWire','inspectionBench']){
+   const group=root.getObjectByName(id)!;
+   const bounds=new THREE.Box3().setFromObject(group);
+   const bench=id==='liftBench'?{halfWidth:1.9,halfDepth:.56}:{halfWidth:.75,halfDepth:.325};
+   expect(bounds.min.x).toBeGreaterThanOrEqual(group.position.x-bench.halfWidth);
+   expect(bounds.max.x).toBeLessThanOrEqual(group.position.x+bench.halfWidth);
+   expect(bounds.min.z).toBeGreaterThanOrEqual(group.position.z-bench.halfDepth);
+   expect(bounds.max.z).toBeLessThanOrEqual(group.position.z+bench.halfDepth);
+   expect(bounds.min.y).toBeGreaterThanOrEqual(group.position.y-.001);
+   expect(group.getObjectByName('environment-batch')!.userData.place).toBe(id);
+  }
+ });
  it('actual lamp materials and replacement mesh track the same circuit without adding scene objects per update',()=>{
   const root=new THREE.Group(),view=buildWorkshop({root,box:()=>{},label:()=>{},npc:()=>{}}),count=root.children.length;
   const post=root.getObjectByName('research-post-bulb') as THREE.Mesh<THREE.BufferGeometry,THREE.MeshLambertMaterial>;
   const board=root.getObjectByName('circuit-board-bulb') as THREE.Mesh<THREE.BufferGeometry,THREE.MeshLambertMaterial>;
   const on=repairedWorkshop(),off=workshopAct(on,{type:'switch',closed:false});
   for(const p of [initialWorkshop(),on,off,workshopAct(on,{type:'isolate'}),on]){
-   view.update(p);expect(post.material.emissive.getHex()!==0).toBe(evaluateCircuit(p).lampOn);expect(board.material.emissive.getHex()).toBe(post.material.emissive.getHex());expect(root.getObjectByName('research-post-glow')!.visible).toBe(evaluateCircuit(p).lampOn);expect(root.getObjectByName('replacement-wire')!.visible).toBe(p.repaired);expect(root.children).toHaveLength(count);
+   view.update(p);expect(root.getObjectByName('field-switch')!.rotation.z===0).toBe(p.switchClosed);expect(post.material.emissive.getHex()!==0).toBe(evaluateCircuit(p).lampOn);expect(board.material.emissive.getHex()).toBe(post.material.emissive.getHex());expect(root.getObjectByName('research-post-glow')!.visible).toBe(evaluateCircuit(p).lampOn);expect(root.getObjectByName('replacement-wire')!.visible).toBe(p.repaired);expect(root.children).toHaveLength(count);
   }
  });
  it('Kak Bima uses the same six-block rig and a measured 1.72 unit silhouette',()=>{const rig=createCharacter('bima','bima'),bounds=characterBodyBounds(rig);expect(rig.core).toHaveLength(6);expect(bounds.max.y-bounds.min.y).toBeCloseTo(1.72);expect(rig.root.getObjectByName('technician-helmet')).toBeTruthy();rig.root.traverse(n=>expect(n.userData.place).toBe('bima'));});
