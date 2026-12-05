@@ -1,3 +1,4 @@
+import {addExperimentBench, isExperimentBench} from './experimentBenches';
 import { sideGardenPlaces } from '../data/sideLessons';
 import {isGreenhousePlace} from '../data/greenhouseRegion';
 import {EnvironmentKit} from './environmentKit';
@@ -131,12 +132,7 @@ export function buildGarden({root, box: b, label, npc}: Builder): GardenView {
     if(p.id==='seedsBook'){env.book(p.id,p.x,z,p.color);continue;}
     env.box(1.5,.12,.7,'#aa8155',p.x,top-.06,z);
     for(const dx of [-.58,.58])env.box(.13,top-.12,.2,'#886a4b',p.x+dx,(top-.12)/2,z);
-    if(p.id==='inheritanceBench'){
-      env.box(.9,.07,.5,'#f3e7bf',p.x,top+.04,z);
-      for(const [i,color] of ['#8666a1','#f3e7bf','#8666a1'].entries())env.box(.14,.13,.14,color,p.x+(i-1)*.31,top+.13,z);
-    }else{
-      for(const dx of [-.26,.26])env.cylinder(.19,.24,'#cead72',p.x+dx,top+.13,z);
-    }
+    if(isExperimentBench(p.id)) addExperimentBench(root,p.id,p.x,top,z);
   }
   buildLessonStations(env);
   env.finish();

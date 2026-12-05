@@ -1,3 +1,4 @@
+import { experimentDetail } from './experimentDetail';
 import {
   particleIds, particleKinds, particleSamples, separationMethodIds, separationMethods, separationSampleIds,
   separationSamples, type ParticleId, type ParticleKind, type SeparationSample,
@@ -83,7 +84,7 @@ export function createSeparationUI(ctx: Context) {
     if (el) el.onclick = action;
   }
   function show(title: string, html: string) {
-    ctx.open(title, `<div class="separation-panel">${html}<p id="m12-feedback" class="lab-message" role="status"></p></div>`);
+    ctx.open(title, `<div class="separation-panel">${experimentDetail(title)}${html}<p id="m12-feedback" class="lab-message" role="status"></p></div>`);
   }
   function apply(event: SeparationEvent, render: () => void, place?: PlaceId, nextFocus?: string) {
     const before = ctx.get();

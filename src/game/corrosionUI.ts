@@ -1,3 +1,4 @@
+import { experimentDetail } from './experimentDetail';
 import type { PlaceId } from '../data/content';
 import { corrosionDays, corrosionFactors, factorLabels, referenceCoupon, type CorrosionFactor, type CouponSetup } from '../data/corrosionContent';
 import { comparisonCoupon, corrosionCount, rustCoverage, rustRate, type CorrosionEvent, type CorrosionProgress } from './corrosionMission';
@@ -83,7 +84,7 @@ export function createCorrosionUI(ctx: Context) {
     if (el) el.onsubmit = event => { event.preventDefault(); action(new FormData(el)); };
   }
   function show(title: string, content: string) {
-    ctx.open(title, `<div class="m18-panel">${content}<p id="m18-feedback" class="lab-message" role="status"></p></div>`);
+    ctx.open(title, `<div class="m18-panel">${experimentDetail(title)}${content}<p id="m18-feedback" class="lab-message" role="status"></p></div>`);
   }
   function apply(event: CorrosionEvent, render: () => void, place?: PlaceId, nextFocus?: string) {
     const p = ctx.get();

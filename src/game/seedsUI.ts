@@ -1,3 +1,4 @@
+import { experimentDetail } from './experimentDetail';
 import type { PlaceId } from '../data/content';
 import {
   comparatorIds, comparatorLabels, fermentationInterval, genotypes, seedsPerRound, seedsSteps,
@@ -120,7 +121,7 @@ export function createSeedsUI(ctx: Context) {
     };
   }
   function show(title: string, content: string) {
-    ctx.open(title, `<div class="m19-panel">${content}<p id="m19-feedback" class="lab-message" role="status"></p></div>`);
+    ctx.open(title, `<div class="m19-panel">${experimentDetail(title)}${content}<p id="m19-feedback" class="lab-message" role="status"></p></div>`);
   }
   function apply(event: SeedsEvent, render: () => void, place: PlaceId, nextFocus?: string) {
     const before = ctx.get();
