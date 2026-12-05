@@ -25,6 +25,7 @@ def package(output):
                 raise RuntimeError('Symlink not allowed: ' + str(file))
             files['dist/' + file.relative_to(ROOT / 'dist').as_posix()] = file.read_bytes()
     files['package.json'] = b'{"name":"jelajah-sains-ready","private":true,"type":"module","engines":{"node":">=22.12.0"}}\n'
+    files['PENGEMBANGAN.md'] = (ROOT / 'docs' / 'pengembangan-lanjutan.md').read_bytes()
     files['BACA_DULU.txt'] = (
         'JELAJAH SAINS - PAKET SIAP MAIN\r\n\r\n'
         '1. Ekstrak seluruh ZIP ke folder pendek, misalnya C:\\Game.\r\n'
@@ -34,6 +35,9 @@ def package(output):
         '   Build sudah disertakan: tidak perlu npm ci, build atau persiapan.\r\n'
         '4. Biarkan jendela server terbuka selama bermain. Ctrl+C menghentikannya.\r\n'
         '   Jika bermasalah, buka DIAGNOSTIK_JELAJAH_SAINS.bat.\r\n\r\n'
+        'Di Bengkel, pilih M12 atau M18. Di Kebun, pilih M19. Dekati meja lalu pilih\r\n'
+        'Lihat detail alat untuk memeriksa gambar. Jalankan uji untuk memperoleh data.\r\n'
+        'Catat hasil di Jurnal. Prioritas setelah rilis ada di PENGEMBANGAN.md.\r\n\r\n'
         'Pengumpulan kelas opsional: buka http://localhost:5173/#guru dan masukkan\r\n'
         'kunci dari jendela peluncur. Buat sesi, lalu pilih alamat dan tampilkan QR.\r\n'
         'Bagikan QR dan kode sesi kepada kelompok pada jaringan sekolah yang sama.\r\n\r\n'
