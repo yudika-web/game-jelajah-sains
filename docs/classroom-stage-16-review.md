@@ -1,6 +1,6 @@
 # Mode Kelas dan IFP Bersama
 
-Ekstrak paket ke folder pendek, misalnya `C:\Game`, dan buka `JS/JALANKAN_JELAJAH_SAINS.bat`. Paket menyertakan build HTML dan membutuhkan Node.js 22.12 atau lebih baru. [Paket siap main Tahap 20](https://github.com/yudika-web/game-jelajah-sains/releases/download/tahap-20/Jelajah-Sains-Tahap-20-Windows.zip)
+Ekstrak paket ke folder pendek, misalnya `C:\Game`, dan buka `JS/JALANKAN_JELAJAH_SAINS.bat`. Paket menyertakan build HTML dan membutuhkan Node.js 22.12 atau lebih baru. [Paket siap main Tahap 20](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/2617e512bc0144675c77dc7f4b81688ba4e54d5b/unduhan/Jelajah-Sains-Tahap-20-Windows.zip)
 
 1. Buka **Mode Kelas** pada layar awal atau tombol **Kelas** di dalam permainan. Pilih **Siapkan sesi baru**.
 2. Pilih kelas VII, VIII, atau IX. Isi kode kelompok, lalu pilih bab atau episode. Guru dapat mengizinkan misi sampingan tambahan dan memberi target waktu 1–180 menit.
