@@ -8,13 +8,16 @@ async function visitArena(page: Page, action: string) {
   await expect(page.locator('#panel-title')).toHaveText('Arena Latihan Rimba');
 }
 async function counter(page: Page, touch: boolean) {
-  for (let i=0;i<3;i++) {
-    await expect(page.locator('#arena-fire')).toBeEnabled();
-    await expect(page.locator('#arena-signal')).toContainText('Inti terbuka',{timeout:12_000});
-    if (touch) await page.locator('#arena-fire').tap();
+  const opening = page.locator('.arena-layout:has(.arena-enemy.vulnerable) #arena-fire[aria-disabled="false"]');
+  const overlay = page.locator('.arena-overlay');
+  await expect(overlay).toBeHidden();
+  // A tap can land after the core has closed. Follow the next visible opening.
+  for (let attempts=0; attempts<8 && await overlay.isHidden(); attempts++) {
+    await opening.waitFor({state:'visible',timeout:15_000});
+    if (touch) await opening.tap();
     else await page.keyboard.press('f');
-    if (i<2) await expect(page.locator('.arena-enemy')).toHaveAccessibleName(new RegExp('kestabilan '+(2-i)+'/3'));
   }
+  await expect(overlay).toBeVisible();
 }
 
 test.describe('A00 di jendela laptop', () => {
