@@ -1,3 +1,4 @@
+import { parseExpedition } from './trainingArena';
 import { parseFieldNotes } from './fieldNotes';
 import { parseEnvironment } from './environmentSimulation';
 import {validateOwnedAppearance} from './appearance';
@@ -22,13 +23,14 @@ const open=()=>new Promise<IDBDatabase>((resolve,reject)=>{
  request.onerror=()=>reject(request.error);
  request.onblocked=()=>{blocked=true;reject(Error('Tutup tab permainan versi lama, lalu muat ulang. Penyimpanan dan progres tidak dihapus.'));};
 });
-const keys=[...Object.keys(missionRecords),'appearance','world','environment','fieldNotes','economy','save-meta'];
+const keys=[...Object.keys(missionRecords),'appearance','world','environment','fieldNotes','expedition','economy','save-meta'];
 const historyKey=(profile:string)=>`economy-history:${profile}`;
 function decode(values:Record<string,unknown>,owned:readonly string[]=[]):GameState {
  const game=initialGame();
  for(const [id,record] of Object.entries(missionRecords))if(values[id]!==undefined)
   (game as unknown as Record<string,unknown>)[record.property]=record.parse(values[id]);
  if(values.appearance!=null)game.appearance=validateOwnedAppearance(values.appearance,owned);
+ if(values.expedition!==undefined)game.expedition=parseExpedition(values.expedition);
  if(values.fieldNotes!==undefined)game.fieldNotes=parseFieldNotes(values.fieldNotes,owned);
  if(values.environment!==undefined)game.environment=parseEnvironment(values.environment);
  if(values.world!==undefined)game.world=parseTravel(values.world);
@@ -92,6 +94,7 @@ export async function saveGame(game:GameState,options:{importing?:boolean;replac
   const appearance=personal?validateOwnedAppearance(personal,economy.owned):null;
   const revision=meta.revision+1;if(!Number.isSafeInteger(revision))throw Error('Batas revisi penyimpanan tercapai.');
   for(const [key,value] of entries)store.put(value,key);
+  store.put(parseExpedition(game.expedition),'expedition');
   store.put(appearance,'appearance');store.put(world,'world');store.put(environment,'environment');store.put(parseFieldNotes(game.fieldNotes,economy.owned),'fieldNotes');store.put(economy,'economy');
   if(latest.profileId!==economy.profileId)store.put(latest,historyKey(latest.profileId));
   store.put(economy,historyKey(economy.profileId));

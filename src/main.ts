@@ -1,3 +1,5 @@
+import { mountTrainingArena } from './game/trainingArenaUI';
+import { advanceExpedition, initialExpedition } from './game/trainingArena';
 import { openMissionCenter } from './game/missionCenter';
 import { showChapterReader } from './game/chapterReader';
 import { createFieldAudio } from './game/fieldAudio';
@@ -235,6 +237,8 @@ let separation = initialSeparation();
 let bodyControl = initialBodyControl();
 let corrosion = initialCorrosion();
 let seeds = initialSeeds();
+let expedition = initialExpedition();
+let disposeArena: (() => void) | undefined;
 let fieldNotes=initialFieldNotes();
 let fieldMode=false;
 let environment = initialEnvironment();
@@ -296,9 +300,9 @@ function toast(message: string) {
 function saveLabel(text: string, failed = false) {
   $('save-status').textContent = text; $('save-status').classList.toggle('failed', failed);
 }
-function currentGame() {return {...sideProgress,economy,saveRevision,appearance,fieldNotes,environment,M01:progress,M14:garden,Rimba:rimba,S13:river,S14:buoyancy,S15:irrigation,M17E1:workshop,M17E2:electromagnet,M17E3:energy,S16:coastal,M16E1:pressure,M16E2:hydraulic,M16E3:solid,M16E4:pontoon,M13:geopark,M07:space,M02:market,M03:greenhouse,M04:cargo,M05:album,M06:forestFood,M08:cells,M09:health,M10:lift,M11:lighthouse,M12:separation,M15:bodyControl,M18:corrosion,M19:seeds,M20:restoration,world:travel};}
+function currentGame() {return {...sideProgress,economy,saveRevision,appearance,expedition,fieldNotes,environment,M01:progress,M14:garden,Rimba:rimba,S13:river,S14:buoyancy,S15:irrigation,M17E1:workshop,M17E2:electromagnet,M17E3:energy,S16:coastal,M16E1:pressure,M16E2:hydraulic,M16E3:solid,M16E4:pontoon,M13:geopark,M07:space,M02:market,M03:greenhouse,M04:cargo,M05:album,M06:forestFood,M08:cells,M09:health,M10:lift,M11:lighthouse,M12:separation,M15:bodyControl,M18:corrosion,M19:seeds,M20:restoration,world:travel};}
 function applyRuntimeGame(g: ReturnType<typeof currentGame> | ReturnType<typeof importBackup>['game'], fallback = appearance) {
-    appearance=g.appearance??fallback;world?.setPlayerAppearance(appearance);progress=g.M01;garden=g.M14;travel=g.world;rimba=g.Rimba;river=g.S13;buoyancy=g.S14;irrigation=g.S15;workshop=g.M17E1;electromagnet=g.M17E2;energy=g.M17E3;coastal=g.S16;pressure=g.M16E1;hydraulic=g.M16E2;solid=g.M16E3;pontoon=g.M16E4;geopark=g.M13;space=g.M07;marketCarryMm=0;market=g.M02;greenhouse=g.M03;cargo=g.M04;album=g.M05;forestFood=g.M06;cells=g.M08;health=g.M09;lift=g.M10;lighthouse=g.M11;separation=g.M12;bodyControl=g.M15;corrosion=g.M18;seeds=g.M19;environment=g.environment;fieldNotes=g.fieldNotes;restoration=g.M20;sideProgress=sideLessonRecords(g);
+    appearance=g.appearance??fallback;world?.setPlayerAppearance(appearance);progress=g.M01;garden=g.M14;travel=g.world;rimba=g.Rimba;river=g.S13;buoyancy=g.S14;irrigation=g.S15;workshop=g.M17E1;electromagnet=g.M17E2;energy=g.M17E3;coastal=g.S16;pressure=g.M16E1;hydraulic=g.M16E2;solid=g.M16E3;pontoon=g.M16E4;geopark=g.M13;space=g.M07;marketCarryMm=0;market=g.M02;greenhouse=g.M03;cargo=g.M04;album=g.M05;forestFood=g.M06;cells=g.M08;health=g.M09;lift=g.M10;lighthouse=g.M11;separation=g.M12;bodyControl=g.M15;corrosion=g.M18;seeds=g.M19;environment=g.environment;fieldNotes=g.fieldNotes;expedition=g.expedition;restoration=g.M20;sideProgress=sideLessonRecords(g);
 }
 function settleGameForLoad(g: ReturnType<typeof importBackup>['game']) {
   const settled = { M02:settleMarket(g.M02), M07:settleSpace(g.M07), M13:settleGeo(g.M13),
@@ -405,8 +409,15 @@ function updateMission() {
 const walletUI=createWalletUI({open:openPanel,started:()=>started});
 const divingUI=createDivingUI({world:()=>world,started:()=>started,blocked:()=>panel.open||classPaused()||classBusy||wardrobeUI.isOpen()||shopUI.isOpen(),open:openPanel,close:closePanel,clear:()=>clearInput(),toast});
 const expeditionUI=createSpaceExpeditionUI({world:()=>world,started:()=>started,blocked:()=>panel.open||classPaused()||classBusy||wardrobeUI.isOpen()||shopUI.isOpen(),open:openPanel,close:closePanel,clear:()=>clearInput(),town:()=>changeRegion('town'),toast});
-function closePanel() { world?.setSideAstronomy(null); lighthouseUI.stopAudio(); greenhouseUI.pause(); divingUI.pause(); marketUI.pause();spaceUI.pause();geoparkUI.pause();pontoonUI.pause();solidUI.pause();hydraulicUI.pause();pressureUI.cancel();coastalUI.cancel();energyUI.pause();electromagnetUI.pause();panel.close(); if (world) { world.paused = !started||storageBlocked||classPaused()||classBusy; world.endInteraction(); } }
+function unmountArena() {
+  disposeArena?.();
+  disposeArena = undefined;
+  if (world) world.arenaOpen = false;
+  panel.classList.remove('arena-dialog');
+}
+function closePanel() { unmountArena(); world?.setSideAstronomy(null); lighthouseUI.stopAudio(); greenhouseUI.pause(); divingUI.pause(); marketUI.pause();spaceUI.pause();geoparkUI.pause();pontoonUI.pause();solidUI.pause();hydraulicUI.pause();pressureUI.cancel();coastalUI.cancel();energyUI.pause();electromagnetUI.pause();panel.close(); if (world) { world.paused = !started||storageBlocked||classPaused()||classBusy; world.endInteraction(); } }
 function openPanel(title: string, html: string, kicker = 'CATATAN PENJELAJAH') {
+  unmountArena();
   world?.setSideAstronomy(null);
   lighthouseUI.stopAudio();
   greenhouseUI.pause();divingUI.pause();flushMarketCarry();marketUI.pause();spaceUI.pause();geoparkUI.pause();pontoonUI.pause();solidUI.pause();hydraulicUI.pause();pressureUI.cancel();coastalUI.cancel();energyUI.pause();electromagnetUI.pause();buoyancyUI.cancel();irrigationUI.cancel();riverUI.cancel();rimbaSession.flush(); clearInput(); if (world) world.paused = true;
@@ -1361,7 +1372,7 @@ function settings() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(makeBackup(currentGame()), null, 2)], { type: 'application/json' }));
     const a = document.createElement('a'); a.href = url; a.download = `jelajah-sains-cadangan-v${BACKUP_VERSION}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    $('settings-feedback').textContent = `Cadangan v${BACKUP_VERSION} dibuat, termasuk catatan jelajah bebas, S01–S12, S17–S24, M20, simulasi lingkungan, profil, dompet dan penampilan. Simpan berkas di tempat yang aman.`;
+    $('settings-feedback').textContent = `Cadangan v${BACKUP_VERSION} dibuat, termasuk checkpoint arena, XP Ekspedisi, catatan jelajah bebas, S01–S12, S17–S24, M20, simulasi lingkungan, profil, dompet dan penampilan. Simpan berkas di tempat yang aman.`;
   };
   $('import').onclick = () => $<HTMLInputElement>('import-file').click();
   async function applyImport(raw:unknown,replaceProfile=false){
@@ -1650,20 +1661,40 @@ async function launchCatalogMission(id: MissionId, completed: boolean) {
   }
 }
 
-$('mission-center').onclick = $('welcome-missions').onclick = () => {
+function showMissionCenter() {
   if (!world || storageBlocked || importBusy || travelling || classBusy || classPaused()) return;
   const choices = Array.from($<HTMLSelectElement>('active-mission').options, option =>
     [option.value as MissionId,option.textContent ?? option.value] as const).filter(([id]) => classCanUse(id));
   openPanel('Pusat Misi','','JELAJAH SAINS');
   panel.classList.remove('character-interaction');
   panel.classList.add('mission-center-dialog');
-  openMissionCenter($('panel-content'),choices,currentGame(),!!classroom, (id, completed) => void launchCatalogMission(id, completed));
-};
+  openMissionCenter($('panel-content'),choices,currentGame(),!!classroom, showArena, (id, completed) => void launchCatalogMission(id, completed));
+}
+function showArena() {
+  if (classroom || storageBlocked || importBusy || !world) return;
+  openPanel('Arena Latihan Rimba','','A00 · EKSPEDISI');
+  panel.classList.remove('character-interaction');
+  panel.classList.add('arena-dialog');
+  world.arenaOpen = true;
+  disposeArena = mountTrainingArena($('panel-content'), {
+    progress: () => expedition,
+    leave: showMissionCenter,
+    reducedMotion: preferences.reducedMotion,
+    cue: () => fieldAudio.cue(preferences.effects),
+    save: async checkpoint => {
+      const next = advanceExpedition(expedition,checkpoint);
+      if (next !== expedition) { expedition = next; persist(); }
+      await saveChain;
+      return !storageBlocked;
+    },
+  });
+}
+$('mission-center').onclick = $('welcome-missions').onclick = showMissionCenter;
 
 $('start').onclick = () => { if (!travelling) startPlaying(); };
 $('close-panel').onclick = closePanel;
 panel.addEventListener('close',lanUI.logout);
-panel.addEventListener('close', () => { if(!panel.open){greenhouseUI.pause();world?.setSideAstronomy(null);} if (world) { world.paused = !started || panel.open || storageBlocked || classPaused() || classBusy; if (!panel.open) world.endInteraction(); } });
+panel.addEventListener('close', () => { if(!panel.open){unmountArena();greenhouseUI.pause();world?.setSideAstronomy(null);} if (world) { world.paused = !started || panel.open || storageBlocked || classPaused() || classBusy; if (!panel.open) world.endInteraction(); } });
 panel.addEventListener('click', e => {
   const r = panel.getBoundingClientRect();
   if (e.target === panel && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) closePanel();

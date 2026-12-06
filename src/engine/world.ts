@@ -155,6 +155,7 @@ export class World {
   readonly canvas: HTMLCanvasElement;
   mode: InputMode = 'laptop';
   paused = true;
+  arenaOpen = false;
   reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   move = { x: 0, z: 0 };
   private runMode = false;
@@ -730,7 +731,9 @@ export class World {
     this.renderer.setSize(innerWidth, innerHeight);
   }
   private frame() {
-    const elapsed = this.clock.getDelta();this.sampleResolution(elapsed);
+    const elapsed = this.clock.getDelta();
+    if (this.arenaOpen) return;
+    this.sampleResolution(elapsed);
     const dt = this.resetFrameTime ? 0 : movementDelta(elapsed);
     const cargoActive = this.cargo.aboard && !this.paused && !document.hidden && document.hasFocus();
     const cargoDt = cargoActive && this.cargoFrameActive && !this.resetFrameTime ? cargoFrameDelta(elapsed) : 0;

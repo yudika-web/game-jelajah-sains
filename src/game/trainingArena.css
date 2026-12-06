@@ -1,0 +1,54 @@
+#panel.arena-dialog { width:min(960px,calc(100vw - 16px)); max-height:calc(100dvh - 16px); overscroll-behavior:contain; }
+.arena-dialog #panel-content { padding:10px clamp(10px,2vw,22px) 16px; }
+.training-arena { color:#23453e; }
+.arena-stats { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; margin:0 0 8px; font-size:.85rem; font-variant-numeric:tabular-nums; }
+.arena-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,24%); align-items:start; gap:14px; }
+.arena-field { position:relative; isolation:isolate; height:clamp(190px,51dvh,410px); border-radius:14px; overflow:hidden; touch-action:none; user-select:none;
+  background:#456c53 url('../assets/arena/pos-rimba.webp') center 54% / cover; border:1px solid #47664e; }
+.arena-paths { position:absolute; width:100%; height:100%; inset:0; overflow:visible; pointer-events:none; }
+.arena-line { stroke:#fff5bc; stroke-width:1; stroke-dasharray:2 1.3; filter:drop-shadow(0 1px 1px #6a300b); }
+.arena-zone { stroke:#ffde9e; stroke-width:.8; stroke-dasharray:2 1; }
+.arena-pulse { stroke:#b7ffff; stroke-width:1.2; filter:drop-shadow(0 0 2px #08767c); }
+.arena-orb { fill:#ffde87; stroke:#8b4219; stroke-width:.6; }
+.arena-player,.arena-enemy { position:absolute; transform:translate(-50%,-75%); filter:drop-shadow(1px 4px 2px #142e32a6); }
+.arena-player { height:24%; max-width:16%; object-fit:contain; pointer-events:none; }
+.arena-player.shielded { border-radius:50%; outline:3px solid #c2fffb; background:#58d6d277; }
+.training-arena .arena-enemy { width:21%; height:29%; min-width:48px; min-height:48px; background:transparent; border:0; padding:0; box-shadow:none; border-radius:45%; }
+.arena-enemy img { height:100%; width:100%; object-fit:contain; }
+.arena-enemy.locked::after { content:''; position:absolute; inset:auto 32% 0; height:3px; background:#ebffda; }
+.arena-enemy.vulnerable { filter:drop-shadow(0 0 5px #fff7ae); }
+.arena-overlay { position:absolute; z-index:1; inset:0; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:7px; padding:12px; text-align:center; color:#fff9df;
+  background:linear-gradient(0deg,#123435df,#183c389c 68%,#26483a45); }
+.arena-overlay[hidden] { display:none; }
+.arena-overlay strong { font:600 clamp(21px,3vw,36px)/1.1 Georgia,serif; }
+.arena-overlay span { max-width:38ch; font-size:.9rem; line-height:1.35; }
+.training-arena button,.training-arena summary,.training-arena label { min-height:48px; }
+.arena-overlay .primary { background:#ffdd90; color:#273f35; border-color:#f8d58e; }
+.arena-console { display:grid; gap:6px; }
+.arena-console > strong { font-size:1rem; }
+.arena-meter { background:#d7e4d8; border-radius:5px; height:5px; overflow:hidden; }
+.arena-meter i { display:block; background:#458263; height:100%; }
+#arena-signal { min-height:2.65em; line-height:1.3; font-size:.86rem; }
+.arena-actions { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+.arena-console button { border:1px solid #b3c3ae; border-radius:8px; font-family:inherit; font-size:14px; font-weight:600; background:#eef2e7; color:#23453e; cursor:pointer; }
+.arena-console button:disabled,.arena-console button[aria-disabled="true"] { opacity:.55; }
+.arena-console #arena-fire { background:#215b50; color:white; }
+.arena-console kbd { font-size:10px; opacity:.85; }
+.arena-console summary,.arena-console label { align-content:center; cursor:pointer; font-size:.85rem; }
+.arena-console label { display:flex; align-items:center; gap:.4em; }
+.arena-console .arena-return { background:transparent; }
+@media(max-width:650px) {
+  .arena-layout { grid-template-columns:1fr; gap:8px; }
+  .arena-field { height:clamp(180px,34dvh,280px); }
+  .arena-console { grid-template-columns:minmax(0,1fr) auto; gap:4px 8px; }
+  .arena-meter,#arena-signal,.arena-console details,.arena-return { grid-column:1/-1; }
+  .arena-console > strong { grid-column:1/-1; }
+  #arena-signal { min-height:1.4em; }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .arena-live.arena-motion [data-kind="drone"] img { animation:arena-hover 1.4s ease-in-out infinite alternate; }
+  .arena-live.arena-motion [data-kind="sulur"] img { transform-origin:center 85%; animation:arena-sway 2s ease-in-out infinite alternate; }
+}
+@keyframes arena-hover { to { transform:translateY(-5%) rotate(2deg); } }
+@keyframes arena-sway { from { transform:rotate(-3deg); } to { transform:rotate(3deg); } }

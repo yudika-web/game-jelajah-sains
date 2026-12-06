@@ -35,6 +35,8 @@ def package(output):
         '   Build sudah disertakan: tidak perlu npm ci, build atau persiapan.\r\n'
         '4. Biarkan jendela server terbuka selama bermain. Ctrl+C menghentikannya.\r\n'
         '   Jika bermasalah, buka DIAGNOSTIK_JELAJAH_SAINS.bat.\r\n\r\n'
+        'Buka Pusat Misi dan pilih A00 Arena Latihan Rimba untuk berlatih melawan\r\n'
+        'Drone Patroli dan Sulur Pelontar. Gunakan F untuk pulsa dan G untuk perisai.\r\n\r\n'
         'Di Bengkel, pilih M12 atau M18. Di Kebun, pilih M19. Dekati meja lalu pilih\r\n'
         'Lihat detail alat untuk memeriksa gambar. Jalankan uji untuk memperoleh data.\r\n'
         'Catat hasil di Jurnal. Prioritas setelah rilis ada di PENGEMBANGAN.md.\r\n\r\n'

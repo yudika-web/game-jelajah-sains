@@ -35,4 +35,10 @@ Seluruh tahap perangkat lunak 00–20 telah diterapkan. Uji perangkat fisik dan 
 | Tahap | Hasil |
 | --- | --- |
 | 21 | Pusat Misi dari layar awal dan kartu misi. Cari dengan nama, ID, atau topik utama. Filter jenis, wilayah awal, dan progres. **Mulai di pos** membawa pemain ke pendekatan aman. **Lanjutkan** membuka wilayah langkah berikutnya dan memulihkan catatan misi dari profil yang sama. Panel menyesuaikan tinggi jendela laptop. |
-| 22–27 | Arena latihan, Level Penjelajah, ekspedisi dan boss masih dalam rancangan. |
+| 22 | A00 Arena Latihan Rimba tersedia di Pusat Misi pada Mode Petualangan. Hindari garis bidik Drone Patroli dan lingkaran kapsul Sulur Pelontar, lalu tembakkan pulsa saat inti terbuka. Checkpoint disimpan per lawan. Penyelesaian pertama memberi 100 XP Ekspedisi dan Level Penjelajah 2. |
+| 23 | Berikutnya, prototipe A03 Suar Padam di Rimba dan boss Penjaga Kanopi. |
+| 24–27 | Pengembangan empat bab ekspedisi. |
+
+**Mencoba A00.** Cari `A00` dari layar awal atau saat menjelajah. Gunakan WASD atau panah untuk bergerak, F untuk pulsa, dan G untuk perisai. Di layar sentuh, ketuk tujuan atau seret untuk bergerak. Bantuan menyediakan bidikan otomatis dan pilihan peringatan lebih lama. Jeda tersedia selama latihan dan aktif saat tab kehilangan fokus.
+
+**Progres.** Cadangan v40 kini menyertakan bagian ekspedisi versi 1. Profil lama dimulai di Level Penjelajah 1. Pada profil yang sama, impor cadangan lama mempertahankan checkpoint tertinggi. Pengulangan arena tersedia dari Pusat Misi. Uji fisik di laptop sekolah, HP, dan IFP masih terbuka.
