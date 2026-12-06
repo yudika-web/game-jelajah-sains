@@ -29,3 +29,10 @@ Daftar ini mengikuti nomor tahap dalam dokumen **Jelajah Sains — Prompt Lanjut
 ## Tindak lanjut
 
 Seluruh tahap perangkat lunak 00–20 telah diterapkan. Uji perangkat fisik dan telaah guru IPA di sekolah masih terbuka. [Prioritas pengembangan dan kriteria penerimaan](pengembangan-lanjutan.md)
+
+## Ekspedisi Nadi Nusantara
+
+| Tahap | Hasil |
+| --- | --- |
+| 21 | Pusat Misi dari layar awal dan kartu misi. Cari dengan nama, ID, atau topik utama. Filter jenis, wilayah awal, dan progres. **Mulai di pos** membawa pemain ke pendekatan aman. **Lanjutkan** membuka wilayah langkah berikutnya dan memulihkan catatan misi dari profil yang sama. Panel menyesuaikan tinggi jendela laptop. |
+| 22–27 | Arena latihan, Level Penjelajah, ekspedisi dan boss masih dalam rancangan. |

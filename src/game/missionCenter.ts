@@ -1,0 +1,99 @@
+import { regions } from '../data/regions';
+import { classLaunch } from './classroom';
+import type { GameState, MissionId } from './gameState';
+import { missionRecords } from './missionRecords';
+
+const statuses = { new: 'Belum dimulai', active: 'Sedang berjalan', done: 'Selesai', planned: 'Akan datang' };
+type Status = keyof typeof statuses;
+const kinds = { main: 'Misi utama', side: 'Misi sampingan', logistics: 'Logistik', story: 'Ekspedisi' };
+type Kind = keyof typeof kinds;
+const keywords: Partial<Record<MissionId,string>> = {
+  M01:'metode ilmiah kekeruhan', M02:'perubahan wujud massa jenis', M03:'suhu kalor pemuaian',
+  M04:'gerak gaya kendaraan', M05:'klasifikasi organisme teropong', M06:'ekologi jaring makanan',
+  M07:'tata surya rotasi revolusi fase bulan', M08:'mikroskop sel', M09:'pencernaan pernapasan peredaran ekskresi',
+  M10:'usaha energi katrol bidang miring', M11:'getaran gelombang cahaya bunyi', M12:'pemisahan campuran filtrasi',
+  M13:'lapisan bumi lempeng mitigasi', M14:'pertumbuhan perkembangan', M15:'saraf reproduksi homeostasis',
+  'M16-E1':'tekanan hidrostatis ROV', 'M16-E4':'gaya apung', 'M17-E1':'listrik rangkaian',
+  'M17-E2':'magnet listrik', 'M17-E3':'energi alternatif', M18:'reaksi kimia', M19:'pewarisan bioteknologi',
+  M20:'lingkungan sampah air energi',
+};
+type Entry = { id: MissionId | 'A03'; title: string; region: keyof typeof regions; kind: Kind; status: Status };
+
+export function openMissionCenter(
+  container: HTMLElement,
+  choices: readonly (readonly [MissionId, string])[],
+  game: GameState,
+  inClass: boolean,
+  launch: (id: MissionId, completed: boolean) => void,
+) {
+  const entries: Entry[] = choices.map(([id, title]) => {
+    const progress = game[missionRecords[id].property];
+    return {
+      id, title: title.split(' · ').slice(1).join(' · '),
+      region: classLaunch(id, 'post').region,
+      kind: id.startsWith('S') ? 'side' : id.startsWith('W') ? 'logistics' : 'main',
+      status: progress.completed ? 'done' : ('accepted' in progress ? progress.accepted : progress.history.length > 0) ? 'active' : 'new',
+    };
+  });
+  entries.sort((a,b) => a.id.localeCompare(b.id));
+  if (!inClass) entries.push({ id:'A03', title:'Suar Padam di Rimba', region:'rimba', kind:'story', status:'planned' });
+
+  container.innerHTML = `<section class="mission-center">
+    <label>Cari misi<input id="mission-search" type="search" placeholder="Contoh: M12 atau pemisahan"></label>
+    <div class="mission-center-filters">
+      <div><label for="mission-kind">Jenis</label><select id="mission-kind"><option value="">Semua jenis</option></select></div>
+      <div><label for="mission-region">Wilayah awal</label><select id="mission-region"><option value="">Semua wilayah</option></select></div>
+      <div><label for="mission-status">Progres</label><select id="mission-status"><option value="">Semua progres</option></select></div>
+    </div>
+    <p class="mission-result-summary"><span id="mission-result-count" role="status"></span>
+      <button id="mission-clear" type="button" class="secondary">Hapus filter</button></p>
+    <p id="mission-launch-feedback" role="alert" hidden></p>
+    <ul class="mission-results" id="mission-results" aria-label="Daftar misi"></ul>
+  </section>`;
+  const query = container.querySelector<HTMLInputElement>('#mission-search')!;
+  const kind = container.querySelector<HTMLSelectElement>('#mission-kind')!;
+  const region = container.querySelector<HTMLSelectElement>('#mission-region')!;
+  const status = container.querySelector<HTMLSelectElement>('#mission-status')!;
+  const results = container.querySelector<HTMLUListElement>('#mission-results')!;
+  const count = container.querySelector('#mission-result-count')!;
+  const clear = container.querySelector<HTMLButtonElement>('#mission-clear')!;
+  for (const [key,label] of Object.entries(kinds)) kind.add(new Option(label,key));
+  for (const [key,value] of Object.entries(regions)) region.add(new Option(value.name,key));
+  for (const [key,label] of Object.entries(statuses)) status.add(new Option(label,key));
+
+  function render() {
+    const terms = query.value.toLocaleLowerCase('id-ID').trim().split(/\s+/);
+    const matches = entries.filter(entry => {
+      const haystack = `${entry.id} ${entry.title} ${regions[entry.region].name} ${entry.id === 'A03' ? '' : keywords[entry.id] ?? ''}`.toLocaleLowerCase('id-ID');
+      return (!kind.value || entry.kind === kind.value) && (!region.value || entry.region === region.value)
+        && (!status.value || entry.status === status.value) && terms.every(term => haystack.includes(term));
+    });
+    count.textContent = matches.length ? `${matches.length} hasil` : 'Tidak ada misi yang cocok.';
+    results.replaceChildren(...matches.map(entry => {
+      const row = document.createElement('li');
+      const copy = document.createElement('div');
+      const title = document.createElement('strong');
+      const meta = document.createElement('small');
+      title.textContent = `${entry.id} · ${entry.title}`;
+      meta.textContent = `${regions[entry.region].name} · ${statuses[entry.status]}${game.world.activeMission === entry.id ? ' · Misi aktif' : ''}`;
+      copy.append(title,meta);
+      row.append(copy);
+      const id = entry.id;
+      if (id !== 'A03') {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'secondary';
+        button.textContent = inClass ? 'Pilih' : entry.status === 'active' ? 'Lanjutkan' : entry.status === 'done' ? 'Tinjau' : 'Mulai di pos';
+        button.setAttribute('aria-label', `${button.textContent} ${id}`);
+        button.onclick = () => launch(id, entry.status === 'done');
+        row.append(button);
+      }
+      return row;
+    }));
+  }
+  query.oninput = render;
+  kind.onchange = region.onchange = status.onchange = render;
+  clear.onclick = () => { query.value = kind.value = region.value = status.value = ''; render(); query.focus(); };
+  render();
+  if (!matchMedia('(pointer: coarse)').matches) query.focus({preventScroll:true});
+}

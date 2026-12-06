@@ -1,3 +1,4 @@
+import { openMissionCenter } from './game/missionCenter';
 import { showChapterReader } from './game/chapterReader';
 import { createFieldAudio } from './game/fieldAudio';
 import { riverCards } from './data/riverContent';
@@ -167,6 +168,7 @@ app.innerHTML = `
     <aside class="mission-card compact">
       <div class="eyebrow"><span class="mission-tag">M01</span> MISI PENYELIDIKAN <button id="toggle-mission" aria-label="Buka rincian misi" aria-expanded="false">+</button></div>
       <label class="mission-picker">Misi aktif<select id="active-mission"><option value="M20">M20 · ${restorationTitle}</option><option value="M19">M19 · ${seedsTitle}</option><option value="M18">M18 · ${corrosionTitle}</option><option value="M15">M15 · ${bodyControlTitle}</option><option value="M12">M12 · ${separationTitle}</option><option value="M11">M11 · ${lighthouseTitle}</option><option value="M10">M10 · ${liftTitle}</option><option value="M09">M09 · ${healthTitle}</option><option value="M08">M08 · ${cellTitle}</option><option value="M06">M06 · ${forestFoodTitle}</option><option value="M05">M05 · ${albumTitle}</option><option value="M04">M04 · Kiriman ke Dermaga</option><option value="M03">M03 · Rumah Semai Terlalu Panas</option><option value="M02">M02 · Persediaan Es Pasar</option><option value="M07">M07 · Catatan dari Observatorium</option><option value="M13">M13 · Pesan dari Geopark</option><option value="M01">M01 · Detektif Air Kota</option><option value="M14">M14 · Kebun Percobaan</option><option value="W03-LOG01">W03 · Bantu Pos Rimba</option><option value="S13">S13 · Catatan Ikan Dua Titik</option><option value="S14">S14 · Terapung atau Tenggelam?</option><option value="S15">S15 · Misteri Saluran Irigasi</option><option value="M17-E1">M17-E1 · Nyalakan Lampu Pos Riset</option><option value="M17-E2">M17-E2 · Derek Elektromagnet</option><option value="M16-E4">M16-E4 · Ponton Pengangkut Peralatan</option><option value="M16-E3">M16-E3 · Pijakan Aman Pos Rimba</option><option value="M16-E2">M16-E2 · Lift Hidraulik Pos Riset</option><option value="M16-E1">M16-E1 · Ekspedisi Tekanan Bawah Air</option><option value="S16">S16 · Jaring Kehidupan Pesisir</option><option value="M17-E3">M17-E3 · Energi untuk Pos Riset</option>${sideLessonGroups.map(group => `<optgroup label="${group.label}">${group.ids.map(id => `<option value="${id}">${id} · ${sideLessons[id].title}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      <button id="mission-center" class="field-enter" type="button">Pusat Misi</button>
       <button id="field-enter" class="field-enter" type="button">${icon('compass')} Jelajah bebas</button>
       <h1 id="mission-name">Detektif Air Kota</h1><p class="mission-intro">Ada cerita di balik air yang keruh.<br>Temukan jawabannya lewat bukti.</p>
       <div class="progress-track"><span id="progress-fill"></span></div>
@@ -206,6 +208,7 @@ app.innerHTML = `
       <label class="mode-label" for="input-mode">Saya bermain dengan</label>
       <select id="input-mode"><option value="laptop">Laptop · keyboard & mouse</option><option value="hp">HP · analog & sentuh</option><option value="ifp">IFP · satu sentuhan & tombol besar</option></select>
       <button class="primary start-button" id="start">Mulai menjelajah ${icon('arrow')}</button>
+      <button type="button" class="secondary" id="welcome-missions">Pusat Misi</button>
       <button type="button" class="secondary" id="welcome-class">Mode Kelas</button>
       <label class="check-label"><input type="checkbox" id="fullscreen"> Gunakan layar penuh</label>
       <small class="welcome-footnote">Tanpa akun · Progres tersimpan di perangkat ini</small>
@@ -349,6 +352,7 @@ function gateTo(target:RegionId):PlaceId {if(travel.region==='space')return 'spa
 function sideRouteActive() {
   return travel.activeMission === 'S21' && sideProgress.S21.accepted && !sideProgress.S21.completed;
 }
+let nextMissionPlace: PlaceId | undefined;
 function updateMission() {
   if (world?.setGeoparkSideExercise(sideRouteActive()) && world.region === 'geopark') updateRegionUI();
   const activeSide = isSideLesson(travel.activeMission) ? sideProgress[travel.activeMission] : null;
@@ -389,6 +393,7 @@ function updateMission() {
   document.querySelector('.progress-caption > span:last-child')!.textContent=side||isPontoon||isSolid||isHydraulic||isPressure||isCoast||isEnergy||isMagnet||isWorkshop||isRiver||isIrrigation||isBuoyancy?'+50 XP':'+100 XP';
   const completed = isHealth && healthEpisode ? !!health.episodes[healthEpisode].explanation
     : isBodyControl && bodyEpisode ? bodyControl.explained.includes(bodyEpisode) : activeSide ? activeSide.completed : isRestoration ? restoration.completed : isSeeds ? seeds.completed : isCorrosion ? corrosion.completed : isBodyControl ? bodyControl.completed : isSeparation ? separation.completed : isLighthouse ? lighthouse.completed : isLift ? lift.completed : isHealth ? health.completed : isCell ? cells.completed : isForestFood ? forestFood.completed : isAlbum ? album.completed : isCargo?cargo.completed:isHeat?greenhouse.completed:isMarket?market.completed:isSpace?space.completed:isGeo?geopark.completed:isPontoon?pontoon.completed:isSolid?solid.completed:isHydraulic?hydraulic.completed:isPressure?pressure.completed:isCoast?coastal.completed:isEnergy?energy.completed:isMagnet?electromagnet.completed:isWorkshop?workshop.completed:isBuoyancy?buoyancy.completed:isIrrigation?irrigation.completed:isRiver?river.completed:isRimba?rimba.completed:isGarden ? garden.completed : progress.completed;
+  nextMissionPlace = list.find(step => !step.done)?.place as PlaceId | undefined;
   const listForRegion = list.map(step => ({ ...step, place: regionOf(step.place as PlaceId) === travel.region ? step.place : gateTo(regionOf(step.place as PlaceId)) }));
   const effectiveList = listForRegion; const done = list.filter(s => s.done).length;
   $('progress-fill').style.width = `${done / list.length * 100}%`;
@@ -407,7 +412,9 @@ function openPanel(title: string, html: string, kicker = 'CATATAN PENJELAJAH') {
   greenhouseUI.pause();divingUI.pause();flushMarketCarry();marketUI.pause();spaceUI.pause();geoparkUI.pause();pontoonUI.pause();solidUI.pause();hydraulicUI.pause();pressureUI.cancel();coastalUI.cancel();energyUI.pause();electromagnetUI.pause();buoyancyUI.cancel();irrigationUI.cancel();riverUI.cancel();rimbaSession.flush(); clearInput(); if (world) world.paused = true;
   panel.classList.toggle('character-interaction', started && world?.playerAnimator.pose !== 'none');
   $('panel-title').textContent = title; $('panel-kicker').textContent = kicker;
+  panel.classList.remove('mission-center-dialog');
   $('panel-content').innerHTML = html;
+  panel.scrollTop = 0;
   if (!panel.open) panel.showModal();
   $('close-panel').focus();
 }
@@ -1588,7 +1595,72 @@ function startPlaying() {
   walletUI.started();
   toast(progress.accepted || garden.accepted ? 'Selamat kembali! Buka Jurnal untuk melihat bukti yang tersimpan.' : 'Selamat datang! Temui Bu Nara atau pilih langkah pertama pada kartu misi.');
 }
-$('start').onclick = startPlaying;
+async function launchCatalogMission(id: MissionId, completed: boolean) {
+  if (!world || travelling || importBusy || storageBlocked || classBusy || classPaused() || !allowMission(id)) return;
+  if (world.cargo.aboard || world.dive.controlled || world.rov.active || world.boat.aboard
+      || world.swimming || world.expedition.controlledPose) {
+    const feedback = $('mission-launch-feedback');
+    feedback.textContent = 'Kembali ke pos aman atau turun dari kendaraan sebelum berpindah misi.';
+    feedback.hidden = false;
+    return;
+  }
+
+  const wasStarted = started;
+  const previousTravel = {...travel};
+  closePanel();
+  setFieldMode(false);
+  travel = {...travel, activeMission:id};
+  updateMission();
+  if (classroom) {
+    persist();
+    if (!wasStarted) startPlaying();
+    return;
+  }
+
+  const first = classLaunch(id,'first');
+  const resume = nextMissionPlace && nextMissionPlace !== first.place;
+  const target = resume ? regionOf(nextMissionPlace!) : first.region;
+  applyRuntimeGame(settleGameForLoad(currentGame()));
+  travel = {region:target, activeMission:id};
+  travelling = true;
+  world.paused = true;
+  try {
+    persist();
+    await saveChain;
+    if (storageBlocked) {
+      travel = previousTravel;
+      updateMission();
+      return;
+    }
+    world.setRegion(target);
+    world.resetPosition();
+    if (!resume) {
+      world.position.set(first.point.x,0,first.point.z);
+      world.resetCamera();
+    }
+    refreshWorld();
+    updateRegionUI();
+    updateMission();
+    if (!wasStarted) startPlaying();
+    if (completed) missionJournal();
+    else toast(resume ? 'Progres dipulihkan. Ikuti langkah aktif pada kartu misi.' : 'Tiba di pos misi. Pilih langkah aktif untuk memulai.');
+  } finally {
+    travelling = false;
+    world.paused = !started || storageBlocked || classPaused() || panel.open;
+  }
+}
+
+$('mission-center').onclick = $('welcome-missions').onclick = () => {
+  if (!world || storageBlocked || importBusy || travelling || classBusy || classPaused()) return;
+  const choices = Array.from($<HTMLSelectElement>('active-mission').options, option =>
+    [option.value as MissionId,option.textContent ?? option.value] as const).filter(([id]) => classCanUse(id));
+  openPanel('Pusat Misi','','JELAJAH SAINS');
+  panel.classList.remove('character-interaction');
+  panel.classList.add('mission-center-dialog');
+  openMissionCenter($('panel-content'),choices,currentGame(),!!classroom, (id, completed) => void launchCatalogMission(id, completed));
+};
+
+$('start').onclick = () => { if (!travelling) startPlaying(); };
 $('close-panel').onclick = closePanel;
 panel.addEventListener('close',lanUI.logout);
 panel.addEventListener('close', () => { if(!panel.open){greenhouseUI.pause();world?.setSideAstronomy(null);} if (world) { world.paused = !started || panel.open || storageBlocked || classPaused() || classBusy; if (!panel.open) world.endInteraction(); } });
