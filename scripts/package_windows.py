@@ -40,6 +40,8 @@ def package(output):
         'Mulai rangkaian Bab I dari A01 di Pusat Misi. Checkpoint memulihkan langkah.\r\n'
         'A03 Suar Padam di Rimba tersedia dari Pusat Misi atau Pak Damar. Pilih\r\n'
         'Ikuti cerita untuk menyelamatkan penjaga dan membuka Jembatan Kanopi.\r\n\r\n'
+        'Bab II tersedia dari Pusat Misi: kawal kapal A04, pindai alur A05 dan\r\n'
+        'hadapi Kepiting Derek A06. Setelah suar pulih, naik feri dari dermaga.\r\n\r\n'
         'Di Bengkel, pilih M12 atau M18. Di Kebun, pilih M19. Dekati meja lalu pilih\r\n'
         'Lihat detail alat untuk memeriksa gambar. Jalankan uji untuk memperoleh data.\r\n'
         'Catat hasil di Jurnal. Prioritas setelah rilis ada di PENGEMBANGAN.md.\r\n\r\n'

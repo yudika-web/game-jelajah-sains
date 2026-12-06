@@ -1,3 +1,7 @@
+import {estuary, estuaryComplete, mergeEstuary, type EstuaryId} from './game/estuary';
+import {mountEstuary} from './game/estuaryUI';
+import ferryArt from './assets/estuary/kapal.webp';
+import {coastalDocks} from './data/coastalRegion';
 import {chapterOne,type ChapterMission} from './game/chapterOne';
 import {mountChapterOne} from './game/chapterOneUI';
 import { mountCanopy, windJournal } from './game/canopyUI';
@@ -610,7 +614,14 @@ function openWorldPlace(id: PlaceId) {
   if(id==='riverCoastDock' ||id==='coastReturn'){
     const target:RegionId=id==='riverCoastDock'?'coast':'river';world.beginInteraction(id,'read');
     openPanel(`Dermaga menuju ${regions[target].name}`,`<p>Perahu wilayah ini diparkir aman. Semua bukti dan isi tas tetap tersimpan. Perjalanan singkat menuju dermaga ${regions[target].name}.</p><button class="primary" id="enter-region">Berangkat ke ${target==='coast'?'Pesisir':'Sungai'}</button>`, 'W04 ↔ W05 · PERJALANAN');
-    $('enter-region').onclick=()=>void changeRegion(target);return;
+    $('enter-region').onclick=()=>void changeRegion(target);
+    if(!classroom) {
+      const mission:EstuaryId=id==='riverCoastDock'?'A04':'A05';
+      const offer=document.createElement('button');offer.type='button';offer.className='secondary';
+      offer.textContent=mission+' · '+estuary[mission].title;offer.onclick=()=>showEstuary(mission);
+      $('panel-content').append(offer);
+    }
+    addFerryButton();return;
   }
   if (world.region === 'coast' && (id === 'lighthouseBook' || id === 'lighthouseStation' || id === 'coastLestari' && travel.activeMission === 'M11')) {
     if (travel.activeMission !== 'M11') {
@@ -625,7 +636,7 @@ function openWorldPlace(id: PlaceId) {
     return;
   }
   if(world.region==='coast'&&(pressurePlaces.some(p=>p.id===id)||id==='coastLestari'&&travel.activeMission==='M16-E1')){if(!allowMission('M16-E1'))return;world.beginInteraction(id,id==='coastLestari'?'greet':'read');pressureUI.interact(id);return;}
-  if(world.region==='coast'){if(!allowMission('S16'))return;world.beginInteraction(id,id==='coastLestari'?'greet':'read');coastalUI.interact(id);return;}
+  if(world.region==='coast'){if(!allowMission('S16'))return;world.beginInteraction(id,id==='coastLestari'?'greet':'read');coastalUI.interact(id);if(id==='coastBoatObservation' && expedition.estuary?.buoy) addFerryButton();return;}
   if(id==='workshopGate' ||id==='workshopTownGate'||id==='gardenGate'||id==='townGate'||id==='rimbaGate'||id==='forestTownGate'||id==='riverGate'||id==='riverTownGate') {
     const target: RegionId = id==='workshopGate'?'workshop':id==='gardenGate'?'garden':id==='rimbaGate'?'rimba':id==='riverGate'?'river':'town';
     world.beginInteraction(id,'read');
@@ -879,7 +890,7 @@ function updateRegionUI() {
   $('mini-map').innerHTML=`${regionMapSvg()}<span>${icon('map')} Peta wilayah <kbd>M</kbd></span>`;
   $('world').setAttribute('aria-label',`Dunia 3D ${r.name}. Gunakan WASD atau kontrol sentuh untuk berjalan.`);
 }
-function refreshWorld() {world?.setCanopyRestored(!classroom && expedition.canopy?.campaign?.step==='complete');world?.setFieldDisplay(fieldNotes);world?.setEnvironment(environment);world?.setLighthouseBeacon(lighthouse.restored);world?.setCargo(cargo);refreshGreenhouse();world?.setMarket(market);world?.setSpace(space);world?.setGeopark(geopark);world?.setGeoparkSideExercise(sideRouteActive());world?.setPontoon(pontoon);world?.setSolid(solid);world?.setHydraulic(hydraulic);world?.setPressureChecked(pressure.sensorChecked);world?.setCoastal(coastal);world?.setEnergy(energy);world?.setElectromagnet(electromagnet);world?.setWorkshop(workshop);world?.setIrrigation(irrigation);world?.setTrial(progress.trial===35);world?.setGarden(garden);world?.setRimba(rimba);}
+function refreshWorld() {world?.setFerryService(!classroom && estuaryComplete(expedition.estuary,'A06'));world?.setCanopyRestored(!classroom && expedition.canopy?.campaign?.step==='complete');world?.setFieldDisplay(fieldNotes);world?.setEnvironment(environment);world?.setLighthouseBeacon(lighthouse.restored);world?.setCargo(cargo);refreshGreenhouse();world?.setMarket(market);world?.setSpace(space);world?.setGeopark(geopark);world?.setGeoparkSideExercise(sideRouteActive());world?.setPontoon(pontoon);world?.setSolid(solid);world?.setHydraulic(hydraulic);world?.setPressureChecked(pressure.sensorChecked);world?.setCoastal(coastal);world?.setEnergy(energy);world?.setElectromagnet(electromagnet);world?.setWorkshop(workshop);world?.setIrrigation(irrigation);world?.setTrial(progress.trial===35);world?.setGarden(garden);world?.setRimba(rimba);}
 async function changeRegion(target: RegionId) {
   if(!world||travelling||world.region===target||world.cargo.aboard||classPaused()||classBusy) return;
   canopyTrail=undefined;
@@ -1702,7 +1713,7 @@ function showMissionCenter() {
   openPanel('Pusat Misi','','JELAJAH SAINS');
   panel.classList.remove('character-interaction');
   panel.classList.add('mission-center-dialog');
-  openMissionCenter($('panel-content'),choices,currentGame(),!!classroom, showArena, showCanopy, showChapterMission, (id, completed) => void launchCatalogMission(id, completed));
+  openMissionCenter($('panel-content'),choices,currentGame(),!!classroom, showArena, showCanopy, showChapterMission, showEstuary, (id, completed) => void launchCatalogMission(id, completed));
 }
 async function enterCanopyWorld() {
   if (!world || storageBlocked || classroom || travelling) return false;
@@ -1764,6 +1775,70 @@ function showChapterMission(id:ChapterMission) {
       persist();await saveChain;return !storageBlocked;
     },
   });
+}
+function showEstuary(id:EstuaryId) {
+  if (classroom || storageBlocked || importBusy || travelling || !world) return;
+  openPanel(estuary[id].title,'',id+' · EKSPEDISI');
+  panel.classList.remove('character-interaction');panel.classList.add('arena-dialog');
+  world.arenaOpen=true;
+  disposeArena=mountEstuary($('panel-content'),id,{
+    progress:expedition.estuary??{},leave:showMissionCenter,reduced:preferences.reducedMotion,
+    cue:success=>fieldAudio.cue(preferences.effects,!success),
+    next:()=>showEstuary(id==='A04'?'A05':'A06'),ferry:showFerry,
+    save:async update=>{
+      if(classroom || storageBlocked || importBusy) return false;
+      expedition={...expedition,estuary:mergeEstuary(expedition.estuary,update)};
+      persist();await saveChain;
+      if(!storageBlocked) world?.setFerryService(estuaryComplete(expedition.estuary,'A06'));
+      return !storageBlocked;
+    },
+  });
+}
+function addFerryButton() {
+  if(classroom || !estuaryComplete(expedition.estuary,'A06')) return;
+  const button=document.createElement('button');
+  button.className='secondary';button.type='button';button.textContent='Naik feri warga';
+  button.onclick=showFerry;$('panel-content').append(button);
+}
+function showFerry() {
+  if (!world || classroom || storageBlocked || importBusy || travelling || !estuaryComplete(expedition.estuary,'A06')) return;
+  if (world.cargo.aboard || world.boat.aboard || world.dive.equipped || world.rov.active ||
+      world.swimming || world.expedition.controlledPose || world.pushing) {
+    toast('Turun dari kendaraan dan simpan perlengkapan sebelum naik feri.');return;
+  }
+  const stops={
+    river:{label:'Dermaga Sungai',region:'river',land:{x:0,z:12}},
+    coast:{label:'Dermaga Pesisir',region:'coast',land:{x:-3,z:14}},
+    buoy:{label:coastalDocks.irrigation.name,region:'coast',land:coastalDocks.irrigation.land},
+  } as const;
+  const departure=world.region==='coast'?(world.position.x>18?'buoy':'coast'):'river';
+  openPanel('Feri warga',`<section class="estuary" data-reduced="${preferences.reducedMotion}">
+    <div class="estuary-field"><img class="estuary-boat" src="${ferryArt}" alt="Feri di teluk"></div>
+    <div class="estuary-console"><h3>Berangkat dari ${stops[departure].label}</h3>
+    <p>Pilih dermaga tujuan.</p><div class="estuary-actions"></div></div></section>`,'W04 ↔ W05');
+  panel.classList.remove('character-interaction');panel.classList.add('arena-dialog');world.arenaOpen=true;
+  const controls=$('panel-content').querySelector<HTMLElement>('.estuary-actions')!;
+  for (const key of ['river','coast','buoy'] as const) {
+    if(key===departure || key==='buoy'&&!expedition.estuary?.buoy) continue;
+    const stop=stops[key],button=document.createElement('button');
+    button.className='primary';button.textContent='Berlayar ke '+stop.label;controls.append(button);
+    button.onclick=()=>{
+      const section=controls.closest('section')!;
+      section.classList.add('ferry-voyage');
+      section.querySelector('h3')!.textContent='Pelayaran ke '+stop.label;
+      section.querySelector('p')!.textContent='Feri mengikuti suar. Pilih sandar untuk turun dan menjelajah.';
+      controls.replaceChildren(button);button.textContent='Sandar di '+stop.label;button.focus();
+      button.onclick=async()=>{
+        button.disabled=true;
+        if(!world || storageBlocked || classroom || importBusy || travelling) return;
+        if(!started) startPlaying();
+        if(world.region!==stop.region) await changeRegion(stop.region);
+        if(storageBlocked || world.region!==stop.region) {button.disabled=false;return;}
+        closePanel();world.stop();world.position.set(stop.land.x,0,stop.land.z);world.resetCamera();
+        toast('Feri tiba di '+stop.label+'.');
+      };
+    };
+  }
 }
 function showArena() {
   if (classroom || storageBlocked || importBusy || !world) return;

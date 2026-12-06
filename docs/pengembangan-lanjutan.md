@@ -15,3 +15,12 @@ Usulan berikut dapat dipilih sesudah uji kelas. Urutan mempertimbangkan dampak k
 | 9 | Multiplayer kooperatif di LAN | Prototipe satu kelompok dengan peran pengamat dan pencatat. Uji dua perangkat menulis bersamaan, salah satu putus lalu tersambung lagi, dan satu bukti serta hadiah per penyelesaian. |
 
 Guru dapat memakai lembar audit Tahap 20 untuk memilih kegiatan pilot dan memberi catatan per misi. [Matriks dan bukti](https://github.com/yudika-web/game-jelajah-sains/blob/tahap-20/docs/tahap-20.md)
+
+## Kelanjutan ekspedisi setelah Bab II
+
+| Tahap | Bab | Perubahan dunia yang dituju |
+| --- | --- | --- |
+| 26 | Bengkel dan Geopark | Tiga misi untuk menyambungkan relai batuan, membaca getaran platform, dan menghadapi Golem Resonansi. Pemulihan relai membuka lift tebing. |
+| 27 | Antariksa dan Kota | Tiga misi untuk mengelola energi saat orbit memasuki bayangan, menjelajah dengan EVA, dan menghadapi Orbita-0. Kota menampilkan status suar dari wilayah yang telah dipulihkan. |
+
+Sebelum menetapkan tingkat kesulitan bab berikutnya, uji keterbacaan peringatan Kepiting Derek dan pemilihan alur ROV bersama pemain baru di laptop, HP, dan IFP sekolah.

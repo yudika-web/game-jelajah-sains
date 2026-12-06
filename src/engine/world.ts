@@ -1,3 +1,4 @@
+import {buildPassengerFerry} from './passengerFerry';
 import { buildDaySky, configureFieldShadows } from './daylight';
 import type { SideAstronomyPreview } from '../game/astronomyModel';
 import { sideGardenObstacles } from '../data/sideLessons';
@@ -558,6 +559,7 @@ export class World {
     this.recoverCargo();this.cargoView=null;this.recoverDive();this.diveView=null;this.recoverExpedition();this.expeditionView=null;this.spaceInterior=null;this.recoverRov();const previous=this.region;this.swimming=false;this.swimAppearance(false);this.boat.recover();this.playerAnimator.boating=false;this.boatAppearance(false);this.endFishing();this.stop(); this.endInteraction();
     this.scene.remove(this.regionRoot);
     disposeRegion(this.regionRoot);
+    this.passengerFerry=undefined;
     this.regionRoot.clear(); this.regionRoot = Object.assign(new THREE.Group(),{name:'active-region'});this.regionDisposals++; this.scene.add(this.regionRoot);
     this.ambientView=null;this.townView=null;this.townIndicators=[];this.canvas.dataset.townActors='0';this.canvas.dataset.townAmbientTime='0';this.canvas.dataset.townLabels='0';this.marketView=null;this.marketFocus=null;this.iceParcel.visible=false;this.spaceView=null;this.sideAstronomy=null;this.spaceFocus=null;this.spaceDetail=false;this.spaceInstrumentCamera.reset();this.spaceEarthView=false;this.camera.layers.set(0);this.geoView=null;this.geoFocus=null;this.npcs = []; this.npcLabels.clear(); this.regionLabels = []; this.collisionBoxes = []; this.lastNear = undefined; this.gardenView = null; this.greenhouseView = null; this.rimbaView=null;this.riverView=null;this.workshopView=null;this.electromagnetView=null;this.energyView=null;this.hydraulicView=null;this.solidView=null;this.pontoonView=null;this.pontoonFocus=null;this.solidFocus=false;this.hydraulicFocus=false; this.pushing=false;this.playerAnimator.pushing=false;this.playerRig.tools.bucket.visible=false;
     this.pressureView=null;this.coastalView=null;this.coastalFocus=null;this.region = region;const sky=region==='space'?'#081426':'#d9e9e3';(this.scene.background as THREE.Color).set(sky);const fog=this.scene.fog as THREE.Fog;fog.color.set(sky);fog.near=region==='rimba'?62:environmentStyle.fog.near;fog.far=region==='rimba'?109:environmentStyle.fog.far;this.boat.configure(region==='coast'?coastalDocks:docks); this.barrier.visible = false;
@@ -656,6 +658,13 @@ export class World {
         );
       });
     this.followCamera.setObstacles(this.collisionBoxes);
+  }
+  private passengerFerry?:THREE.Group;
+  setFerryService(active:boolean) {
+    if(active && !this.passengerFerry && (this.region==='river'||this.region==='coast'))
+      this.passengerFerry=buildPassengerFerry(this.regionRoot,this.region);
+    if(this.passengerFerry) this.passengerFerry.visible=active;
+    this.canvas.dataset.ferryService=active?'open':'closed';
   }
   setCanopyRestored(value:boolean) {
     this.canopyRestored=value;

@@ -1,0 +1,23 @@
+.estuary {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(220px,1fr);gap:1rem;color:#173e43}
+.estuary-field {isolation:isolate;position:relative;overflow:hidden;border-radius:12px;min-height:230px;height:48dvh;max-height:510px;background:#337d83 url('../assets/estuary/teluk.webp') center/cover}
+.estuary-lanes {position:absolute;inset:50% 0 0;display:grid;grid-template-columns:repeat(3,1fr);align-items:stretch}
+.estuary-lanes span {display:flex;justify-content:center;align-items:flex-end;padding:6px;color:white;font-weight:700;text-shadow:0 1px 3px #00181d;background:linear-gradient(transparent 70%,#0b303bc2)}
+.estuary-lanes [data-danger] {background:repeating-linear-gradient(130deg,#fcba5955 0 9px,#57211e55 9px 18px);outline:2px dashed #ffca77;outline-offset:-3px}
+.estuary-field[data-phase='strike'] [data-danger] {background-color:#ba4c29a8}
+.estuary-boat {position:absolute;bottom:11%;left:50%;width:30%;transform:translateX(-50%);transition:left .36s ease;pointer-events:none;filter:drop-shadow(0 4px 2px #10434e88)}
+.estuary-console {display:grid;align-content:start;gap:.55rem}
+#panel-content .estuary-console p,#panel-content .estuary-console h3 {margin:0;line-height:1.35}
+.estuary-console h3 {font:600 22px Georgia,serif}
+.estuary-console output {background:#e6f0ed;padding:.5rem;border-left:3px solid #348683;font-variant-numeric:tabular-nums}
+.estuary-console output:empty,.estuary-feedback:empty {display:none}
+.estuary-actions {display:flex;flex-wrap:wrap;gap:.38rem}
+.estuary button {min-height:44px}
+.ferry-voyage .estuary-boat {animation:ferry-sailing 2.5s ease-in-out both}
+@keyframes ferry-sailing {from {bottom:9%;left:18%}to {bottom:34%;left:73%;width:22%}}
+@media(max-width:640px) {.estuary {grid-template-columns:1fr;gap:.6rem}.estuary-field {min-height:150px;height:31dvh}.estuary-console {gap:.4rem}}
+@media(prefers-reduced-motion:reduce) {.estuary-boat {transition:none}.ferry-voyage .estuary-boat {animation:none}}
+.estuary[data-reduced='true'] .estuary-boat {animation:none;transition:none}
+.estuary-field[data-phase='strike']::after {content:'';position:absolute;inset:22% 18% 22% 0;background:linear-gradient(115deg,transparent 46%,#f9d782 48%,transparent 50%);transform-origin:84% 0;animation:derek-sweep .5s ease-out both;pointer-events:none}
+@keyframes derek-sweep {from {transform:rotate(-25deg);opacity:.9}to {transform:rotate(25deg);opacity:.1}}
+@media(prefers-reduced-motion:reduce) {.estuary-field[data-phase='strike']::after {animation:none}}
+.estuary[data-reduced='true'] .estuary-field::after {animation:none}
