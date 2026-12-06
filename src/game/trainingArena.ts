@@ -1,21 +1,26 @@
+import { mergeCanopy, parseCanopyHistory, type CanopyHistory } from './canopyMission';
 // A checkpoint is the next encounter available to this adventure profile.
 export type Checkpoint = 'new' | 'drone' | 'sulur' | 'complete';
 export type Opponent = 'drone' | 'sulur';
-export type Expedition = { version: 1; checkpoint: Checkpoint };
+export type Expedition = { version: 1; checkpoint: Checkpoint; canopy?: CanopyHistory };
 const order: Checkpoint[] = ['new', 'drone', 'sulur', 'complete'];
 export const initialExpedition = (): Expedition => ({ version: 1, checkpoint: 'new' });
 
 export function parseExpedition(raw: unknown): Expedition {
   const value = raw as Expedition | null;
   if (value?.version !== 1 || !order.includes(value.checkpoint)) throw Error('Checkpoint ekspedisi tidak valid.');
-  return { version: 1, checkpoint: value.checkpoint };
+  return { version: 1, checkpoint: value.checkpoint, ...(value.canopy === undefined ? {} : {canopy:parseCanopyHistory(value.canopy)}) };
 }
 export function advanceExpedition(current: Expedition, next: Checkpoint): Expedition {
-  return order.indexOf(next) > order.indexOf(current.checkpoint) ? { version: 1, checkpoint: next } : current;
+  return order.indexOf(next) > order.indexOf(current.checkpoint) ? { ...current, checkpoint: next } : current;
+}
+export function mergeExpedition(current: Expedition, incoming: Expedition): Expedition {
+  const merged = advanceExpedition(current,incoming.checkpoint);
+  return incoming.canopy ? {...merged,canopy:mergeCanopy(current.canopy,incoming.canopy)} : merged;
 }
 // The A00 practice receipt and its first-clear XP are represented by one durable value.
 export function explorerStats(progress: Expedition) {
-  const xp = progress.checkpoint === 'complete' ? 100 : 0;
+  const xp = (progress.checkpoint === 'complete' ? 100 : 0) + (progress.canopy?.campaign?.step === 'complete' ? 100 : 0);
   return { xp, level: xp >= 100 ? 2 : 1 };
 }
 

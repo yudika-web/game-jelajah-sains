@@ -36,9 +36,15 @@ Seluruh tahap perangkat lunak 00–20 telah diterapkan. Uji perangkat fisik dan 
 | --- | --- |
 | 21 | Pusat Misi dari layar awal dan kartu misi. Cari dengan nama, ID, atau topik utama. Filter jenis, wilayah awal, dan progres. **Mulai di pos** membawa pemain ke pendekatan aman. **Lanjutkan** membuka wilayah langkah berikutnya dan memulihkan catatan misi dari profil yang sama. Panel menyesuaikan tinggi jendela laptop. |
 | 22 | A00 Arena Latihan Rimba tersedia di Pusat Misi pada Mode Petualangan. Hindari garis bidik Drone Patroli dan lingkaran kapsul Sulur Pelontar, lalu tembakkan pulsa saat inti terbuka. Checkpoint disimpan per lawan. Penyelesaian pertama memberi 100 XP Ekspedisi dan Level Penjelajah 2. |
-| 23 | Berikutnya, prototipe A03 Suar Padam di Rimba dan boss Penjaga Kanopi. |
+| 23 | A03 Suar Padam di Rimba dari Pusat Misi atau Pak Damar. Dua rute menuju penjaga, pengamatan angin, tiga fase Penjaga Kanopi dan checkpoint per fase. Kemenangan cerita menurunkan jembatan pada peta serta jalur navigasi W03. Mode mandiri memiliki catatan sendiri. |
 | 24–27 | Pengembangan empat bab ekspedisi. |
 
 **Mencoba A00.** Cari `A00` dari layar awal atau saat menjelajah. Gunakan WASD atau panah untuk bergerak, F untuk pulsa, dan G untuk perisai. Di layar sentuh, ketuk tujuan atau seret untuk bergerak. Bantuan menyediakan bidikan otomatis dan pilihan peringatan lebih lama. Jeda tersedia selama latihan dan aktif saat tab kehilangan fokus.
 
 **Progres.** Cadangan v40 kini menyertakan bagian ekspedisi versi 1. Profil lama dimulai di Level Penjelajah 1. Pada profil yang sama, impor cadangan lama mempertahankan checkpoint tertinggi. Pengulangan arena tersedia dari Pusat Misi. Uji fisik di laptop sekolah, HP, dan IFP masih terbuka.
+
+**Mencoba A03.** Pilih **Ikuti cerita** atau **Mainkan mandiri**. Dari pos, pilih kanopi atau tanah. Ikuti tanda pada medan atau gunakan **Telusuri jalur di Rimba 3D** untuk menempuh rute dengan avatar dunia. Petugas di dekat lentera memberi petunjuk untuk memprediksi arah kapsul, mencoba kipas, dan mengawal penyeberangan. Catatan angin dapat dibaca di jurnal.
+
+**Penjaga Kanopi.** Baca arsiran, pindah ceruk dengan panah, A/D atau sentuhan, lalu balas saat inti terbuka. Pada fase kipas, ikuti arah pita dan aktifkan panel di ceruk yang tepat. P menjeda pertarungan, F menjalankan aksi fase, dan G mengaktifkan perisai. Setiap fase menyediakan latihan dan peringatan yang bisa diperlambat.
+
+**Hasil cerita.** Konsol menurunkan jembatan di antara jalur papan barat dan petak restorasi timur. Penjaga muncul di Pos Rimba. Penyelesaian kampanye pertama menyimpan hadiah 100 XP Ekspedisi dan perubahan dunia dalam transaksi yang sama. Progres A00 dan gerbang C logistik memiliki catatan terpisah. Uji bermain lima pemain baru dan pengukuran durasi pada perangkat sekolah masih terbuka.

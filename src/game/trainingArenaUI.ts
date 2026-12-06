@@ -127,7 +127,7 @@ export function mountTrainingArena(root: HTMLElement, options: ArenaOptions) {
     if (!await options.save(final ? 'complete' : 'sulur') || listeners.signal.aborted) return;
     if (final) {
       mode = 'won';
-      screen('Arena dituntaskan',firstClear ? '+100 XP Ekspedisi · Level Penjelajah 2 tercapai.' : 'Latihan ulang selesai. Hadiah pertama sudah tercatat.','Kembali ke Pusat Misi');
+      screen('Arena dituntaskan',firstClear ? '+100 XP Ekspedisi · Level Penjelajah '+explorerStats(options.progress()).level+'.' : 'Latihan ulang selesai. Hadiah pertama sudah tercatat.','Kembali ke Pusat Misi');
     } else {
       e = newEncounter('sulur',slow.checked); locked = false; ready();
     }

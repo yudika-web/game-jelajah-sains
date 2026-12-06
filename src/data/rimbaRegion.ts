@@ -2,7 +2,7 @@ import { forestFoodPlaces } from './forestFood';
 import { albumPlaces } from './albumContent';
 import {environmentObstacles} from './environmentLayout';
 import {solidPlaces,solidObstacles} from './solidRegion';
-import { guardHut, researchHut, rimbaBounds, rimbaTrailBlockers, rimbaZonePlaces } from './rimbaTrails';
+import { guardHut, researchHut, rimbaBounds, rimbaTrailBlockers, restoredTrailBlockers, rimbaZonePlaces } from './rimbaTrails';
 import type { Place, PlaceId } from './content';
 import type { NavigationArea } from '../engine/navigation';
 export const cartParking = {x:2,z:8};
@@ -43,11 +43,11 @@ export function rimbaPropObstacles(open: boolean, cart: boolean) {
     ...(!cart ? [{ x: cartParking.x, z: cartParking.z - .85, width: 1.4, depth: 1.5 }] : [])];
 }
 const areas = new Map<string,NavigationArea>();
-for(const open of [false,true])for(const cart of [false,true]) {
+for(const open of [false,true])for(const cart of [false,true])for(const bridge of [false,true]) {
   const extra=cart?rimbaCartConfig.radius-.45:0;
-  areas.set(`${open}/${cart}`,{radius:cart?rimbaCartConfig.radius:.45,
+  areas.set(`${open}/${cart}/${bridge}`,{radius:cart?rimbaCartConfig.radius:.45,
     bounds:{minX:rimbaBounds.minX+extra,maxX:rimbaBounds.maxX-extra,minZ:rimbaBounds.minZ+extra,maxZ:rimbaBounds.maxZ-extra},
-    obstacles:[...rimbaTrailBlockers, ...rimbaPropObstacles(open, cart)],
+    obstacles:[...(bridge ? restoredTrailBlockers : rimbaTrailBlockers), ...rimbaPropObstacles(open, cart)],
   });
 }
-export function rimbaNavigation(open=false,cart=false):NavigationArea {return areas.get(`${open}/${cart}`)!;}
+export function rimbaNavigation(open=false,cart=false,bridge=false):NavigationArea {return areas.get(`${open}/${cart}/${bridge}`)!;}

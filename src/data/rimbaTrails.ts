@@ -28,6 +28,9 @@ export const rimbaTrails = [
   trail(-32, -20, -13, 6, 'gravel'),  // ceruk pengamatan habitat
 ] as const;
 
+export const canopyCrossing = trail(-77,-5,-53,-48,'boards');
+export const crossingEntry = {x:-79,z:-50.5};
+
 export const rimbaZones = [
   { id: 'forestGuard', short: 'Pos Penjaga', x: -82, z: 7, color: '#a16a42',
     detail: 'Kenali jalur aman bersama Pak Damar. Gerbang ke Kota Sains berada di halaman ini.' },
@@ -54,10 +57,10 @@ export const rimbaReservations = [
 export interface TrailRail { x: number; z: number; length: number; axis: 'x' | 'z'; }
 
 /** Partition the union of the trails so rails and collision share the same edge. */
-function partitionTrails(bounds: NavigationArea['bounds']) {
-  const xs = [...new Set([bounds.minX, bounds.maxX, ...rimbaTrails.flatMap(t => [t.minX, t.maxX])])].sort((a, b) => a - b);
-  const zs = [...new Set([bounds.minZ, bounds.maxZ, ...rimbaTrails.flatMap(t => [t.minZ, t.maxZ])])].sort((a, b) => a - b);
-  const open = zs.slice(0, -1).map(z => xs.slice(0, -1).map(x => rimbaTrails.some(t =>
+function partitionTrails(bounds: NavigationArea['bounds'], trails: ReadonlyArray<ReturnType<typeof trail>> = rimbaTrails) {
+  const xs = [...new Set([bounds.minX, bounds.maxX, ...trails.flatMap(t => [t.minX, t.maxX])])].sort((a, b) => a - b);
+  const zs = [...new Set([bounds.minZ, bounds.maxZ, ...trails.flatMap(t => [t.minZ, t.maxZ])])].sort((a, b) => a - b);
+  const open = zs.slice(0, -1).map(z => xs.slice(0, -1).map(x => trails.some(t =>
     x >= t.minX && x < t.maxX && z >= t.minZ && z < t.maxZ)));
   const blockers: Obstacle[] = [];
   const rails: TrailRail[] = [];
@@ -95,3 +98,5 @@ function partitionTrails(bounds: NavigationArea['bounds']) {
 const trailEdges = partitionTrails(rimbaBounds);
 export const rimbaTrailBlockers = trailEdges.blockers;
 export const rimbaRails = trailEdges.rails;
+
+export const restoredTrailBlockers = partitionTrails(rimbaBounds,[...rimbaTrails,canopyCrossing]).blockers;

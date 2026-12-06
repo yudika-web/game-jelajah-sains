@@ -1,0 +1,62 @@
+.canopy-summary,.canopy-mission footer { display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap; }
+.canopy-summary { margin:0 0 10px;color:#264c42;font-size:.88rem; }
+.canopy-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,26%);gap:14px;align-items:start; }
+.canopy-field { position:relative;isolation:isolate;height:clamp(225px,53dvh,445px);overflow:hidden;border-radius:12px;border:1px solid #736a4e;
+ background:#284a3e url('../assets/canopy/pelataran.webp') center 48%/cover; }
+.canopy-field.on-trail { background-image:url('../assets/arena/pos-rimba.webp'); }
+.canopy-field.restored { background-image:url('../assets/canopy/suar-pulih.webp'); }
+.canopy-hero,.canopy-foe { position:absolute;object-fit:contain;pointer-events:none;filter:drop-shadow(1px 3px 2px #281f21aa);transform:translate(-50%,-78%); }
+.canopy-hero { height:25%;left:50%;top:78%;transition:left .18s ease,top .18s ease; }
+.canopy-hero.protected { background:#5cf3e366;border:2px solid #b7ffff;border-radius:50%; }
+.canopy-foe { height:48%;max-width:54%;left:52%;top:56%;transform-origin:50% 80%; }
+.canopy-field.on-trail .canopy-foe {height:28%;}
+.canopy-field[data-phase="strike"] .canopy-foe { transform:translate(-50%,-70%) rotate(-6deg) scale(1.08); }
+.canopy-field[data-phase="opening"] .canopy-foe { filter:drop-shadow(0 0 6px #fff19e); }
+.canopy-lanes {position:absolute;display:flex;inset:57% 2% 0;pointer-events:none;perspective:270px;}
+.canopy-lanes i { flex:1;transform:rotateX(24deg);border-radius:8px;}
+.canopy-lanes .danger { border:2px dashed #ffdb84;background:repeating-linear-gradient(135deg,#ffb25760 0 6px,#572d174a 6px 15px); }
+.canopy-field[data-phase="strike"] .danger {background-color:#e8a53c99;}
+.canopy-field[data-pattern="kapsul"] .danger,.canopy-field[data-pattern="bidik"] .danger { border-radius:50%; }
+.canopy-caption {position:absolute;top:8px;left:8px;max-width:calc(100% - 16px);background:#183b34ed;color:#fff5db;font-size:.78rem;border-radius:6px;padding:5px 8px;pointer-events:none;}
+.canopy-markers button {position:absolute;transform:translate(-50%,-50%);min-height:48px;max-width:45%;padding:5px 9px;background:#fff6dce8;border:1px solid #776344;border-radius:8px;color:#294137;font-weight:700;}
+.canopy-markers button:focus-visible { outline:3px solid #66eadd; }
+.canopy-side {display:grid;gap:8px;}
+#panel-content .canopy-side h3 {margin:0;font:600 19px/1.1 Georgia,serif;color:#244d40;}
+#panel-content .canopy-message {margin:0;color:#354a40;line-height:1.4;min-height:2.8em;}
+.canopy-actions {display:grid;gap:5px;}
+.canopy-mission button,.canopy-mission summary {min-height:48px;}
+.canopy-mission footer {margin-top:8px;align-items:start;}
+.canopy-mission details {max-width:480px;flex:1 1 190px;}
+.canopy-mission summary {align-content:center;cursor:pointer;font-weight:600;}
+.canopy-ribbons {position:absolute;left:19%;right:19%;top:52%;display:flex;justify-content:space-between;color:#2e3026;pointer-events:none;}
+.canopy-ribbons[hidden] {display:none;}
+.canopy-ribbons span {border-left:4px solid #69442e;background:#ffd889;padding:0 7px;border-radius:0 10px 10px 0;font-size:24px;}
+.canopy-ribbons[data-dir="barat"] span {transform:scaleX(-1);}
+.canopy-capsule {position:absolute;top:47%;left:50%;width:16px;height:16px;border-radius:50%;background:#ffdb72;box-shadow:0 0 8px #ffe6a0;}
+.canopy-capsule[data-dir="barat"] {--end:20%;}.canopy-capsule[data-dir="timur"] {--end:80%;}
+.canopy-capsule.travel {animation:canopy-wind .75s ease-out forwards;}
+@keyframes canopy-wind {from{left:50%;top:46%;}to{left:var(--end);top:61%;}}
+.canopy-field.still .canopy-capsule.travel {animation-duration:.01s;}
+.canopy-field.still .canopy-hero {transition:none;}
+@media(max-width:650px) {
+ .canopy-layout {grid-template-columns:minmax(0,1fr);gap:8px;}
+ .canopy-field {height:clamp(215px,38dvh,320px);}
+ .canopy-actions {grid-template-columns:repeat(auto-fit,minmax(125px,1fr));}
+}
+@media(prefers-reduced-motion:reduce) {
+ .canopy-hero {transition:none;} .canopy-capsule.travel {animation-duration:.01s;}
+}
+
+.canopy-ranger { position:absolute;height:26%;top:45%;transform:translateX(-50%);pointer-events:none;filter:drop-shadow(1px 3px 2px #2b3024aa); }
+
+.canopy-fans {position:absolute;inset:48% 8% auto;display:flex;justify-content:space-between;pointer-events:none;}
+.canopy-fans[hidden] {display:none;}
+.canopy-fans i {width:clamp(22px,4vw,42px);aspect-ratio:1;border:3px double #deb578;border-radius:50%;box-shadow:0 2px 6px #241a0ccc;background:radial-gradient(circle,#f3cd84 0 14%,transparent 16%),repeating-conic-gradient(#ab8551 0 18deg,#4a4639 19deg 60deg);animation:canopy-fan 2s linear infinite;}
+@keyframes canopy-fan {to{transform:rotate(360deg);}}
+.canopy-flare {position:absolute;display:none;pointer-events:none;width:14px;height:14px;border-radius:50%;background:#fff3a4;box-shadow:0 0 8px 3px #f9ac58;}
+.canopy-field[data-phase="strike"]:not([data-pattern="sulur"]) .canopy-flare {display:block;animation:canopy-launch .5s ease-in forwards;}
+.canopy-field.countered .canopy-flare {display:block;background:#a8ffff;box-shadow:0 0 9px #49dfde;animation:canopy-return .3s ease-out forwards;}
+@keyframes canopy-launch {from{left:52%;top:38%;}to{left:var(--shot-x);top:74%;opacity:.2;}}
+@keyframes canopy-return {from{left:var(--hero-x);top:72%;}to{left:52%;top:40%;opacity:0;}}
+.canopy-field.still .canopy-fans i {animation:none;}
+@media(prefers-reduced-motion:reduce) {.canopy-fans i {animation:none;}.canopy-field .canopy-flare {animation-duration:.01s;}}

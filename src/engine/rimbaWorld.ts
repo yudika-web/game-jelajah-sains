@@ -1,3 +1,4 @@
+import { createCharacter } from './character';
 import { buildRimbaTrails } from './rimbaTrailWorld';
 import { rimbaZones, rimbaReservations } from '../data/rimbaTrails';
 import {EnvironmentKit} from './environmentKit';
@@ -13,6 +14,7 @@ interface Builder {
   npc(x:number,z:number):void;
 }
 export interface RimbaView {
+  setCanopy(restored:boolean):void;
   update(p:RimbaProgress):void;
   frame(position:THREE.Vector3,yaw:number,distance:number,pushing:boolean,reducedMotion:boolean):void;
   cart:THREE.Group;
@@ -27,7 +29,14 @@ export function buildRimba({root,box:b,label,npc}:Builder):RimbaView {
   addGround(b,groundSlabs.rimba);b(29,.05,4,'#bcaa80',0,.01,7);
   b(4,.07,30,'#c5b38d',0,.02,0);b(26,.06,4,'#bcaa80',-1,.03,-1);
   b(16,.05,3,'#b4a77f',5,.02,-6);
-  buildRimbaTrails(env);
+  const setDeck = buildRimbaTrails(env);
+  const ranger = createCharacter('raka').root;
+  ranger.position.set(-84,0,5); root.add(ranger);
+  const beacon = mesh(new THREE.OctahedronGeometry(.47),'#ffda67',-76,2.85,-50.5);
+  b(.24,2.7,.24,'#664b39',-76,1.35,-50.5);
+  const openSign=label('SUAR AKTIF · JEMBATAN KANOPI',-76,3.8,-50.5,undefined,true);
+  if(openSign) openSign.userData.rimbaTrailSign=true;
+  let closedSign: THREE.Sprite | void;
   b(13,.028,8,'#cab995',-4,.011,13); // turning apron beside the framed source yard
   const zoneX=(depotZone.minX+depotZone.maxX)/2,zoneZ=(depotZone.minZ+depotZone.maxZ)/2;
   for(const z of [depotZone.minZ,depotZone.maxZ])b(depotZone.maxX-depotZone.minX,.018,.10,'#e9d994',zoneX,.08,z);
@@ -58,8 +67,9 @@ export function buildRimba({root,box:b,label,npc}:Builder):RimbaView {
     const z = index === 1 ? area.maxZ : (area.minZ + area.maxZ) / 2;
     const sign = label(area.name + ' · DITUTUP', x, 2.0, z, undefined, true);
     if (sign) sign.userData.rimbaTrailSign = true;
+    if(index===0) closedSign=sign;
     if (index === 1) b(3.5,.32,.16,'#be8754',x,1.04,z);
-    else b(.16,.32,3.5,'#be8754',x,1.04,z);
+    else if(index!==0) b(.16,.32,3.5,'#be8754',x,1.04,z);
   }
   // Wayfinding and small observations mark the longer legs of the loop.
   for (const [text, x, z] of [
@@ -127,6 +137,11 @@ export function buildRimba({root,box:b,label,npc}:Builder):RimbaView {
   label(gate.short,gate.x,4.1,gate.z,gate.id,true);
   let repaired=false;
   return {cart,wheelAngle:()=>wheels[1].rotation.x,
+    setCanopy(restored) {
+      setDeck(restored); ranger.visible=beacon.visible=restored;
+      if(openSign) {openSign.visible=restored;openSign.userData.regionHidden=!restored;}
+      if(closedSign) {closedSign.visible=!restored;closedSign.userData.regionHidden=restored;}
+    },
     update(p) {
       repaired=p.repaired;rackBucket.visible=p.activeTool!=='bucket';wheels[0].visible=p.repaired;broken.visible=!p.repaired;spare.visible=!p.parts;closed.visible=!p.cOpen;if(routeSign)routeSign.userData.regionHidden=p.cOpen;
       haze.visible=!p.report;

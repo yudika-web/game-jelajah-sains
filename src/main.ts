@@ -1,3 +1,6 @@
+import { mountCanopy, windJournal } from './game/canopyUI';
+import { mergeCanopy, nextCanopy, type CanopyRun, type Route, type StoryMode } from './game/canopyMission';
+import { crossingEntry } from './data/rimbaTrails';
 import { mountTrainingArena } from './game/trainingArenaUI';
 import { advanceExpedition, initialExpedition } from './game/trainingArena';
 import { openMissionCenter } from './game/missionCenter';
@@ -238,6 +241,7 @@ let bodyControl = initialBodyControl();
 let corrosion = initialCorrosion();
 let seeds = initialSeeds();
 let expedition = initialExpedition();
+let canopyTrail: {mode:StoryMode; route:Route; place:PlaceId} | undefined;
 let disposeArena: (() => void) | undefined;
 let fieldNotes=initialFieldNotes();
 let fieldMode=false;
@@ -302,7 +306,7 @@ function saveLabel(text: string, failed = false) {
 }
 function currentGame() {return {...sideProgress,economy,saveRevision,appearance,expedition,fieldNotes,environment,M01:progress,M14:garden,Rimba:rimba,S13:river,S14:buoyancy,S15:irrigation,M17E1:workshop,M17E2:electromagnet,M17E3:energy,S16:coastal,M16E1:pressure,M16E2:hydraulic,M16E3:solid,M16E4:pontoon,M13:geopark,M07:space,M02:market,M03:greenhouse,M04:cargo,M05:album,M06:forestFood,M08:cells,M09:health,M10:lift,M11:lighthouse,M12:separation,M15:bodyControl,M18:corrosion,M19:seeds,M20:restoration,world:travel};}
 function applyRuntimeGame(g: ReturnType<typeof currentGame> | ReturnType<typeof importBackup>['game'], fallback = appearance) {
-    appearance=g.appearance??fallback;world?.setPlayerAppearance(appearance);progress=g.M01;garden=g.M14;travel=g.world;rimba=g.Rimba;river=g.S13;buoyancy=g.S14;irrigation=g.S15;workshop=g.M17E1;electromagnet=g.M17E2;energy=g.M17E3;coastal=g.S16;pressure=g.M16E1;hydraulic=g.M16E2;solid=g.M16E3;pontoon=g.M16E4;geopark=g.M13;space=g.M07;marketCarryMm=0;market=g.M02;greenhouse=g.M03;cargo=g.M04;album=g.M05;forestFood=g.M06;cells=g.M08;health=g.M09;lift=g.M10;lighthouse=g.M11;separation=g.M12;bodyControl=g.M15;corrosion=g.M18;seeds=g.M19;environment=g.environment;fieldNotes=g.fieldNotes;expedition=g.expedition;restoration=g.M20;sideProgress=sideLessonRecords(g);
+    canopyTrail=undefined;appearance=g.appearance??fallback;world?.setPlayerAppearance(appearance);progress=g.M01;garden=g.M14;travel=g.world;rimba=g.Rimba;river=g.S13;buoyancy=g.S14;irrigation=g.S15;workshop=g.M17E1;electromagnet=g.M17E2;energy=g.M17E3;coastal=g.S16;pressure=g.M16E1;hydraulic=g.M16E2;solid=g.M16E3;pontoon=g.M16E4;geopark=g.M13;space=g.M07;marketCarryMm=0;market=g.M02;greenhouse=g.M03;cargo=g.M04;album=g.M05;forestFood=g.M06;cells=g.M08;health=g.M09;lift=g.M10;lighthouse=g.M11;separation=g.M12;bodyControl=g.M15;corrosion=g.M18;seeds=g.M19;environment=g.environment;fieldNotes=g.fieldNotes;expedition=g.expedition;restoration=g.M20;sideProgress=sideLessonRecords(g);
 }
 function settleGameForLoad(g: ReturnType<typeof importBackup>['game']) {
   const settled = { M02:settleMarket(g.M02), M07:settleSpace(g.M07), M13:settleGeo(g.M13),
@@ -474,6 +478,23 @@ function openPlan(id: 'sampleA' | 'sampleB') {
   };
 }
 function interactAt(id: PlaceId) {
+  if(canopyTrail?.place===id && !classroom && !storageBlocked && world?.region==='rimba') {
+    const place=world.places.find(p=>p.id===id),{mode,route}=canopyTrail;
+    const run=expedition.canopy?.[mode];
+    if(place && run?.step==='trail' && run.route===route && Math.hypot(world.position.x-place.x,world.position.z-place.z)<=world.interactionRadius+.05) {
+      canopyTrail=undefined;
+      void saveCanopy(mode,nextCanopy(run)).then(ok=>{if(ok && !classroom) showCanopy(mode);});return;
+    }
+  }
+  openWorldPlace(id);
+  if (id==='damar' && !classroom && world?.region==='rimba' && panel.open &&
+      !storageBlocked && !travelling && !$('damar-canopy')) {
+    const offer=document.createElement('button');
+    offer.id='damar-canopy';offer.className='secondary';offer.textContent='A03 · Suar Padam di Rimba';
+    offer.onclick=()=>showCanopy();$('panel-content').append(offer);
+  }
+}
+function openWorldPlace(id: PlaceId) {
   if (classPaused() || classBusy) return;
   if (classroom && ['shopEntrance','cosmeticShop','wardrobe'].includes(id)) { toast('Butik dan lemari tersedia dalam Mode Petualangan.'); return; }
   if(world?.cargo.aboard){cargoUI.exit();return;}
@@ -779,6 +800,16 @@ function journal() {
   if(!classroom && panel.open){
     const button=document.createElement('button');button.className='secondary';button.textContent='Koleksi habitat';
     button.onclick=fieldUI.collection;$('panel-content').prepend(button);
+    const records=expedition.canopy;
+    if(records) {
+      const ledger=document.createElement('details'), heading=document.createElement('summary');
+      heading.textContent='A03 · Jurnal penyelamatan';ledger.append(heading);
+      for(const mode of ['campaign','solo'] as const) {
+        const run=records[mode];if(!run) continue;
+        const entry=document.createElement('p');entry.textContent=(mode==='campaign'?'Cerita':'Mandiri')+' · Jalur '+run.route+'. '+windJournal(run);ledger.append(entry);
+      }
+      $('panel-content').prepend(ledger);
+    }
   }
 }
 function missionJournal() {
@@ -822,7 +853,7 @@ function inventory() {
   const parkButton=$('rimba-park-route');if(parkButton)parkButton.onclick=()=>navigate('workshop');
 }
 function regionMapSvg() {
-  if (travel.region === 'rimba') return rimbaMapSvg(world?.position, rimba.cOpen);
+  if (travel.region === 'rimba') return rimbaMapSvg(world?.position, rimba.cOpen, expedition.canopy?.campaign?.step==='complete');
   const r = regions[travel.region], navigation=world?.navigation??r.navigation, isTown = travel.region === 'town';
   return `<svg id="town-map" viewBox="-20 ${travel.region==='workshop'?-35:travel.region==='geopark'?-23:-19} ${travel.region==='workshop'?56:travel.region==='river'||travel.region==='coast'?46:40} ${travel.region==='workshop'?74:travel.region==='geopark'?45:travel.region==='coast'?48:travel.region==='river'?60:38}" role="img" aria-label="Peta ${r.name}"><rect x="-20" y="${travel.region==='workshop'?-35:travel.region==='geopark'?-23:-19}" width="${travel.region==='workshop'?56:travel.region==='coast'?46:40}" height="${travel.region==='workshop'?74:travel.region==='geopark'?45:travel.region==='coast'?48:travel.region==='river'?60:38}" rx="1" fill="#dce4cb"/>${isTown?'<path d="M14-19v38" stroke="#80b5bd" stroke-width="4"/>':''}<path d="M0-17v34M-17 4h33" stroke="#f6e5bc" stroke-width="3"/>${navigation.obstacles.map(o=>`<rect x="${o.x-o.width/2}" y="${o.z-o.depth/2}" width="${o.width}" height="${o.depth}" fill="#a7b99e"/>`).join('')}${travel.region==='river'?cargoMapPaths():''}${r.places.map(p=>`<circle cx="${p.x}" cy="${p.z}" r=".7" fill="${p.color}" stroke="#fff" stroke-width=".25"/><text x="${p.x-1}" y="${p.z-1}" font-size="1" fill="#244b42">${p.short}</text>`).join('')}<circle cx="${world?.position.x??0}" cy="${world?.position.z??6}" r=".6" fill="#163d34" stroke="#fff" stroke-width=".3"/></svg>`;
 }
@@ -846,9 +877,10 @@ function updateRegionUI() {
   $('mini-map').innerHTML=`${regionMapSvg()}<span>${icon('map')} Peta wilayah <kbd>M</kbd></span>`;
   $('world').setAttribute('aria-label',`Dunia 3D ${r.name}. Gunakan WASD atau kontrol sentuh untuk berjalan.`);
 }
-function refreshWorld() {world?.setFieldDisplay(fieldNotes);world?.setEnvironment(environment);world?.setLighthouseBeacon(lighthouse.restored);world?.setCargo(cargo);refreshGreenhouse();world?.setMarket(market);world?.setSpace(space);world?.setGeopark(geopark);world?.setGeoparkSideExercise(sideRouteActive());world?.setPontoon(pontoon);world?.setSolid(solid);world?.setHydraulic(hydraulic);world?.setPressureChecked(pressure.sensorChecked);world?.setCoastal(coastal);world?.setEnergy(energy);world?.setElectromagnet(electromagnet);world?.setWorkshop(workshop);world?.setIrrigation(irrigation);world?.setTrial(progress.trial===35);world?.setGarden(garden);world?.setRimba(rimba);}
+function refreshWorld() {world?.setCanopyRestored(!classroom && expedition.canopy?.campaign?.step==='complete');world?.setFieldDisplay(fieldNotes);world?.setEnvironment(environment);world?.setLighthouseBeacon(lighthouse.restored);world?.setCargo(cargo);refreshGreenhouse();world?.setMarket(market);world?.setSpace(space);world?.setGeopark(geopark);world?.setGeoparkSideExercise(sideRouteActive());world?.setPontoon(pontoon);world?.setSolid(solid);world?.setHydraulic(hydraulic);world?.setPressureChecked(pressure.sensorChecked);world?.setCoastal(coastal);world?.setEnergy(energy);world?.setElectromagnet(electromagnet);world?.setWorkshop(workshop);world?.setIrrigation(irrigation);world?.setTrial(progress.trial===35);world?.setGarden(garden);world?.setRimba(rimba);}
 async function changeRegion(target: RegionId) {
   if(!world||travelling||world.region===target||world.cargo.aboard||classPaused()||classBusy) return;
+  canopyTrail=undefined;
   greenhouseUI.recover();
   greenhouseUI.pause();divingUI.pause();flushMarketCarry();marketUI.pause();spaceUI.pause();geoparkUI.pause();pontoonUI.pause();solidUI.pause();hydraulicUI.pause();pressureUI.cancel();pressure=settlePressure(pressure,'leave');world?.recoverRov();persist();energyUI.pause();if(energy.supplyOn){energy=settleEnergy(energy);persist();}electromagnetUI.pause();if(world.region==='workshop')dispatchElectromagnet({type:'recover'},undefined,true);buoyancyUI.cancel();irrigationUI.cancel();riverUI.cancel();if(world.region==='rimba')rimbaSession.settle('leave');
   market=settleMarket(market);world.setMarket(market);persist();
@@ -1668,7 +1700,53 @@ function showMissionCenter() {
   openPanel('Pusat Misi','','JELAJAH SAINS');
   panel.classList.remove('character-interaction');
   panel.classList.add('mission-center-dialog');
-  openMissionCenter($('panel-content'),choices,currentGame(),!!classroom, showArena, (id, completed) => void launchCatalogMission(id, completed));
+  openMissionCenter($('panel-content'),choices,currentGame(),!!classroom, showArena, showCanopy, (id, completed) => void launchCatalogMission(id, completed));
+}
+async function enterCanopyWorld() {
+  if (!world || storageBlocked || classroom || travelling) return false;
+  if (world.cargo.aboard || world.dive.controlled || world.rov.active || world.boat.aboard ||
+      world.swimming || world.expedition.controlledPose || world.pushing) {
+    toast('Kembali ke jalur darat tanpa kendaraan untuk menjelajahi Rimba.');return false;
+  }
+  if (!started) startPlaying();
+  closePanel();
+  await changeRegion('rimba');
+  return !storageBlocked && world.region==='rimba';
+}
+async function walkCanopyTrail(mode:StoryMode,route:Route) {
+  if (!await enterCanopyWorld() || !world) return;
+  const place=route==='kanopi'?'forestBoardwalk':'forestRestoration';
+  canopyTrail={mode,route,place};
+  navigate(place,true);
+  toast('Ikuti jalur menuju '+(route==='kanopi'?'titian papan':'petak restorasi')+'. Berjalan sendiri atau ikuti penanda.');
+}
+async function crossCanopyBridge() {
+  if (expedition.canopy?.campaign?.step!=='complete' || !await enterCanopyWorld() || !world) return;
+  world.setCanopyRestored(true);clearInput();
+  world.position.set(crossingEntry.x,0,crossingEntry.z);world.resetCamera();
+  world.goTo({x:-2,z:crossingEntry.z},()=>toast('Tiba di jalan timur. Suar Rimba aktif.'));
+  toast('Menyeberangi Jembatan Kanopi. Gunakan kendali gerak untuk berhenti.');
+}
+async function saveCanopy(mode:StoryMode,run:CanopyRun) {
+  if(classroom || storageBlocked || importBusy) return false;
+  expedition={...expedition,canopy:mergeCanopy(expedition.canopy,{[mode]:run})};
+  persist();await saveChain;
+  if(!storageBlocked && mode==='campaign' && run.step==='complete') {
+    world?.setCanopyRestored(true);updateRegionUI();
+  }
+  return !storageBlocked;
+}
+function showCanopy(resume?:StoryMode) {
+  if (classroom || storageBlocked || importBusy || travelling || !world) return;
+  openPanel('Suar Padam di Rimba','','A03 · EKSPEDISI');
+  panel.classList.remove('character-interaction');panel.classList.add('arena-dialog');
+  world.arenaOpen=true;
+  disposeArena=mountCanopy($('panel-content'),{
+    progress:()=>expedition, leave:showMissionCenter, cross:()=>void crossCanopyBridge(),
+    walk:(mode,route)=>void walkCanopyTrail(mode,route), resume,
+    cue:low=>fieldAudio.cue(preferences.effects,low), reduced:preferences.reducedMotion,
+    save:saveCanopy,
+  });
 }
 function showArena() {
   if (classroom || storageBlocked || importBusy || !world) return;

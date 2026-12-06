@@ -274,6 +274,7 @@ export class World {
   }
   endFishing(){this.fishingSession=null;this.playerRig.tools.rod.visible=false;this.riverView?.clearFishing();this.endInteraction();this.stop();}
   private rimbaView:RimbaView|null=null;
+  private canopyRestored=false;
   private rimbaProgress=initialRimba();
   pushing=false;
   onRimbaMotion:(distance:number,seconds:number,position:Point)=>void=()=>{};
@@ -349,7 +350,7 @@ export class World {
     if (!walkable(this.position, this.navigation)) this.resetPosition();
   }
   get places() {return this.region==='coast'&&this.dive.active?divePointPlaces:this.region==='space'&&this.expedition.phase==='preparation'?preparationPlaces:this.region==='space'&&this.expedition.outside?evaPlaceList:regions[this.region].places;}
-  get navigation() {if(this.region==='space'&&this.expedition.phase==='preparation')return preparationNavigation; if(this.region==='geopark')return geoNavigation(this.geoProgress.exercise || this.geoSideExercise);if(this.boat.aboard)return this.region==='coast'?coastalBoatNavigation:boatNavigation;if(this.swimming)return poolSwimmingNavigation;return this.region==='rimba'?rimbaNavigation(this.rimbaProgress.cOpen,this.pushing):regions[this.region].navigation; }
+  get navigation() {if(this.region==='space'&&this.expedition.phase==='preparation')return preparationNavigation; if(this.region==='geopark')return geoNavigation(this.geoProgress.exercise || this.geoSideExercise);if(this.boat.aboard)return this.region==='coast'?coastalBoatNavigation:boatNavigation;if(this.swimming)return poolSwimmingNavigation;return this.region==='rimba'?rimbaNavigation(this.rimbaProgress.cOpen,this.pushing,this.canopyRestored):regions[this.region].navigation; }
   get interactionRadius() {return this.pushing?rimbaCartConfig.interaction:characterConfig.interactionRadius;}
   approach(id:PlaceId) {
     if (id === 'cargoParcel' || id === 'cargoUnload') return .65;
@@ -628,6 +629,7 @@ export class World {
         this.npcLabels.set('damar',this.label('Pak Damar',x,rig.labelSocket.position.y,z,'damar'));
       }});
       this.rimbaView.update(this.rimbaProgress);
+      this.setCanopyRestored(this.canopyRestored);
     }
     const environmentId = environmentIds.find(id => environmentScenarios[id].region === region);
     this.environmentStation = environmentId ? buildEnvironmentStation(this.regionRoot, environmentId) : null;
@@ -654,6 +656,11 @@ export class World {
         );
       });
     this.followCamera.setObstacles(this.collisionBoxes);
+  }
+  setCanopyRestored(value:boolean) {
+    this.canopyRestored=value;
+    this.rimbaView?.setCanopy(value);
+    this.canvas.dataset.canopyBridge=value?'lowered':'raised';
   }
   setRimba(p:RimbaProgress) {
     const opened=p.cOpen!==this.rimbaProgress.cOpen;

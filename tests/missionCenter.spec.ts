@@ -18,7 +18,7 @@ test('windowed laptop can find, start and resume a mission from the catalog', as
   await expect(page.locator('#mission-results li')).toHaveCount(24);
   await page.getByLabel('Jenis', { exact: true }).selectOption('');
   await search.fill('A03');
-  await expect(page.locator('#mission-results')).toContainText('Akan datang');
+  await expect(page.locator('#mission-results')).toContainText('Belum dimulai');
   await search.fill('M12');
   await page.getByRole('button', { name: 'Mulai di pos M12' }).click();
   await expect(page.locator('#world')).toHaveAttribute('data-region', 'workshop');

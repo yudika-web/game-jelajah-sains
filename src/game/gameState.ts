@@ -1,4 +1,4 @@
-import { advanceExpedition, initialExpedition, parseExpedition, type Expedition } from './trainingArena';
+import { mergeExpedition, initialExpedition, parseExpedition, type Expedition } from './trainingArena';
 import { initialFieldNotes, parseFieldNotes, type FieldNotes } from './fieldNotes';
 import { spaceSideIds } from '../data/spaceSideLessons';
 import { coastGeoLessonIds } from '../data/coastGeoLessons';
@@ -129,7 +129,7 @@ export function importBackup(raw: unknown, current: GameState, options:{replaceP
   if (b.version >= 39) for (const id of spaceSideIds) side[id] = mergeSideLesson(b.missions[id], side[id]);
   const economy=importEconomy(current.economy,b.version>=19?(b.economy===null?null:parseEconomy(b.economy)):null,options.replaceProfile);
   const expedition = b.version >= 40 && b.expedition !== undefined
-    ? advanceExpedition(current.expedition, parseExpedition(b.expedition).checkpoint)
+    ? mergeExpedition(current.expedition, parseExpedition(b.expedition))
     : current.expedition;
   const fieldNotes = b.version>=40 ? parseFieldNotes(b.fieldNotes,economy?.owned) :
     structuredClone(current.fieldNotes);

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { guardHut, researchHut, rimbaRails, rimbaReservations, rimbaTrails, watchtower } from '../data/rimbaTrails';
-import type { EnvironmentKit } from './environmentKit';
+import { canopyCrossing, guardHut, researchHut, rimbaRails, rimbaReservations, rimbaTrails, watchtower } from '../data/rimbaTrails';
+import { EnvironmentKit } from './environmentKit';
 
 const surfaces = {
   earth: '#c5aa79',
@@ -22,15 +22,30 @@ export function buildRimbaTrails(env: EnvironmentKit) {
     }
   });
 
-  for (const rail of rimbaRails) {
-    const alongX = rail.axis === 'x';
-    for (const y of [.46, .91]) {
-      env.box(alongX ? rail.length : .12, .13, alongX ? .12 : rail.length, '#8d7150', rail.x, y, rail.z);
+  const gateRails = new THREE.Group();
+  env.root.add(gateRails);
+  for (const original of rimbaRails) {
+    const {minX,maxX,minZ,maxZ} = canopyCrossing;
+    let segments = [original];
+    if (original.axis === 'z' && [minX,maxX].includes(original.x)) {
+      const lo = original.z-original.length/2, hi = original.z+original.length/2;
+      if (lo < maxZ && hi > minZ) {
+        segments = [[lo,Math.min(hi,minZ)],[Math.max(lo,maxZ),hi]].filter(([a,b])=>b>a)
+          .map(([a,b])=>({...original,z:(a+b)/2,length:b-a}));
+        for (const y of [.46,.91]) env.liveBox(gateRails,.15,.14,Math.min(hi,maxZ)-Math.max(lo,minZ),
+          '#b78949',original.x,y,(Math.min(hi,maxZ)+Math.max(lo,minZ))/2);
+      }
     }
-    const spans = Math.ceil(rail.length / 3.4);
-    for (let i = 0; i <= spans; i++) {
-      const offset = rail.length * (i / spans - .5);
-      env.box(.16, 1.19, .16, '#655341', rail.x + (alongX ? offset : 0), .56, rail.z + (alongX ? 0 : offset));
+    for (const rail of segments) {
+      const alongX = rail.axis === 'x';
+      for (const y of [.46, .91]) {
+        env.box(alongX ? rail.length : .12, .13, alongX ? .12 : rail.length, '#8d7150', rail.x, y, rail.z);
+      }
+      const spans = Math.ceil(rail.length / 3.4);
+      for (let i = 0; i <= spans; i++) {
+        const offset = rail.length * (i / spans - .5);
+        env.box(.16, 1.19, .16, '#655341', rail.x + (alongX ? offset : 0), .56, rail.z + (alongX ? 0 : offset));
+      }
     }
   }
 
@@ -75,6 +90,7 @@ export function buildRimbaTrails(env: EnvironmentKit) {
     const treeX = -70 + col * 11.2 + Math.sin(col + row) * 2.2;
     const treeZ = -108 + row * 14 + Math.cos(col - row) * 3.2;
     if (rimbaTrails.some(t => treeX > t.minX - 2 && treeX < t.maxX + 2 && treeZ > t.minZ - 2 && treeZ < t.maxZ + 2)) continue;
+    if (treeZ > canopyCrossing.minZ-2 && treeZ < canopyCrossing.maxZ+2 && treeX > canopyCrossing.minX-2 && treeX < canopyCrossing.maxX+2) continue;
     if (rimbaReservations.some(t => treeX > t.minX - 2 && treeX < t.maxX + 2 && treeZ > t.minZ - 2 && treeZ < t.maxZ + 2)) continue;
     env.tree(treeX, treeZ, row * 6 + col, ['#3d6146', '#789153']);
   }
@@ -120,4 +136,26 @@ export function buildRimbaTrails(env: EnvironmentKit) {
       env.box(2.2, .04, 1.1, '#d4bb85', cx - 2, .018, cz);
     }
   }
+  const deck = new THREE.Group();
+  deck.position.set(-72,.16,-50.5);
+  env.root.add(deck);
+  const leaf = new EnvironmentKit(deck);
+  for (let i=0;i<9;i++) leaf.box(.60,.12,4.8,i%2?'#b0895c':'#c49b6e',.35+.65*i,0,0);
+  for (const z of [-2.3,2.3]) {
+    leaf.box(6,.20,.16,'#855831',2.9,-.10,z);
+    leaf.box(5.8,.10,.10,'#a07346',2.9,.74,z);
+    for (const x of [.25,2.9,5.5]) leaf.box(.12,.80,.12,'#6b5238',x,.35,z);
+  }
+  leaf.finish();
+  const path = new EnvironmentKit(env.root);
+  path.box(61,.09,4.8,'#c7ac81',-35.5,.018,-50.5);
+  for (let x=-64;x<-5;x+=4) for(const z of [-53,-48]) {
+    path.box(.18,1,.18,'#73553c',x,.46,z);
+    path.box(4,.10,.12,'#a78358',x+1.9,.84,z);
+  }
+  path.finish();
+  return (restored:boolean) => {
+    deck.rotation.z = restored ? 0 : 1.35;
+    gateRails.visible = !restored;
+  };
 }

@@ -25,6 +25,7 @@ export function openMissionCenter(
   game: GameState,
   inClass: boolean,
   train: () => void,
+  canopy: () => void,
   launch: (id: MissionId, completed: boolean) => void,
 ) {
   const entries: Entry[] = choices.map(([id, title]) => {
@@ -39,7 +40,11 @@ export function openMissionCenter(
   entries.sort((a,b) => a.id.localeCompare(b.id));
   if (!inClass) entries.unshift({ id:'A00', title:'Arena Latihan Rimba', region:'rimba', kind:'story',
     status: game.expedition.checkpoint === 'complete' ? 'done' : game.expedition.checkpoint === 'new' ? 'new' : 'active' });
-  if (!inClass) entries.push({ id:'A03', title:'Suar Padam di Rimba', region:'rimba', kind:'story', status:'planned' });
+  if (!inClass) {
+    const runs=game.expedition.canopy;
+    entries.unshift({id:'A03',title:'Suar Padam di Rimba',region:'rimba',kind:'story',
+      status:runs?.campaign?.step==='complete' ? 'done' : runs?.campaign ? 'active' : runs?.solo?.step==='complete' ? 'done' : runs?.solo ? 'active' : 'new'});
+  }
 
   container.innerHTML = `<section class="mission-center">
     <label>Cari misi<input id="mission-search" type="search" placeholder="Contoh: M12 atau pemisahan"></label>
@@ -67,7 +72,7 @@ export function openMissionCenter(
   function render() {
     const terms = query.value.toLocaleLowerCase('id-ID').trim().split(/\s+/);
     const matches = entries.filter(entry => {
-      const haystack = `${entry.id} ${entry.title} ${regions[entry.region].name} ${entry.id === 'A00' ? 'drone patroli sulur pelontar perisai pulsa' : entry.id === 'A03' ? '' : keywords[entry.id] ?? ''}`.toLocaleLowerCase('id-ID');
+      const haystack = `${entry.id} ${entry.title} ${regions[entry.region].name} ${entry.id === 'A00' ? 'drone patroli sulur pelontar perisai pulsa' : entry.id === 'A03' ? 'boss penjaga kanopi jembatan pak damar' : keywords[entry.id] ?? ''}`.toLocaleLowerCase('id-ID');
       return (!kind.value || entry.kind === kind.value) && (!region.value || entry.region === region.value)
         && (!status.value || entry.status === status.value) && terms.every(term => haystack.includes(term));
     });
@@ -79,16 +84,17 @@ export function openMissionCenter(
       const meta = document.createElement('small');
       title.textContent = `${entry.id} · ${entry.title}`;
       meta.textContent = `${regions[entry.region].name} · ${statuses[entry.status]}${game.world.activeMission === entry.id ? ' · Misi aktif' : ''}`;
+      if(entry.id==='A03' && game.expedition.canopy?.solo?.step==='complete') meta.textContent+=' · Mandiri selesai';
       copy.append(title,meta);
       row.append(copy);
       const id = entry.id;
-      if (id !== 'A03') {
+      {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'secondary';
         button.textContent = id === 'A00' && entry.status === 'done' ? 'Latih ulang' : inClass ? 'Pilih' : entry.status === 'active' ? 'Lanjutkan' : entry.status === 'done' ? 'Tinjau' : 'Mulai di pos';
         button.setAttribute('aria-label', `${button.textContent} ${id}`);
-        button.onclick = id === 'A00' ? train : () => launch(id, entry.status === 'done');
+        button.onclick = id === 'A00' ? train : id === 'A03' ? canopy : () => launch(id, entry.status === 'done');
         row.append(button);
       }
       return row;
