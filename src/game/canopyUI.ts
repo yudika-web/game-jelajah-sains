@@ -71,6 +71,7 @@ export function mountCanopy(root: HTMLElement, options: Options) {
     status.textContent=run ? (mode==='campaign'?'Cerita':'Mandiri')+' · Jalur '+run.route : 'Bab I · Ekspedisi';
     caption.textContent=run?.route==='tanah'?'Jalur tanah · Tepian akar':'Jalur kanopi · Titian pengawas';
     log.textContent=run ? windJournal(run) : 'Pilih mode untuk membuka catatan ekspedisi.';
+    field.dataset.route=run?.route??'';
     field.classList.toggle('restored',run?.step==='complete');
     field.classList.toggle('on-trail',!!run && ['trail','drone','ranger'].includes(run.step));
   }

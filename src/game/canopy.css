@@ -60,3 +60,5 @@
 @keyframes canopy-return {from{left:var(--hero-x);top:72%;}to{left:52%;top:40%;opacity:0;}}
 .canopy-field.still .canopy-fans i {animation:none;}
 @media(prefers-reduced-motion:reduce) {.canopy-fans i {animation:none;}.canopy-field .canopy-flare {animation-duration:.01s;}}
+
+.canopy-field.on-trail[data-route="tanah"] {background-image:url('../assets/chapter-one/lokasi-1.webp');background-position:center 68%;}

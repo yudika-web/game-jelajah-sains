@@ -37,6 +37,7 @@ def package(output):
         '   Jika bermasalah, buka DIAGNOSTIK_JELAJAH_SAINS.bat.\r\n\r\n'
         'Buka Pusat Misi dan pilih A00 Arena Latihan Rimba untuk berlatih melawan\r\n'
         'Drone Patroli dan Sulur Pelontar. Gunakan F untuk pulsa dan G untuk perisai.\r\n\r\n'
+        'Mulai rangkaian Bab I dari A01 di Pusat Misi. Checkpoint memulihkan langkah.\r\n'
         'A03 Suar Padam di Rimba tersedia dari Pusat Misi atau Pak Damar. Pilih\r\n'
         'Ikuti cerita untuk menyelamatkan penjaga dan membuka Jembatan Kanopi.\r\n\r\n'
         'Di Bengkel, pilih M12 atau M18. Di Kebun, pilih M19. Dekati meja lalu pilih\r\n'

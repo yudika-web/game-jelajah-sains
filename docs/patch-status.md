@@ -37,7 +37,8 @@ Seluruh tahap perangkat lunak 00–20 telah diterapkan. Uji perangkat fisik dan 
 | 21 | Pusat Misi dari layar awal dan kartu misi. Cari dengan nama, ID, atau topik utama. Filter jenis, wilayah awal, dan progres. **Mulai di pos** membawa pemain ke pendekatan aman. **Lanjutkan** membuka wilayah langkah berikutnya dan memulihkan catatan misi dari profil yang sama. Panel menyesuaikan tinggi jendela laptop. |
 | 22 | A00 Arena Latihan Rimba tersedia di Pusat Misi pada Mode Petualangan. Hindari garis bidik Drone Patroli dan lingkaran kapsul Sulur Pelontar, lalu tembakkan pulsa saat inti terbuka. Checkpoint disimpan per lawan. Penyelesaian pertama memberi 100 XP Ekspedisi dan Level Penjelajah 2. |
 | 23 | A03 Suar Padam di Rimba dari Pusat Misi atau Pak Damar. Dua rute menuju penjaga, pengamatan angin, tiga fase Penjaga Kanopi dan checkpoint per fase. Kemenangan cerita menurunkan jembatan pada peta serta jalur navigasi W03. Mode mandiri memiliki catatan sendiri. |
-| 24–27 | Pengembangan empat bab ekspedisi. |
+| 24 | Bab I berisi A01 Penjaga Kebun Siaga, A02 Sinyal Hilang di Perbatasan dan A03 Suar Padam di Rimba. Pusat Misi menampilkan kelanjutan bab. Guru dapat mencari bab dan episode IPA menurut nama atau ID. |
+| 25–27 | Bab II Sungai dan Pesisir, Bab III Bengkel dan Geopark, serta Bab IV Antariksa dan Kota. |
 
 **Mencoba A00.** Cari `A00` dari layar awal atau saat menjelajah. Gunakan WASD atau panah untuk bergerak, F untuk pulsa, dan G untuk perisai. Di layar sentuh, ketuk tujuan atau seret untuk bergerak. Bantuan menyediakan bidikan otomatis dan pilihan peringatan lebih lama. Jeda tersedia selama latihan dan aktif saat tab kehilangan fokus.
 
@@ -48,3 +49,5 @@ Seluruh tahap perangkat lunak 00–20 telah diterapkan. Uji perangkat fisik dan 
 **Penjaga Kanopi.** Baca arsiran, pindah ceruk dengan panah, A/D atau sentuhan, lalu balas saat inti terbuka. Pada fase kipas, ikuti arah pita dan aktifkan panel di ceruk yang tepat. P menjeda pertarungan, F menjalankan aksi fase, dan G mengaktifkan perisai. Setiap fase menyediakan latihan dan peringatan yang bisa diperlambat.
 
 **Hasil cerita.** Konsol menurunkan jembatan di antara jalur papan barat dan petak restorasi timur. Penjaga muncul di Pos Rimba. Penyelesaian kampanye pertama menyimpan hadiah 100 XP Ekspedisi dan perubahan dunia dalam transaksi yang sama. Progres A00 dan gerbang C logistik memiliki catatan terpisah. Uji bermain lima pemain baru dan pengukuran durasi pada perangkat sekolah masih terbuka.
+
+**Bab I.** A01 mengajarkan garis bidik drone, pemilihan ceruk dan saat mengirim pulsa. A02 meminta pemain menguji relai dan memulihkan sinyal. Keduanya menggunakan medan bergambar dan interaksi per penanda. Setiap langkah tersimpan. A03 tetap dapat dibuka langsung melalui Pusat Misi atau Pak Damar. Catatan ekspedisi dan XP disimpan di profil petualangan. Target sekolah memakai konfigurasi dan evaluasi Mode Kelas.

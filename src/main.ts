@@ -1,3 +1,5 @@
+import {chapterOne,type ChapterMission} from './game/chapterOne';
+import {mountChapterOne} from './game/chapterOneUI';
 import { mountCanopy, windJournal } from './game/canopyUI';
 import { mergeCanopy, nextCanopy, type CanopyRun, type Route, type StoryMode } from './game/canopyMission';
 import { crossingEntry } from './data/rimbaTrails';
@@ -1700,7 +1702,7 @@ function showMissionCenter() {
   openPanel('Pusat Misi','','JELAJAH SAINS');
   panel.classList.remove('character-interaction');
   panel.classList.add('mission-center-dialog');
-  openMissionCenter($('panel-content'),choices,currentGame(),!!classroom, showArena, showCanopy, (id, completed) => void launchCatalogMission(id, completed));
+  openMissionCenter($('panel-content'),choices,currentGame(),!!classroom, showArena, showCanopy, showChapterMission, (id, completed) => void launchCatalogMission(id, completed));
 }
 async function enterCanopyWorld() {
   if (!world || storageBlocked || classroom || travelling) return false;
@@ -1746,6 +1748,21 @@ function showCanopy(resume?:StoryMode) {
     walk:(mode,route)=>void walkCanopyTrail(mode,route), resume,
     cue:low=>fieldAudio.cue(preferences.effects,low), reduced:preferences.reducedMotion,
     save:saveCanopy,
+  });
+}
+function showChapterMission(id:ChapterMission) {
+  if (classroom || storageBlocked || importBusy || travelling || !world) return;
+  openPanel(chapterOne[id].title,'',id+' · EKSPEDISI');
+  panel.classList.remove('character-interaction');panel.classList.add('arena-dialog');
+  world.arenaOpen=true;
+  disposeArena=mountChapterOne($('panel-content'),id,{
+    index:expedition.chapterOne?.[id]??0,leave:showMissionCenter,
+    next:()=>id==='A01'?showChapterMission('A02'):showCanopy(),
+    cue:success=>fieldAudio.cue(preferences.effects,!success),
+    save:async index=>{
+      expedition={...expedition,chapterOne:{...expedition.chapterOne,[id]:index}};
+      persist();await saveChain;return !storageBlocked;
+    },
   });
 }
 function showArena() {

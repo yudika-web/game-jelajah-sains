@@ -1,3 +1,4 @@
+import { chapterOne, chapterOneIds, chapterComplete, nextChapterOne, type ChapterMission } from './chapterOne';
 import { regions } from '../data/regions';
 import { classLaunch } from './classroom';
 import type { GameState, MissionId } from './gameState';
@@ -17,7 +18,7 @@ const keywords: Partial<Record<MissionId,string>> = {
   'M17-E2':'magnet listrik', 'M17-E3':'energi alternatif', M18:'reaksi kimia', M19:'pewarisan bioteknologi',
   M20:'lingkungan sampah air energi',
 };
-type Entry = { id: MissionId | 'A03' | 'A00'; title: string; region: keyof typeof regions; kind: Kind; status: Status };
+type Entry = { id: MissionId | 'A03' | 'A00' | ChapterMission; title: string; region: keyof typeof regions; kind: Kind; status: Status };
 
 export function openMissionCenter(
   container: HTMLElement,
@@ -26,6 +27,7 @@ export function openMissionCenter(
   inClass: boolean,
   train: () => void,
   canopy: () => void,
+  chapter: (id:ChapterMission) => void,
   launch: (id: MissionId, completed: boolean) => void,
 ) {
   const entries: Entry[] = choices.map(([id, title]) => {
@@ -46,7 +48,15 @@ export function openMissionCenter(
       status:runs?.campaign?.step==='complete' ? 'done' : runs?.campaign ? 'active' : runs?.solo?.step==='complete' ? 'done' : runs?.solo ? 'active' : 'new'});
   }
 
+  if(!inClass) for (const id of [...chapterOneIds].reverse()) {
+    const info=chapterOne[id], progress=game.expedition.chapterOne;
+    entries.unshift({id,title:info.title,region:info.region,kind:'story',
+      status:chapterComplete(progress,id) ? 'done' : progress?.[id] ? 'active' : 'new'});
+  }
+  const next=nextChapterOne(game.expedition.chapterOne);
+
   container.innerHTML = `<section class="mission-center">
+    ${inClass ? '' : `<div class="mission-result-summary"><strong>Bab I · Suar Rimba</strong><button type="button" id="chapter-next" class="secondary">${game.expedition.canopy?.campaign?.step==='complete' && next==='A03'?'Tinjau':'Mainkan'} ${next}</button></div>`}
     <label>Cari misi<input id="mission-search" type="search" placeholder="Contoh: M12 atau pemisahan"></label>
     <div class="mission-center-filters">
       <div><label for="mission-kind">Jenis</label><select id="mission-kind"><option value="">Semua jenis</option></select></div>
@@ -58,6 +68,8 @@ export function openMissionCenter(
     <p id="mission-launch-feedback" role="alert" hidden></p>
     <ul class="mission-results" id="mission-results" aria-label="Daftar misi"></ul>
   </section>`;
+  const chapterButton=container.querySelector<HTMLButtonElement>('#chapter-next');
+  if(chapterButton) chapterButton.onclick=()=>next==='A03'?canopy():chapter(next);
   const query = container.querySelector<HTMLInputElement>('#mission-search')!;
   const kind = container.querySelector<HTMLSelectElement>('#mission-kind')!;
   const region = container.querySelector<HTMLSelectElement>('#mission-region')!;
@@ -72,7 +84,7 @@ export function openMissionCenter(
   function render() {
     const terms = query.value.toLocaleLowerCase('id-ID').trim().split(/\s+/);
     const matches = entries.filter(entry => {
-      const haystack = `${entry.id} ${entry.title} ${regions[entry.region].name} ${entry.id === 'A00' ? 'drone patroli sulur pelontar perisai pulsa' : entry.id === 'A03' ? 'boss penjaga kanopi jembatan pak damar' : keywords[entry.id] ?? ''}`.toLocaleLowerCase('id-ID');
+      const haystack = `${entry.id} ${entry.title} ${regions[entry.region].name} ${entry.id === 'A00' ? 'drone patroli sulur pelontar perisai pulsa' : entry.id === 'A03' ? 'boss penjaga kanopi jembatan pak damar' : entry.id==='A01' || entry.id==='A02' ? chapterOne[entry.id].keywords : keywords[entry.id] ?? ''}`.toLocaleLowerCase('id-ID');
       return (!kind.value || entry.kind === kind.value) && (!region.value || entry.region === region.value)
         && (!status.value || entry.status === status.value) && terms.every(term => haystack.includes(term));
     });
@@ -94,7 +106,7 @@ export function openMissionCenter(
         button.className = 'secondary';
         button.textContent = id === 'A00' && entry.status === 'done' ? 'Latih ulang' : inClass ? 'Pilih' : entry.status === 'active' ? 'Lanjutkan' : entry.status === 'done' ? 'Tinjau' : 'Mulai di pos';
         button.setAttribute('aria-label', `${button.textContent} ${id}`);
-        button.onclick = id === 'A00' ? train : id === 'A03' ? canopy : () => launch(id, entry.status === 'done');
+        button.onclick = id === 'A00' ? train : id === 'A03' ? canopy : id==='A01' || id==='A02' ? () => chapter(id) : () => launch(id, entry.status === 'done');
         row.append(button);
       }
       return row;

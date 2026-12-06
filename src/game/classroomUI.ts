@@ -56,12 +56,26 @@ export function createClassroomUI(c: ClassroomUIContext) {
     open('Siapkan sesi kelas', `<form id="class-create" class="form-grid">
       <label>Kelas<select name="grade">${opts(classGrades.map(grade=>[grade,`Kelas ${grade}`]))}</select></label>
       <label>Kode kelompok<input name="code" type="text" maxlength="20" required autocomplete="off" placeholder="Contoh A-01"></label>
-      <label>Bab atau episode<select name="target">${opts(choices)}</select></label>
+      <label>Cari bab atau episode<input type="search" id="class-target-search" placeholder="Contoh M16-E1"></label>
+      <label>Bab atau episode<select name="target" required>${opts(choices)}</select></label>
       <label>Titik mulai<select name="start">${opts(Object.entries(classStarts))}</select></label>
       <label>Bantuan<select name="help">${opts(Object.entries(classAssistance))}</select></label>
       <label>Durasi opsional (menit)<input name="minutes" type="number" min="1" max="180" inputmode="numeric"></label>
       <label class="check-label"><input type="checkbox" name="sideMissions"> Izinkan misi sampingan tambahan</label>
       <button class="primary" type="submit">Mulai sesi kelas</button></form>${button('class-list-back','Kembali ke sesi')}`);
+    const search=byId<HTMLInputElement>('class-target-search');
+    const target=byId<HTMLFormElement>('class-create').querySelector<HTMLSelectElement>('[name=target]')!;
+    search.oninput=()=>{
+      const terms=search.value.trim().toLocaleLowerCase('id-ID').split(/\s+/);
+      const prior=target.value;
+      const matches=choices.filter(([id,label])=>terms.every(term=>`${id} ${label}`.toLocaleLowerCase('id-ID').includes(term)));
+      target.replaceChildren(...matches.map(([id,label])=>new Option(label,id)));
+      if(matches.some(([id])=>id===prior)) target.value=prior;
+      if(!matches.length) {
+        target.add(new Option('Tidak ada bab atau episode yang cocok',''));
+        target.value='';
+      }
+    };
     byId<HTMLFormElement>('class-create').onsubmit = event => {
       event.preventDefault();
       const form = new FormData(event.currentTarget as HTMLFormElement);
