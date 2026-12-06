@@ -1,5 +1,7 @@
 # Paket siap main Windows
 
+**Tahap 25** menambahkan Bab II Sungai dan Pesisir. Buka Pusat Misi untuk mengawal kapal, memindai alur dengan ROV, dan menghadapi Kepiting Derek. Ekstrak ZIP, buka folder JS, lalu jalankan peluncur Windows dengan Node.js 22.12 atau lebih baru. [Unduh ZIP Tahap 25](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-25/unduhan/Jelajah-Sains-Tahap-25-Windows.zip)
+
 **Tahap 20** memuat delapan wilayah, 44 misi dan enam alat eksperimen dengan tampilan rinci. Ekstrak ZIP lalu jalankan peluncur dalam folder `JS` dengan Node.js 22.12 atau lebih baru. [Unduh ZIP Tahap 20](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/2617e512bc0144675c77dc7f4b81688ba4e54d5b/unduhan/Jelajah-Sains-Tahap-20-Windows.zip) · [Panduan dan audit](../docs/tahap-20.md)
 
 ## Arsip M04
