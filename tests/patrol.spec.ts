@@ -46,6 +46,7 @@ test.describe('Patroli di HP',()=>{
     }
     await expect(page.locator('#panel-title')).toHaveText('Wilayah aman!',{timeout:15000});
     await expect(page.locator('#panel-content')).toContainText('3 serangan ditahan');
+    await expect(page.locator('#patrol-reward')).toContainText('+100 XP · 2 paduan · 1 kaca prisma · Naik ke level 2');
     await expect(page.locator('body')).toHaveAttribute('data-save-state','committed');
     await page.locator('#patrol-atlas').tap();
     await expect(page.locator('.patrol-card')).toContainText('1/3');

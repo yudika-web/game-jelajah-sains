@@ -1,3 +1,4 @@
+import type {PatrolRegion} from './patrol';
 import { mergeOrbit, orbitComplete, orbitIds, parseOrbit, type OrbitProgress } from './orbit';
 import { ridgeComplete, ridgeIds, mergeRidge, parseRidge, type RidgeProgress } from './resonance';
 import { estuaryComplete, estuaryIds, mergeEstuary, parseEstuary, type EstuaryProgress } from './estuary';
@@ -36,13 +37,15 @@ export function mergeExpedition(current: Expedition, incoming: Expedition): Expe
   };
 }
 // The A00 practice receipt and its first-clear XP are represented by one durable value.
-export function explorerStats(progress: Expedition) {
+export const levelThresholds=[0,100,250,400,550,750,950,1150,1350,1550] as const;
+export const patrolXP=100;
+export function explorerStats(progress: Expedition, wins:readonly PatrolRegion[]=[]) {
   const chapterXP=100*chapterOneIds.filter(id=>chapterComplete(progress.chapterOne,id)).length;
   const estuaryXP=100*estuaryIds.filter(id=>estuaryComplete(progress.estuary,id)).length;
   const ridgeXP=100*ridgeIds.filter(id=>ridgeComplete(progress.ridge,id)).length;
   const orbitXP=100*orbitIds.filter(id=>orbitComplete(progress.orbit,id)).length;
-  const xp = orbitXP + ridgeXP + (progress.estuary?.buoy ? 25 : 0) + estuaryXP + chapterXP + (progress.checkpoint === 'complete' ? 100 : 0) + (progress.canopy?.campaign?.step === 'complete' ? 100 : 0);
-  return { xp, level: xp >= 250 ? 3 : xp >= 100 ? 2 : 1 };
+  const xp = new Set(wins).size*patrolXP + orbitXP + ridgeXP + (progress.estuary?.buoy ? 25 : 0) + estuaryXP + chapterXP + (progress.checkpoint === 'complete' ? 100 : 0) + (progress.canopy?.campaign?.step === 'complete' ? 100 : 0);
+  return { xp, level: levelThresholds.filter(threshold=>xp>=threshold).length };
 }
 
 export type Point = { x: number; y: number };

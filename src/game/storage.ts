@@ -31,7 +31,7 @@ function decode(values:Record<string,unknown>,owned:readonly string[]=[]):GameSt
   (game as unknown as Record<string,unknown>)[record.property]=record.parse(values[id]);
  if(values.appearance!=null)game.appearance=validateOwnedAppearance(values.appearance,owned);
  if(values.expedition!==undefined)game.expedition=parseExpedition(values.expedition);
- if(values.fieldNotes!==undefined)game.fieldNotes=parseFieldNotes(values.fieldNotes,owned);
+ if(values.fieldNotes!==undefined)game.fieldNotes=parseFieldNotes(values.fieldNotes,owned,game.expedition);
  if(values.environment!==undefined)game.environment=parseEnvironment(values.environment);
  if(values.world!==undefined)game.world=parseTravel(values.world);
  return game;
@@ -95,7 +95,7 @@ export async function saveGame(game:GameState,options:{importing?:boolean;replac
   const revision=meta.revision+1;if(!Number.isSafeInteger(revision))throw Error('Batas revisi penyimpanan tercapai.');
   for(const [key,value] of entries)store.put(value,key);
   store.put(parseExpedition(game.expedition),'expedition');
-  store.put(appearance,'appearance');store.put(world,'world');store.put(environment,'environment');store.put(parseFieldNotes(game.fieldNotes,economy.owned),'fieldNotes');store.put(economy,'economy');
+  store.put(appearance,'appearance');store.put(world,'world');store.put(environment,'environment');store.put(parseFieldNotes(game.fieldNotes,economy.owned,game.expedition),'fieldNotes');store.put(economy,'economy');
   if(latest.profileId!==economy.profileId)store.put(latest,historyKey(latest.profileId));
   store.put(economy,historyKey(economy.profileId));
   store.put({version:1,revision,profileId:economy.profileId} satisfies SaveMeta,'save-meta');

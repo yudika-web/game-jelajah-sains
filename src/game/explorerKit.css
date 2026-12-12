@@ -1,0 +1,49 @@
+#panel:has(#explorer-kit){width:min(680px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overscroll-behavior:contain}
+#panel-content:has(#explorer-kit){padding:12px clamp(10px,3vw,23px) 18px}
+#explorer-kit {color:#153d38;font-size:14px;line-height:1.35}
+.kit-entry,#explorer-kit button,#explorer-kit summary{min-height:44px;font-weight:700;cursor:pointer}
+.kit-entry {width:100%;color:#fff5ce;background:#1c5049;border-radius:10px;padding:10px 12px;font-size:14px;margin:8px 0}
+.mission-center>.kit-entry {margin:0}
+.mission-center:has(#mission-search:not(:placeholder-shown))>.kit-entry{display:none}
+.kit-banner {display:flex;align-items:center;gap:16px;padding:17px;border-radius:18px;color:#fffbe6;background:linear-gradient(95deg,#0b373b 15%,#18483ef7 48%,#18483e55),url(../assets/arena/pos-rimba.webp) center 56% / cover}
+.kit-banner>div:last-child {width:min(275px,68%);display:grid;gap:2px}
+.kit-banner b {font:600 23px Georgia,serif}
+.kit-banner small {font-size:12px}
+.kit-badge {border:2px solid #f4cf79;border-radius:50%;box-shadow:0 0 0 4px #c58b403d,inset 0 0 0 4px #194342;display:grid;align-content:center;text-align:center;background:linear-gradient(160deg,#3c7966,#153239);width:76px;aspect-ratio:1;flex:none;color:#ffda87}
+.kit-badge small {font-size:10px;font-weight:bold;letter-spacing:.1em}
+.kit-badge strong {font-size:29px;line-height:1.1}
+.kit-progress {margin:4px 0;overflow:hidden;background:#0c2931;border:1px solid #7d9c7e;border-radius:6px;height:10px}
+.kit-progress i {display:block;height:100%;background:linear-gradient(90deg,#fab44d,#ffe8a4)}
+.kit-equipped,.kit-tabs {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kit-equipped {padding:10px 5px;font-size:12px}
+.kit-equipped b {display:block;font-size:14px}
+.kit-tabs {background:#e2ead9;border-radius:12px;padding:4px}
+#explorer-kit button {font-size:13px;border-radius:9px;padding:8px 12px}
+#explorer-kit button[aria-pressed=true],.kit-list button {background:#175549;color:white}
+.kit-stock {padding:12px 0;font-size:13px}
+.kit-stock small {display:block;margin-top:3px;color:#53634b;font-size:12px}
+.kit-list {display:grid;gap:8px}
+.kit-list article {border:1px solid #c8d2bf;background:#fffef6;border-radius:14px;padding:11px;display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:10px}
+.kit-list article.kit-on {border:2px solid #4a9c7c;padding:10px;background:#ebf6e9}
+.kit-list svg {display:block;width:100%;height:auto;aspect-ratio:1;background:radial-gradient(#41786b,#122f3b);border-radius:13px}
+.kit-list strong,.kit-list small,.kit-list span {display:block}
+.kit-list strong {font-size:15px}
+.kit-list span {margin:3px 0;font-size:13px}
+.kit-list small {font-size:12px;color:#53634b}
+.kit-list button.kit-route,.kit-list button:disabled {background:#e4edda;color:#224c3c;opacity:1}
+.kit-list button[data-build] {color:#463019;background:#ffd47c}
+#explorer-kit summary {display:flex;align-items:center;margin-top:8px}
+#explorer-kit summary::before {content:'+';padding-right:8px}
+#explorer-kit details[open] summary::before {content:'−'}
+#kit-back {width:100%}
+#kit-feedback:not(:empty),#panel-content .kit-reward {background:#e0f3da;color:#14503e;border-radius:9px;padding:9px;font-size:13px;font-weight:600;margin-top:10px}
+@media(max-width:520px){
+  .kit-banner {gap:12px;padding:12px}
+  .kit-banner b {font-size:18px}
+  .kit-badge {width:60px}
+  .kit-badge strong {font-size:24px}
+  .kit-list article {grid-template-columns:46px 1fr;gap:7px}
+  .kit-list button {grid-column:2}
+  #explorer-kit button {padding:7px 5px}
+  .kit-equipped b {font-size:13px}
+}

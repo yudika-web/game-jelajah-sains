@@ -8,6 +8,7 @@ import {
 } from './trainingArena';
 
 interface ArenaOptions {
+  stats:()=>ReturnType<typeof explorerStats>;
   progress: () => Expedition;
   save: (checkpoint: Checkpoint) => Promise<boolean>;
   leave: () => void;
@@ -85,7 +86,7 @@ export function mountTrainingArena(root: HTMLElement, options: ArenaOptions) {
       if (e.opponent === 'sulur') p.y -= 9 * Math.sin(Math.min(1,e.elapsed/.7)*Math.PI);
       orb.setAttribute('cx',String(p.x)); orb.setAttribute('cy',String(p.y));
     }
-    const {level,xp} = explorerStats(options.progress());
+    const {level,xp} = options.stats();
     write(stats,`Penjelajah Lv. ${level} · ${xp} XP Ekspedisi`);
     write(cells,`Sel perisai ${e.cells}/3`);
     write(opponent,`${e.opponent === 'drone' ? '1' : '2'}/2 · ${opponentNames[e.opponent]}`);
@@ -127,7 +128,7 @@ export function mountTrainingArena(root: HTMLElement, options: ArenaOptions) {
     if (!await options.save(final ? 'complete' : 'sulur') || listeners.signal.aborted) return;
     if (final) {
       mode = 'won';
-      screen('Arena dituntaskan',firstClear ? '+100 XP Ekspedisi · Level Penjelajah '+explorerStats(options.progress()).level+'.' : 'Latihan ulang selesai. Hadiah pertama sudah tercatat.','Kembali ke Pusat Misi');
+      screen('Arena dituntaskan',firstClear ? '+100 XP Ekspedisi · Level Penjelajah '+options.stats().level+'.' : 'Latihan ulang selesai. Hadiah pertama sudah tercatat.','Kembali ke Pusat Misi');
     } else {
       e = newEncounter('sulur',slow.checked); locked = false; ready();
     }

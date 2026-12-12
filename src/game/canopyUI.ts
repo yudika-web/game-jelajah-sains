@@ -10,6 +10,7 @@ import {
 import { explorerStats, type Expedition } from './trainingArena';
 
 interface Options {
+  stats:()=>ReturnType<typeof explorerStats>;
   progress(): Expedition;
   save(mode: StoryMode, run: CanopyRun): Promise<boolean>;
   leave(): void;
@@ -247,7 +248,7 @@ export function mountCanopy(root: HTMLElement, options: Options) {
         break;
       case 'complete':
         panel('Penjaga kembali ke pos',mode==='campaign'?'Suar menyala dan titian barat terhubung ke jalan timur. Hadiah cerita pertama tercatat · 100 XP Ekspedisi.':'Penyelamatan mandiri selesai. Ikuti cerita untuk membuka jembatan di Rimba.');
-        const stats=explorerStats(options.progress());status.textContent+=' · Lv. '+stats.level+' · '+stats.xp+' XP';
+        const stats=options.stats();status.textContent+=' · Lv. '+stats.level+' · '+stats.xp+' XP';
         caption.textContent='Jurnal penyelamatan · Jalur '+r.route;moveTo(66,68);
         if(mode==='campaign') button('Seberangi jembatan di Rimba',options.cross,actions,true);
         else button('Ikuti cerita',()=>{mode='campaign';soloReplay=false;run=options.progress().canopy?.campaign;if(run) draw();else chooseRoute();},actions,true);

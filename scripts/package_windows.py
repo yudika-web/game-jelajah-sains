@@ -50,6 +50,8 @@ def package(output):
         'Di Pengaturan, pilih Grafis ringan untuk mengurangi beban tampilan.\r\n'
         'Buka Pusat Misi lalu Galeri alat 3D untuk memutar dan memperbesar model.\r\n'
         'Bukti pengamatan tetap diambil di lokasi misi.\r\n'
+        'Pusat Misi > Profil penjelajah menampilkan level, modul, dan kemampuan patroli.\r\n'
+        'Rakit modul dari kemenangan pertama tiap wilayah. Pilih satu modul dan satu kemampuan.\r\n'
         'Jelajah bebas > Mulai patroli tersedia di Kota Sains, Kebun Kehidupan, dan Bengkel.\r\n'
         'Saat ada tanda merah, hindari atau tekan Q untuk Perisai. Tekan F saat inti terbuka. R untuk Lacak.\r\n'
         'Pengaturan > Suasana jelajah mengatur waktu dan cuaca secara terpisah.\r\n'

@@ -1,3 +1,4 @@
+import {mergeKit} from './explorerKit';
 import { mergeExpedition, initialExpedition, parseExpedition, type Expedition } from './trainingArena';
 import { initialFieldNotes, parseFieldNotes, type FieldNotes } from './fieldNotes';
 import { spaceSideIds } from '../data/spaceSideLessons';
@@ -131,7 +132,7 @@ export function importBackup(raw: unknown, current: GameState, options:{replaceP
   const expedition = b.version >= 40 && b.expedition !== undefined
     ? mergeExpedition(current.expedition, parseExpedition(b.expedition))
     : current.expedition;
-  const fieldNotes = b.version>=40 ? parseFieldNotes(b.fieldNotes,economy?.owned) :
+  const fieldNotes = b.version>=40 ? mergeKit(current.fieldNotes,parseFieldNotes(b.fieldNotes,economy?.owned,expedition)) :
     structuredClone(current.fieldNotes);
   return { game: { ...structuredClone(side), expedition:{...expedition}, fieldNotes, environment, ...(economy?{economy}:{}), appearance:b.version>=18&&b.appearance!=null?(b.version>=20?validateOwnedAppearance(b.appearance,economy?.owned??[],current.appearance??undefined):parseAppearance(b.appearance,current.appearance??undefined,economy?.owned??[])):current.appearance?parseAppearance(current.appearance,current.appearance,economy?.owned??[]):null, M02:parseMarket(market), M03:parseGreenhouse(greenhouse), M04:parseCargo(cargo), M05:parseAlbum(album), M06:parseForestFood(food), M08:parseCell(cell), M09:parseHealth(health), M10:parseLift(lift), M11:parseLighthouse(lighthouse), M12:parseSeparation(separation), M15:parseBodyControl(bodyControl), M18:parseCorrosion(corrosion), M19:parseSeeds(seeds), M20:parseRestoration(restoration), M01: preserveProgressReward(parseProgress(b.missions.M01),current.M01), M14: parseGarden(garden), Rimba:parseRimba(rimba), S13:parseRiver(river), S14:parseBuoyancy(buoyancy), S15:parseIrrigation(irrigation), M17E1:parseWorkshop(workshop), M17E2:parseElectromagnet(magnet), M17E3:parseEnergy(energy), S16:parseCoastal(coast), M16E1:parsePressure(pressure), M16E2:parseHydraulic(hydraulic), M16E3:parseSolid(solid), M16E4:parsePontoon(pontoon), M13:parseGeo(geo), M07:parseSpace(space), world: parseTravel(b.world) }, scope: b.version===2?'both':b.version===3?'three':b.version===4?'four':b.version===5?'five':b.version===6?'six':b.version===7?'seven':b.version===8?'eight':b.version===9?'nine':b.version===10?'ten':b.version===11?'eleven':b.version===12?'twelve':b.version===13?'thirteen':b.version===14?'fourteen':b.version===15?'fifteen':b.version===16?'sixteen':'all' };
 }

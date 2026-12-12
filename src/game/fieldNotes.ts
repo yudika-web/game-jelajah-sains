@@ -1,3 +1,5 @@
+import {parseKit,type Kit} from './explorerKit';
+import {initialExpedition,type Expedition} from './trainingArena';
 import {hasPatrol,type PatrolRegion} from './patrol';
 import type { PlaceId } from '../data/content';
 import type { RegionId } from './gameState';
@@ -19,6 +21,7 @@ export const baits=['Serangga tiruan','Pelet'] as const;
 export type Site='A'|'B';
 export interface FieldNotes {
   patrols?:PatrolRegion[];
+  kit?:Kit;
   visited:RegionId[]; seed:keyof typeof fieldSeeds|null; growth:number;
   chicken:boolean; rabbit:boolean; compost:number; display:string|null;
   fishing:Record<Site,number[]>;
@@ -27,7 +30,7 @@ export const initialFieldNotes=():FieldNotes=>({visited:[],seed:null,growth:0,ch
 export function mayDisplay(id:string,owned:readonly string[]){
   return displayItems.includes(id)&&(cosmetic(id)?.access==='free'||owned.includes(id));
 }
-export function parseFieldNotes(raw:unknown,owned:readonly string[]=[]):FieldNotes{
+export function parseFieldNotes(raw:unknown,owned:readonly string[]=[],expedition:Expedition=initialExpedition()):FieldNotes{
   const p=raw as FieldNotes;
   const step=(n:number,max:number)=>Number.isInteger(n)&&n>=0&&n<=max;
   const site=(v:unknown)=>Array.isArray(v)&&v.length<=2&&v.every(n=>n===0||n===1)&&new Set(v).size===v.length;
@@ -38,7 +41,8 @@ export function parseFieldNotes(raw:unknown,owned:readonly string[]=[]):FieldNot
   const stamps=p.patrols;
   if(stamps!==undefined&&(!Array.isArray(stamps)||stamps.some(id=>typeof id!=='string'||!hasPatrol(id))||new Set(stamps).size!==stamps.length))
     throw Error('Catatan patroli tidak valid.');
-  return {...(stamps?{patrols:[...stamps]}:{}),visited:[...p.visited],seed:p.seed,growth:p.growth,chicken:p.chicken,rabbit:p.rabbit,compost:p.compost,display:p.display,fishing:{A:[...p.fishing.A],B:[...p.fishing.B]}};
+  const kit=p.kit===undefined?undefined:parseKit(p.kit,stamps??[],expedition);
+  return {...(kit?{kit}:{}),...(stamps?{patrols:[...stamps]}:{}),visited:[...p.visited],seed:p.seed,growth:p.growth,chicken:p.chicken,rabbit:p.rabbit,compost:p.compost,display:p.display,fishing:{A:[...p.fishing.A],B:[...p.fishing.B]}};
 }
 export const fishSamples={A:[['pipih','pipih','memanjang'],['pipih','memanjang','memanjang']],B:[['berkumis','memanjang','berkumis'],['berkumis','pipih','berkumis']]} as const;
 export const fieldSites:Partial<Record<RegionId,Partial<Record<PlaceId,string>>>>={

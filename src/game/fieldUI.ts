@@ -7,7 +7,7 @@ import { baits, displayItems, fieldSeeds, fieldSites, fishSamples, habitats, may
 import { fishIllustration } from '../data/riverContent';
 
 type Context = {
-  patrol:()=>void;
+  patrol:()=>void; kit:(back:()=>void)=>void;
   notes:()=>FieldNotes; region:()=>RegionId; owned:()=>readonly string[];
   open:(title:string,body:string,kicker:string)=>void; go:(id:PlaceId)=>void;
   save:()=>Promise<boolean>; leave:()=>void; mission:()=>void; localMap:()=>void;
@@ -45,11 +45,13 @@ export function createFieldUI(c:Context){
     c.open('Atlas penjelajah',`<section class="field-atlas"><div class="atlas-photo" style="background-image:url(./atlas/${selected}.webp)"><div><small>${region.code}</small><h3>${region.name}</h3></div></div>
       <nav class="atlas-regions" aria-label="Pilih wilayah">${ordered.map(id=>'<button data-field-region="'+id+'" aria-pressed="'+(id===selected)+'">'+regions[id].name.split(' ·')[0]+'</button>').join('')}</nav>
       ${patrol}
+      <button type="button" class="kit-entry" id="atlas-kit">Profil penjelajah · Rakit perlengkapan ›</button>
       ${local?'<h3>Jelajahi dari sini</h3><div class="field-actions">'+buttons+'</div>':'<p class="field-route">'+route.map(id=>regions[id].name.split(' ·')[0]).join(' → ')+'</p>'+action('field-gate','Menuju keberangkatan ke '+regions[route[1]].name)}
       <footer>${action('field-local','Peta setempat')}${action('field-book','Koleksi habitat · '+c.notes().visited.length+'/8')}${action('field-leave','Kembali ke misi')}</footer></section>`,'EKSPLORASI BEBAS');
     document.querySelectorAll<HTMLButtonElement>('[data-field-region]').forEach(b=>b.onclick=()=>{atlas(b.dataset.fieldRegion as RegionId);document.querySelector<HTMLButtonElement>('[data-field-region="'+b.dataset.fieldRegion+'"]')?.focus();});
     document.querySelectorAll<HTMLButtonElement>('[data-field-go]').forEach(b=>b.onclick=()=>c.go(b.dataset.fieldGo as PlaceId));
     document.querySelectorAll<HTMLButtonElement>('[data-patrol-region]').forEach(b=>b.onclick=()=>atlas(b.dataset.patrolRegion as RegionId));
+    byId('atlas-kit').onclick=()=>c.kit(()=>atlas(selected));
     if(local&&hasPatrol(selected))byId('patrol-open').onclick=c.patrol;
     if(!local)byId('field-gate').onclick=()=>{
       destination=selected;

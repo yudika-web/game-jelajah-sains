@@ -84,9 +84,41 @@ function ring(root:THREE.Object3D,r:number,color:string,width=.075){
   const circle=fx(root,new THREE.RingGeometry(r-width,r,48),color);
   circle.rotation.x=-Math.PI/2;return circle;
 }
+// A small floating companion identifies the equipped module without adding a HUD card.
+function buildCompanion(root:THREE.Group,gear:NonNullable<Patrol['bonuses']['gear']>){
+  const kit=new EnvironmentKit(root),body=kit.root;
+  body.name='companion-'+gear;
+  const tint={lens:'#60deff',bloom:'#93e980',crystal:'#b898ff',aurora:'#71ffdc'}[gear];
+  const shell=gear==='crystal'?'#514178':'#204558';
+  kit.shape(ball(),shell,0,0,0,.29,.27,.26);
+  kit.shape(new THREE.TorusGeometry(.229,.043,7,20),gold,0,0,.133);
+  kit.shape(new THREE.TorusGeometry(.18,.029,6,20),ivory,0,0,.169);
+  if(gear==='bloom'){
+    for(let i=0;i<7;i++){
+      const angle=i*2*Math.PI/7;
+      kit.shape(ball(),i%2?'#6ec973':'#cbdf77',Math.sin(angle)*.32,Math.cos(angle)*.32,0,.104,.19,.084,0,0,-angle);
+    }
+  }else if(gear==='lens'){
+    kit.shape(new THREE.TorusGeometry(.364,.031,6,24),tint,0,0,0,1,1,1,.44);
+    for(const s of [-1,1])kit.cylinder(.065,.16,gold,0,s*.34,0);
+  }else if(gear==='crystal'){
+    for(let j=-1;j<=1;j++)kit.shape(new THREE.OctahedronGeometry(.15),tint,j*.16,.3-Math.abs(j)*.06,0,.72,1.54,.76,0,0,-j*.42);
+  }else{
+    for(const s of [-1,1])for(let i=0;i<3;i++){
+      kit.shape(ball(),i===0?gold:tint,s*(.39-.034*i),.16-i*.123,0,.22-i*.03,.059,.08,0,0,s*(.5-.22*i));
+    }
+  }
+  kit.cylinder(.084,.14,gold,0,-.29,0);
+  kit.finish();
+  const eye=fx(body,new THREE.IcosahedronGeometry(.143,1),tint);
+  eye.position.z=.215;
+  return {body,eye};
+}
+
 export function patrolView(scene:THREE.Scene,b:Patrol){
   const root=new THREE.Group(),actor=new THREE.Group(),target=new THREE.Group();
   root.name='field-patrol';root.add(actor,target);scene.add(root);
+  const companion=b.bonuses.gear?buildCompanion(root,b.bonuses.gear):null;
   const kind=b.site.kind;
   const {body,spinners}=buildOpponent(actor,kind);
   const core=fx(body,new THREE.IcosahedronGeometry(.19,1),gold);
@@ -122,6 +154,11 @@ export function patrolView(scene:THREE.Scene,b:Patrol){
     dispose(){scene.remove(root);disposeRegion(root);},
     draw(player:Point,reduced:boolean){
       const p=b.enemy,a=b.aim,o=b.origin,t=b.time,phase=b.phase,f=b.fraction;
+      if(companion){
+        companion.body.position.set(player.x+.85,1.98+(reduced?0:Math.sin(t*3)*.075),player.z+.25);
+        companion.body.rotation.set(-.24,reduced?0:Math.sin(t*1.5)*.34,0);
+        companion.eye.material.opacity=b.bonuses.gear==='aurora'&&!b.autoGuard ? .35 : 1;
+      }
       const attacking=phase==='warn'||phase==='strike';
       const color=phase==='exposed'||b.pulse>0?mint:attacking?'#ff4124':gold;
       actor.position.set(p.x,0,p.z);

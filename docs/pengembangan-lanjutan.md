@@ -54,10 +54,15 @@ Pilih **Jelajah bebas → Mulai patroli** di Atlas. Drone Prisma berpatroli di K
 
 Hindari tanda merah atau aktifkan **Perisai**. Ketika inti terbuka, gunakan **Pulsa**. Atlas mencatat wilayah yang berhasil diamankan dan pemain dapat mengulangi patroli. Pertarungan tidak dimulai dalam sesi kelas atau ketika menjalankan misi sains.
 
+## Tahap 33 · Level dan perlengkapan penjelajah
+
+Buka **Pusat Misi → Profil penjelajah** untuk memeriksa level 1–10, merakit modul pendamping, dan mengaktifkan kemampuan. Pilih **Buka rute** untuk mencari bahan yang kurang. Kemenangan pertama di setiap wilayah memberi 100 XP Ekspedisi, dua paduan, dan satu bahan khas. Kemenangan yang sudah tercatat pada Tahap 32 ikut dihitung.
+
+Pemain bisa mengganti satu modul dan satu kemampuan sebelum patroli. Mulai level 5, waktu untuk membalas bertambah 0,1 detik per level. Perlengkapan hanya bekerja selama patroli. XP pelajaran serta Koin Sains tetap terpisah.
+
 ### Urutan pengembangan yang diusulkan
 
 | Tahap | Fokus |
 | --- | --- |
-| 33 | Level, kemampuan, perlengkapan, dan pembuatan barang |
 | 34 | Dungeon, boss besar, dan misi rahasia |
 | 35 | Penyempurnaan antarmuka, pengujian lintas perangkat, dan rilis |

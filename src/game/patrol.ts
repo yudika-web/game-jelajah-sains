@@ -1,3 +1,4 @@
+import type {PatrolBonuses} from './explorerKit';
 import type {RegionId} from './gameState';
 import {walkable,type NavigationArea,type Point} from '../engine/navigation';
 
@@ -26,7 +27,7 @@ function clear(a:Point,b:Point,area:NavigationArea){
   return true;
 }
 type Phase='patrol'|'chase'|'warn'|'strike'|'exposed'|'return'|'won'|'lost';
-export type Defence='shield'|'dodge'|'hit'|null;
+export type Defence='shield'|'dodge'|'hit'|'aurora'|'mend'|null;
 
 // Combat uses world coordinates and the region's actual walkable surfaces.
 // All transient state is discarded on exit. Only a successful first clear goes in field notes.
@@ -38,7 +39,13 @@ export class Patrol {
   private waypoint:Point;
   phase:Phase='patrol';
   defence:Defence=null;
-  health=3;
+  readonly maxHealth:number;
+  health:number;
+  autoGuard:boolean;
+  healed=false;
+  echoed=false;
+  get doublePulse(){return this.bonuses.skill==='echo'&&!this.echoed&&this.defence==='shield'&&this.cores>1;}
+  private get reach(){return this.bonuses.gear==='lens'?10.5:8.5;}
   cores=3;
   blocked=0;
   dodged=0;
@@ -48,7 +55,10 @@ export class Patrol {
   pulse=0;
   inRange=false;
   private contact=false;
-  constructor(public readonly region:PatrolRegion,private area:NavigationArea,private relaxed=false){
+  constructor(public readonly region:PatrolRegion,private area:NavigationArea,private relaxed=false,
+    readonly bonuses:PatrolBonuses={gear:null,skill:null,extraTime:0}){
+    this.health=this.maxHealth=bonuses.gear==='crystal'?4:3;
+    this.autoGuard=bonuses.gear==='aurora';
     this.site=patrols[region];
     this.enemy={x:this.site.x,z:this.site.z};
     this.waypoint={x:this.site.x+1.45,z:this.site.z};
@@ -56,9 +66,9 @@ export class Patrol {
   get done(){return this.phase==='won'||this.phase==='lost';}
   get duration(){
     switch(this.phase){
-      case 'warn':return this.relaxed?3.6:2.1;
+      case 'warn':return (this.relaxed?3.6:2.1)+(this.bonuses.skill==='alert' ? .8 : 0);
       case 'strike':return this.site.kind==='beetle'?.62:.78;
-      case 'exposed':return this.relaxed?4:2.45;
+      case 'exposed':return (this.relaxed?4:2.45)+this.bonuses.extraTime+(this.bonuses.gear==='bloom'?1.2:0);
       default:return 0;
     }
   }
@@ -71,7 +81,9 @@ export class Patrol {
   }
   counter(){
     if(!this.canPulse)return false;
-    this.pulse=.46;this.cores--;
+    this.pulse=.46;
+    if(this.doublePulse){this.cores-=2;this.echoed=true;}
+    else this.cores--;
     this.change(this.cores===0?'won':'return');
     return true;
   }
@@ -131,17 +143,23 @@ export class Patrol {
         }
         if(this.fraction===1){
           if(site.kind!=='beetle')this.contact=distance(this.aim,player)<=site.radius;
-          if(!this.contact){this.defence='dodge';this.dodged++;}
+          if(!this.contact){
+            this.defence='dodge';this.dodged++;
+            if(this.bonuses.skill==='mend'&&!this.healed&&this.health<this.maxHealth){
+              this.defence='mend';this.health++;this.healed=true;
+            }
+          }
           else if(this.shield){this.defence='shield';this.blocked++;}
+          else if(this.autoGuard){this.defence='aurora';this.autoGuard=false;this.blocked++;}
           else {this.defence='hit';this.health--;}
           this.shield=false;
-          this.inRange=distance(player,enemy)<=8.5&&clear(player,enemy,this.area);
+          this.inRange=distance(player,enemy)<=this.reach&&clear(player,enemy,this.area);
           this.change(this.health===0?'lost':'exposed');
         }
         break;
       case 'exposed':
         if(site.kind==='beetle'&&this.elapsed<.36)this.move(this.origin,dt*6.5);
-        this.inRange=distance(player,enemy)<=8.5&&clear(player,enemy,this.area);
+        this.inRange=distance(player,enemy)<=this.reach&&clear(player,enemy,this.area);
         if(this.fraction===1)this.change('return');
         break;
       case 'return':

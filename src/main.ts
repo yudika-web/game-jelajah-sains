@@ -13,11 +13,13 @@ import { mountCanopy, windJournal } from './game/canopyUI';
 import { mergeCanopy, nextCanopy, type CanopyRun, type Route, type StoryMode } from './game/canopyMission';
 import { crossingEntry } from './data/rimbaTrails';
 import { mountTrainingArena } from './game/trainingArenaUI';
-import { advanceExpedition, initialExpedition } from './game/trainingArena';
+import { explorerStats, advanceExpedition, initialExpedition } from './game/trainingArena';
 import { openMissionCenter } from './game/missionCenter';
 import { showChapterReader } from './game/chapterReader';
 import { createFieldAudio } from './game/fieldAudio';
 import { riverCards } from './data/riverContent';
+import {profile} from './game/explorerKit';
+import {openExplorerKit} from './game/explorerKitUI';
 import {createPatrolUI} from './game/patrolUI';
 import { createFieldUI } from './game/fieldUI';
 import { initialFieldNotes } from './game/fieldNotes';
@@ -824,13 +826,48 @@ function openConclusion() {
     };
   });
 }
+const explorerProfile=()=>profile(expedition,fieldNotes);
+async function saveExplorer(){
+  persist();await saveChain;
+  return !storageBlocked;
+}
+function showKit(back:()=>void){
+  if(!world||classroom||storageBlocked||importBusy||travelling||classBusy)return;
+  world.endInteraction();
+  openExplorerKit({
+    profile:explorerProfile,open:openPanel,back,
+    save:async kit=>{
+      if(classroom||storageBlocked||importBusy||travelling||classBusy)return false;
+      fieldNotes.kit=kit;
+      const ok=await saveExplorer();
+      if(ok)fieldAudio.cue(preferences.effects);
+      return ok;
+    },
+    route:region=>{
+      if(!world||world.locomotionMode!=='land'||world.pushing||travelling||storageBlocked||classroom)return false;
+      if(!started)startPlaying();
+      setFieldMode(true);fieldUI.atlas(region);return true;
+    },
+  });
+  world.staticMenu=true;
+}
+function kitEntry(parent:HTMLElement,back:()=>void){
+  if(classroom)return;
+  const {level,xp}=explorerProfile();
+  const button=document.createElement('button');
+  button.type='button';button.className='kit-entry';button.id='open-kit';
+  button.textContent=`Profil penjelajah · Lv. ${level} · ${xp} XP ›`;
+  button.onclick=()=>showKit(back);
+  parent.prepend(button);
+}
 const patrolUI=createPatrolUI({
+  profile:explorerProfile,openKit:showKit,
   world:()=>world,notes:()=>fieldNotes,available:()=>fieldMode&&!classroom&&!travelling&&!storageBlocked&&world?.locomotionMode==='land',
-  open:openPanel,close:closePanel,clear:()=>clearInput(),save:persist,toast,
+  open:openPanel,close:closePanel,clear:()=>clearInput(),save:saveExplorer,toast,
   cue:low=>fieldAudio.cue(preferences.effects,low),atlas:()=>fieldUI.atlas(travel.region),
 });
 const fieldUI=createFieldUI({
-  patrol:patrolUI.brief,
+  patrol:patrolUI.brief,kit:back=>showKit(back),
   notes:()=>fieldNotes, region:()=>travel.region, owned:()=>economy?.owned??[], go:navigate, open:openPanel,
   save:async()=>{
     persist();await saveChain;
@@ -906,6 +943,7 @@ function missionJournal() {
 function inventory() {
   world?.endInteraction();
   openPanel('Tas penjelajah', `${greenhouse.borrowed?'<p><strong>Termometer digital M03</strong> · alat pinjaman rumah semai.</p>':''}${marketInventory(market)}${album.scope ? '<p><strong>Teropong M05</strong> · pinjaman Pos Penjaga. Gunakan di titik pengamatan Rimba.</p>' : ''}<p>Alat esensial dipinjamkan Bu Nara saat misi diterima. Tidak perlu membeli alat.</p><div class="inventory-grid">${[{ name: 'Botol berlabel A', info: progress.samples.A ? 'Terisi · sampel A · indeks 70' : 'Kosong · khusus titik A' }, { name: 'Botol berlabel B', info: progress.samples.B ? 'Terisi · sampel B · indeks 20' : 'Kosong · khusus titik B' }, { name: 'Alat kekeruhan virtual', info: 'Skala model 0–100 · bukan NTU' }, { name: 'Jurnal & peta', info: 'Catatan otomatis setelah pengamatan' }].map(item => `<div class="inventory-item">${icon('flask')}<strong>${item.name}</strong><small>${progress.accepted ? item.info : 'Terima misi untuk meminjam'}</small></div>`).join('')}</div><h3>M16-E4 · Ponton</h3><p>Perlengkapan berada di ${pontoon.cargo==='receiver'?'dermaga penerima':pontoon.cargo==='rack'?'rak awal':'ponton'}; bukan barang tas. ${pontoon.delivered?"Diterima":"Belum diterima"}. S14 tetap terpisah.</p><h3>M16-E3 · Maket pijakan</h3><p>Beban dan penopang tetap pada stasiun Rimba; bukan barang tas. ${solid.records.length}/3 uji sah. Gaya model tidak dihitung dari tas.</p><h3>M16-E2 · Lift hidraulik</h3><p>Peti perlengkapan tetap di meja Bengkel; bukan item tas. ${hydraulic.records.length}/3 pengujian sah. Pulihkan Alat tersedia pada panel lift.</p><h3>M17-E1 · Kabel pengganti</h3><p>${workshop.spareWire?'Kabel di tas; pasang pada terminal yang diperiksa.':workshop.repaired?'Kabel sudah terpasang pada S2–L1.':'Pinjam kabel di rak W06 setelah pemeriksaan lengkap.'}</p><h3>M16-E1 · Sensor ROV</h3><p>${pressure.sensorChecked?'Sensor diperiksa; nol relatif perlu dicatat di dok.':'Ambil dan periksa sensor di rak W05.'}</p><h3>S16 · Pengamatan pesisir</h3><p>Alat pembesaran dan jendela pengamatan digunakan di lokasi; organisme tidak diambil menjadi barang tas.</p><h3>M17-E3 · Energi</h3><p>Penyimpan: ${energy.batteryMWh/1000}/8 Wh. Energi awal 2 Wh berasal dari pengisian sebelum latihan; alat E3 terpisah dari E1/E2.</p><h3>M17-E2 · Alat elektromagnet</h3><p>${electromagnet.core?`Inti terpasang; modul ${electromagnet.coil??"belum ada"}; sumber arus terkontrol virtual terpisah dari E1.`:"Komponen dipinjam di rak halaman daur ulang setelah pengamatan dan rencana."}</p>${gardenInventory(garden)}${rimbaInventory(rimba)}<h3>S13 · Alat pengamatan</h3><p>${river.rod?'Pancing pinjaman dan umpan standar tersedia.':'Pinjam pancing di pos riset W04.'} Ikan dicatat dan dilepaskan; tidak masuk tas atau dijual.</p>${world?.pushing?'<button id="rimba-park-route" class="secondary">Ke bengkel untuk parkir</button>':''}<div class="callout">Botol A dan B terpisah; membaca hasil tersimpan tidak mengambil sampel baru atau menggandakan hadiah.</div>`, 'PERALATAN M01 · M14 · POS RIMBA · S13 · M17-E1 · M17-E2');
+  kitEntry($('panel-content'),inventory);
   const recover=$('market-bag-recover');if(recover)recover.onclick=()=>{dispatchMarket({type:'recoverPackage'});inventory();};
   const parkButton=$('rimba-park-route');if(parkButton)parkButton.onclick=()=>navigate('workshop');
 }
@@ -1467,7 +1505,7 @@ function settings() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(makeBackup(currentGame()), null, 2)], { type: 'application/json' }));
     const a = document.createElement('a'); a.href = url; a.download = `jelajah-sains-cadangan-v${BACKUP_VERSION}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    $('settings-feedback').textContent = `Cadangan v${BACKUP_VERSION} dibuat, termasuk checkpoint arena, XP Ekspedisi, catatan jelajah bebas, S01–S12, S17–S24, M20, simulasi lingkungan, profil, dompet dan penampilan. Simpan berkas di tempat yang aman.`;
+    $('settings-feedback').textContent = `Cadangan v${BACKUP_VERSION} dibuat, termasuk checkpoint arena, XP Ekspedisi, modul, kemampuan, catatan jelajah bebas, S01–S12, S17–S24, M20, simulasi lingkungan, profil, dompet dan penampilan. Simpan berkas di tempat yang aman.`;
   };
   $('import').onclick = () => $<HTMLInputElement>('import-file').click();
   async function applyImport(raw:unknown,replaceProfile=false){
@@ -1767,6 +1805,7 @@ function showMissionCenter() {
   panel.classList.add('mission-center-dialog');
   if(world) world.staticMenu=true;
   openMissionCenter($('panel-content'),choices,currentGame(),!!classroom, showArena, showCanopy, showChapterMission, showEstuary, showRidge, showOrbit, (id, completed) => void launchCatalogMission(id, completed));
+  kitEntry($('panel-content').querySelector<HTMLElement>('.mission-center')!,showMissionCenter);
 }
 async function enterCanopyWorld() {
   if (!world || storageBlocked || classroom || travelling) return false;
@@ -1808,7 +1847,7 @@ function showCanopy(resume?:StoryMode) {
   panel.classList.remove('character-interaction');panel.classList.add('arena-dialog');
   world.arenaOpen=true;
   disposeArena=mountCanopy($('panel-content'),{
-    progress:()=>expedition, leave:showMissionCenter, cross:()=>void crossCanopyBridge(),
+    progress:()=>expedition, stats:()=>explorerStats(expedition,fieldNotes.patrols), leave:showMissionCenter, cross:()=>void crossCanopyBridge(),
     walk:(mode,route)=>void walkCanopyTrail(mode,route), resume,
     cue:low=>fieldAudio.cue(preferences.effects,low), reduced:preferences.reducedMotion,
     save:saveCanopy,
@@ -2007,7 +2046,7 @@ function showArena() {
   panel.classList.add('arena-dialog');
   world.arenaOpen = true;
   disposeArena = mountTrainingArena($('panel-content'), {
-    progress: () => expedition,
+    progress: () => expedition, stats:()=>explorerStats(expedition,fieldNotes.patrols),
     leave: showMissionCenter,
     reducedMotion: preferences.reducedMotion,
     cue: () => fieldAudio.cue(preferences.effects),
