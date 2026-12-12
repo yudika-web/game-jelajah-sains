@@ -1,0 +1,153 @@
+{
+  "physicalDevice": false,
+  "browser": "Chromium 156, SwiftShader",
+  "viewport": [
+    390,
+    844
+  ],
+  "deviceScaleFactor": 2,
+  "stage27": [
+    {
+      "label": "town",
+      "buffers": 912952,
+      "frames": 54,
+      "mutations": 3619,
+      "labelCanvases": 27,
+      "ms": 3000,
+      "drawCalls": "148",
+      "triangles": "10522",
+      "geometries": "66",
+      "textures": "19",
+      "pixelRatio": "0.55",
+      "quality": "low"
+    },
+    {
+      "label": "popup",
+      "buffers": 912952,
+      "frames": 57,
+      "mutations": 3878,
+      "labelCanvases": 27,
+      "ms": 3000,
+      "drawCalls": "148",
+      "triangles": "10522",
+      "geometries": "66",
+      "textures": "19",
+      "pixelRatio": "0.55",
+      "quality": "low"
+    },
+    {
+      "label": "rimba",
+      "buffers": 3335580,
+      "frames": 117,
+      "mutations": 7569,
+      "labelCanvases": 71,
+      "ms": 3000,
+      "drawCalls": "79",
+      "triangles": "34554",
+      "geometries": "58",
+      "textures": "15",
+      "pixelRatio": "0.55",
+      "quality": "low"
+    },
+    {
+      "label": "workshop",
+      "buffers": 914844,
+      "frames": 113,
+      "mutations": 7083,
+      "labelCanvases": 124,
+      "ms": 3000,
+      "drawCalls": "105",
+      "triangles": "8978",
+      "geometries": "82",
+      "textures": "19",
+      "pixelRatio": "0.55",
+      "quality": "low"
+    },
+    {
+      "label": "town",
+      "buffers": 912952,
+      "frames": 96,
+      "mutations": 6140,
+      "labelCanvases": 151,
+      "ms": 3001,
+      "drawCalls": "149",
+      "triangles": "10534",
+      "geometries": "66",
+      "textures": "19",
+      "pixelRatio": "0.55",
+      "quality": "low"
+    }
+  ],
+  "stage28": [
+    {
+      "label": "town",
+      "buffers": 654376,
+      "frames": 96,
+      "mutations": 99,
+      "labelCanvases": 6,
+      "ms": 3000,
+      "drawCalls": "129",
+      "triangles": "11082",
+      "geometries": "47",
+      "textures": "19",
+      "pixelRatio": "0.55",
+      "quality": "low"
+    },
+    {
+      "label": "popup",
+      "buffers": 654376,
+      "frames": 0,
+      "mutations": 0,
+      "labelCanvases": 6,
+      "ms": 3000,
+      "drawCalls": "129",
+      "triangles": "11082",
+      "geometries": "47",
+      "textures": "19",
+      "pixelRatio": "0.55",
+      "quality": "low"
+    },
+    {
+      "label": "rimba",
+      "buffers": 1333596,
+      "frames": 117,
+      "mutations": 3,
+      "labelCanvases": 11,
+      "ms": 3000,
+      "drawCalls": "63",
+      "triangles": "20226",
+      "geometries": "42",
+      "textures": "15",
+      "pixelRatio": "0.7000000000000002",
+      "quality": "low"
+    },
+    {
+      "label": "workshop",
+      "buffers": 619548,
+      "frames": 92,
+      "mutations": 92,
+      "labelCanvases": 22,
+      "ms": 3000,
+      "drawCalls": "98",
+      "triangles": "9178",
+      "geometries": "75",
+      "textures": "19",
+      "pixelRatio": "0.7000000000000002",
+      "quality": "low"
+    },
+    {
+      "label": "town",
+      "buffers": 654376,
+      "frames": 112,
+      "mutations": 112,
+      "labelCanvases": 28,
+      "ms": 3000,
+      "drawCalls": "130",
+      "triangles": "11094",
+      "geometries": "47",
+      "textures": "19",
+      "pixelRatio": "0.5500000000000002",
+      "quality": "low"
+    }
+  ]
+}
