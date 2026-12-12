@@ -1,6 +1,8 @@
 # Jelajah Sains
 
-**Tahap 20 siap dimainkan.** Ekstrak ZIP, buka folder `JS`, lalu klik dua kali `JALANKAN_JELAJAH_SAINS.bat` pada Windows dengan Node.js 22.12 atau lebih baru. Di Bengkel dan Kebun, buka **Lihat detail alat** pada meja M12, M18, atau M19. [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/2617e512bc0144675c77dc7f4b81688ba4e54d5b/unduhan/Jelajah-Sains-Tahap-20-Windows.zip) · [Audit 44 misi](docs/tahap-20.md) · [Pengembangan lanjutan](docs/pengembangan-lanjutan.md)
+**Tahap 29 · Dunia dan Galeri alat 3D** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-29/unduhan/Jelajah-Sains-Tahap-29-Windows.zip) · [Panduan dan hasil uji](docs/tahap-29.md)
+
+Buka **Pusat Misi → Galeri alat 3D** untuk mengamati sembilan model interaktif. Di Windows, ekstrak ZIP, buka folder `JS`, lalu klik dua kali `JALANKAN_JELAJAH_SAINS.bat` dengan Node.js 22.12 atau lebih baru. [Paket terdahulu](unduhan/README.md) · [Audit 44 misi Tahap 20](docs/tahap-20.md) · [Pengembangan lanjutan](docs/pengembangan-lanjutan.md)
 
 **Jelajah bebas.** Dari kartu misi, pilih **Jelajah bebas**. Pilih wilayah di Atlas untuk melihat rute lewat gerbang atau dermaga. Di Kebun, pemain dapat menanam, merawat hewan, serta mengolah kompos. Pengamatan habitat masuk ke Jurnal dan dapat dibawa dalam cadangan v40. [Panduan dan gambar permainan](docs/field-stage-19-review.md)
 

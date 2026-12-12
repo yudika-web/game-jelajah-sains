@@ -1,5 +1,7 @@
 # Paket siap main Windows
 
+**Tahap 29** menambahkan detail di delapan wilayah dan sembilan model di **Pusat Misi → Galeri alat 3D**. Gunakan jari atau tetikus untuk memutar model. [Mainkan di browser HP](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Tahap 29](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-29/unduhan/Jelajah-Sains-Tahap-29-Windows.zip) · [Panduan dan hasil uji](../docs/tahap-29.md)
+
 **Tahap 28** mengurangi memori grafis yang diperlukan untuk menggambar lingkungan. Di Pengaturan, aktifkan **Hemat baterai** untuk membatasi penjelajahan hingga 30 FPS. [Mainkan di browser HP](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Tahap 28](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-28/unduhan/Jelajah-Sains-Tahap-28-Windows.zip) · [Hasil uji](../docs/tahap-28.md)
 
 **Tahap 27** menghadirkan Bab IV Antariksa dan Kota. Di HP, ketuk **Misi** di kiri atas untuk melihat langkah aktif. Pilih **Pusat Misi** lalu **Mainkan A10** untuk menuju stasiun. [Mainkan di browser HP](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Tahap 27](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-27/unduhan/Jelajah-Sains-Tahap-27-Windows.zip)
