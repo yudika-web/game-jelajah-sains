@@ -28,11 +28,16 @@ Pada HP dengan layar sentuh kecil, **Grafis ringan** aktif saat pertama kali ber
 
 Pilih **Pengaturan → Hemat baterai** untuk membatasi penggambaran dunia hingga 30 FPS saat menjelajah. Opsi ini awalnya mati. Pengaturan grafis dan baterai tersimpan di browser secara terpisah dari progres misi.
 
+## Tahap 29 · Lingkungan dan galeri alat 3D
+
+Buka **Pusat Misi → Galeri alat 3D**. Pilih satu dari sembilan model, seret untuk mengamati dari sisi lain, lalu gunakan tombol + dan − untuk mengubah perbesaran. Tombol **Awal** mengembalikan sudut pandang. Menutup galeri membawa pemain kembali ke panel semula. Pengamatan yang dihitung sebagai bukti tetap dilakukan di lokasi misi.
+
+Delapan wilayah mendapat detail lingkungan. Kamera saat tiba di Sungai, Pesisir, dan Antariksa menghadap melewati penghalang di dekat pemain. Model alat dan dekorasi memakai geometri gabungan agar tetap ringan di HP.
+
 ### Urutan pengembangan yang diusulkan
 
 | Tahap | Fokus |
 | --- | --- |
-| 29 | Lingkungan dan detail objek 3D dengan anggaran memori HP |
 | 30 | Animasi karakter, NPC, dan interaksi |
 | 31 | Cuaca serta siklus siang dan malam |
 | 32 | Perilaku musuh dan pertarungan di dunia terbuka |

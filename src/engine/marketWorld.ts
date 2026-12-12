@@ -1,3 +1,4 @@
+import {EnvironmentKit} from './environmentKit';
 import * as THREE from 'three';
 import {marketPlaces} from '../data/marketRegion';
 import {containerModels,densitySamples,marketModules} from '../data/marketContent';
@@ -26,6 +27,17 @@ export function buildMarket(root:THREE.Group){
  marketModules.forEach((m,i)=>{const s=new THREE.Group();s.name=`density-sample-${m}`;s.userData.sample=m;s.position.set((i-1)*.53,.92,-.23);density.add(s);const size=.32*Math.cbrt(densitySamples[m].volumeCm3/100);box(s,size,size,size,m==='B'?'#5fadc0':'#c4e4eb',0,size/2);const volumeBox=new THREE.BoxGeometry(size,size,size),outline=new THREE.LineSegments(new THREE.EdgesGeometry(volumeBox),volumeMaterial);volumeBox.dispose();outline.name=`sample-volume-${m}`;outline.position.y=size/2;outline.visible=false;s.add(outline);volumeFrames.push(outline);sampleGroups.push(s);});
  const activeContainer=new THREE.Group();activeContainer.position.set(0,.92,0);rack.add(activeContainer);
  const shell=box(activeContainer,.84,.58,.72,containerModels.A.color,0,.29);const inner=box(activeContainer,.70,.42,.025,'#e6e7d7',0,.30,.375);inner.name='closed-container-model-cutaway';
+ const fittings=new EnvironmentKit(activeContainer);
+ for(const x of [-.365,.365]){
+  fittings.box(.055,.59,.765,'#315561',x,.285,0);
+  fittings.box(.088,.12,.038,'#d79a49',x,.559,.395);
+  fittings.box(.034,.055,.02,'#745137',x,.56,.42);
+  fittings.box(.1,.06,.04,'#799595',x,.60,-.385);
+  fittings.box(.045,.085,.06,'#d79a49',x*.54,.677,0);
+ }
+ fittings.box(.425,.047,.06,'#315561',0,.727,0);
+ fittings.box(.86,.05,.756,'#315561',0,.025,0);
+ fittings.finish();
  const boxWater=box(activeContainer,.62,.015,.15,'#569fac',0,.09,.4),boxIce=box(activeContainer,.48,.32,.16,'#c7e6ed',0,.28,.42);
  box(activeContainer,.9,.06,.76,'#405e66',0,.61);
  marketModules.forEach((m,i)=>box(rack,.25,.17,.23,containerModels[m].color,(i-1)*.55,1.08,-.25));

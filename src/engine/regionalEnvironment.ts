@@ -1,3 +1,4 @@
+import {addRegionalDetails} from './regionalDetails';
 import * as THREE from 'three';
 import { schoolClock, buildFieldDisplay } from './fieldLandmarks';
 import { buildHinterland } from './landscape';
@@ -81,6 +82,7 @@ export function buildRegionalEnvironment(parent:THREE.Object3D,region:RegionId){
   k.box(.7,1.1,.4,'#355774',-13.5,.64,4.55);k.box(.54,.32,.06,'#91c5d0',-13.5,1.12,4.78);k.box(.8,.09,.6,'#c5d5e0',-13.5,.90,4.6);
   for(const x of [-15.8,-10.2]){k.box(.12,.12,1.3,'#8bd2de',x,2.4,15.7);k.box(.08,.8,.08,'#6e99ac',x,1.95,16.3);}
  }
+ addRegionalDetails(k,region);
  k.finishTinted();
  const station=['garden','rimba','river','workshop','geopark','space'].includes(region)?ambientStation[region as keyof typeof ambientStation]:undefined;
  let actor:ReturnType<typeof createCharacter>|null=null,animator:CharacterAnimator|null=null;

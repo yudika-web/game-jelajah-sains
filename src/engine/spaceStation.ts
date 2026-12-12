@@ -62,4 +62,8 @@ export function buildSpaceStation(parent:THREE.Group){
 }
 
 /** Camera volumes include the complete preparation module; navigation is still the approved 2D footprint. */
-export function spaceCameraBoxes(){return spaceNavigation.obstacles.filter(o=>o.depth!==11).map(o=>new THREE.Box3(new THREE.Vector3(o.x-o.width/2,0,o.z-o.depth/2),new THREE.Vector3(o.x+o.width/2,o.x===-13&&o.z===15?3.6:o.x===5?3:2.3,o.z+o.depth/2)));}
+export function spaceCameraBoxes(){
+ // The inner airlock and the overhead beam sit just outside the walkable deck.
+ const innerDoor=new THREE.Box3(new THREE.Vector3(12,0,18.8),new THREE.Vector3(16,4.05,19.24));
+ return [innerDoor,...spaceNavigation.obstacles.filter(o=>o.depth!==11).map(o=>new THREE.Box3(new THREE.Vector3(o.x-o.width/2,0,o.z-o.depth/2),new THREE.Vector3(o.x+o.width/2,o.x===-13&&o.z===15?3.6:o.x===5?3:2.3,o.z+o.depth/2)))];
+}

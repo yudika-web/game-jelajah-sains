@@ -1,3 +1,4 @@
+import {bindInstrumentGallery} from './game/instrumentGallery';
 import {mergeOrbit,orbit,orbitComplete,type OrbitId} from './game/orbit';
 import {mountOrbit} from './game/orbitUI';
 import {mergeRidge,ridge,ridgeComplete,type RidgeId} from './game/resonance';
@@ -306,6 +307,7 @@ const fieldAudio=createFieldAudio();
 const phoneScreen=matchMedia('(pointer: coarse) and (max-width: 700px), (pointer: coarse) and (max-height: 500px)').matches;
 const preferences = loadPreferences(matchMedia('(prefers-reduced-motion: reduce)').matches,phoneScreen);
 const panel = $<HTMLDialogElement>('panel');
+bindInstrumentGallery(panel,()=>world);
 const modeSelect = $<HTMLSelectElement>('input-mode');
 modeSelect.value = matchMedia('(pointer: coarse)').matches ? 'hp' : 'laptop';
 
@@ -797,7 +799,7 @@ function openWorldPlace(id: PlaceId) {
   } else if (id === 'sampleA' || id === 'sampleB') {
     if (!progress.plan) { openPlan(id); return; }
     const key = id === 'sampleA' ? 'A' : 'B'; const reading = progress.samples[key];
-    openPanel(`Sampel ${key} · ${key === 'A' ? 'lahan terbuka' : 'titik pembanding'}`, `<p>${key === 'A' ? 'Air sungai dekat jalur limpasan dari lahan terbuka.' : 'Air dari titik pembanding dengan tepian bervegetasi.'} Gunakan botol berlabel ${key} yang terpisah.</p><div class="instrument"><span>INDEKS KEKERUHAN MODEL</span><strong>${reading ? reading.value : '—'}<small>/100</small></strong><div class="meter"><i style="width:${reading?.value ?? 0}%"></i></div><small>${reading ? 'Tercatat · hujan simulasi 09.00' : 'Belum diukur'}</small></div><p class="model-note">Skala simulasi, bukan satuan laboratorium (NTU). Angka tidak menentukan kelayakan minum.</p><button class="primary" id="measure">${reading ? 'Lihat pengukuran tersimpan' : `Ambil & ukur sampel ${key}`} ${icon('flask')}</button>`, 'M01 · PENGUKURAN');
+    openPanel(`Sampel ${key} · ${key === 'A' ? 'lahan terbuka' : 'titik pembanding'}`, `<p>${key === 'A' ? 'Air sungai dekat jalur limpasan dari lahan terbuka.' : 'Air dari titik pembanding dengan tepian bervegetasi.'} Gunakan botol berlabel ${key} yang terpisah.</p><div class="instrument"><span>INDEKS KEKERUHAN MODEL</span><strong>${reading ? reading.value : '—'}<small>/100</small></strong><div class="meter"><i style="width:${reading?.value ?? 0}%"></i></div><small>${reading ? 'Tercatat · hujan simulasi 09.00' : 'Belum diukur'}</small></div><p class="model-note">Skala simulasi, bukan satuan laboratorium (NTU). Angka tidak menentukan kelayakan minum.</p><button type="button" class="secondary" data-instrument="${id}">Lihat botol 3D</button><button class="primary" id="measure">${reading ? 'Lihat pengukuran tersimpan' : `Ambil & ukur sampel ${key}`} ${icon('flask')}</button>`, 'M01 · PENGUKURAN');
     $('measure').onclick = () => { dispatch({ type: 'measure', sample: key }); interactAt(id); world?.setInteractionPose('measure'); };
   } else if (id === 'barrier') {
     openPanel('Uji jalur limpasan', `<p>Pasang <strong>model penahan sedimen</strong> pada aliran dari lahan terbuka. Ulangi pengamatan dengan kondisi hujan yang sama. Hanya penahan sedimen yang diubah.</p><div class="comparison"><div><small>A · SEBELUM</small><strong>${progress.samples.A?.value ?? '—'}</strong></div><span>→</span><div><small>A · SESUDAH</small><strong>${progress.trial ?? '—'}</strong></div></div><p class="model-note">Indeks model /100 · B awal ${progress.samples.B?.value ?? '—'} · Bukan uji keamanan minum.</p><p id="trial-feedback" role="status"></p><button class="primary" id="run-trial">${progress.trial ? 'Lihat kembali hasil uji' : 'Pasang penahan & uji ulang'}</button>${progress.trial ? '<button class="secondary" id="return-nara">Diskusikan dengan Bu Nara</button>' : ''}`, 'M01 · SATU VARIABEL DIUBAH');

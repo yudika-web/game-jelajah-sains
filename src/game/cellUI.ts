@@ -46,13 +46,14 @@ export function createCellUI(o: Options) {
   }
 
   function scope() {
+    const gallery='<button type="button" class="secondary" data-instrument="cellScope">Lihat mikroskop 3D</button>';
     const p = o.get();
     if (!p.notes) {
-      o.open('Mikroskop Laboratorium', '<p>Terima tugas dan baca catatan laboratorium untuk mulai mencatat preparat.</p>' + button('cell-to-notes', 'Ke catatan'));
+      o.open('Mikroskop Laboratorium', gallery+'<p>Terima tugas dan baca catatan laboratorium untuk mulai mencatat preparat.</p>' + button('cell-to-notes', 'Ke catatan'));
       bind('cell-to-notes', () => o.navigate('cellNotes'));
       return;
     }
-    o.open('Mikroskop Laboratorium', `<div class="cell-scope">
+    o.open('Mikroskop Laboratorium', gallery+`<div class="cell-scope">
       <div id="cell-preview"></div><form id="cell-observe" class="form-grid">
       <label>Preparat<select id="cell-slide">${slideIds.map(id => `<option value="${id}">${cellSlides[id].name}</option>`).join('')}</select></label>
       <label>Pembesaran total<select id="cell-magnification"><option value="100">100×</option><option value="400">400×</option></select></label>

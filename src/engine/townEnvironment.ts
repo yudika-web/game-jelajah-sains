@@ -1,3 +1,4 @@
+import {addTownInstrument} from './townInstruments';
 import { bodyControlBench } from '../data/bodyControlContent';
 import { healthBench } from '../data/healthContent';
 import { cellLabPlaces, cellWorkbenchOffset } from '../data/cellLab';
@@ -88,11 +89,9 @@ export function buildTownEnvironment(root:THREE.Group){
   b(1.32,.14,.60,'#e6d3af',x,.88,front);
   for (const offset of [-.51,.51]) b(.11,.78,.40,'#56796e',x+offset,.43,front);
   if (id === 'cellScope') {
-   b(.60,.10,.36,'#476257',x,1,front);
-   b(.14,.47,.13,'#6d9f90',x-.19,1.25,front-.06);
-   b(.36,.10,.13,'#528875',x-.08,1.47,front-.04);
-   cylinder(.10,.07,.27,'#394b57',x+.08,1.40,front+.04,.36);
-   b(.25,.04,.19,'#8daabf',x+.08,1.08,front+.06);
+   const instrument=addTownInstrument(g,id,.95);
+   instrument.position.set(x,.95,front);
+   for(const dx of [-.60,.60]) b(.04,.94,.04,'#47665f',x+dx,1.42,front-.22);
    sign('LABORATORIUM',x,2.0,front-.2,1.85);
   } else {
    b(.79,.10,.40,color,x,1.02,front);
@@ -139,7 +138,11 @@ export function buildTownEnvironment(root:THREE.Group){
  const wardrobe=prop('wardrobe',-10.5,0);liveBox(wardrobe,1.25,1.65,.60,'#548c68',0,.78,0);liveBox(wardrobe,1.10,1.40,.08,'#fff1d4',0,.84,.34);liveBox(wardrobe,.58,.64,.06,'#397e7c',0,.93,.40);for(const x of [-.36,.36])liveBox(wardrobe,.18,.60,.08,'#397e7c',x,.94,.40);liveBox(wardrobe,.1,.4,.08,'#fff1d4',0,.95,.45);liveBox(wardrobe,.15,.08,.08,'#e2aa4e',.40,.55,.42);sign('LEMARI',-10.5,1.88,.36,1.3);wardrobe.traverse(n=>{n.userData.place='wardrobe';});
  const book=prop('book',-8,-3.4);table(book);liveBox(book,.78,.08,.44,'#457d91',0,.92,0);for(const x of [-.2,.2]){const page=liveBox(book,.36,.035,.38,'#fff1d4',x,.98,0);page.rotation.z=x<0?.09:-.09;}liveBox(book,.035,.09,.43,'#edbe64',0,.99,0);
  const rain=prop('rain',4,-4.4);table(rain);liveBox(rain,.85,.04,.50,'#eddbb2',0,.91,0);for(let i=0;i<3;i++)liveBox(rain,.50,.012,.022,'#75928f',0,.94,-.14+i*.13);
- for(const[id,x,z,color]of [['sampleA',10,-1,'#b99668'],['sampleB',10,10,'#79b4c2']] as const){const sample=prop(id,x,z-.3);table(sample);const jar=new THREE.Mesh(new THREE.CylinderGeometry(.20,.20,.48,12),material(color));jar.position.y=1.11;sample.add(jar);liveBox(sample,.44,.06,.44,'#fff1d4',0,1.38,0);liveBox(sample,.22,.13,.025,'#fff1d4',0,1.18,.203);}
+ for(const [id,z] of [['sampleA',-1],['sampleB',10]] as const){
+  const sample=prop(id,10,z-.3);
+  table(sample);
+  addTownInstrument(sample,id,.87);
+ }
  const obs=prop('observatory',2,-10.5);liveBox(obs,.8,.10,.55,'#457d91',0,.84,0);liveBox(obs,.65,.04,.43,'#d1ded1',0,.92,0);for(const x of [-.28,.28])liveBox(obs,.09,.8,.35,'#548c68',x,.40,0);
  const barrier=prop('barrier',7,-10.25);liveBox(barrier,.70,.12,.45,'#b99668',0,.50,0);liveBox(barrier,.40,.15,.28,'#75928f',0,.64,0);
  for(const object of [book,rain,obs,barrier,...g.children.filter(o=>o.name==='town-prop-sampleA'||o.name==='town-prop-sampleB')])object.traverse(n=>{n.userData.place=object.name.replace('town-prop-','');});

@@ -99,6 +99,24 @@ export function terrainPigment(kind:ReturnType<typeof terrainSurface>){
     c.fillStyle=v>.45?'rgba(255,255,255,.38)':kind==='grass'?'rgba(61,77,46,.28)':'rgba(77,71,58,.23)';
     c.beginPath();c.ellipse(x,y,kind==='grass'?1+rand()*2:.45+rand(),kind==='grass'?.65:.5,rand()*2,0,Math.PI*2);c.fill();
   }
+  // Add relief to the same repeating map, without extra geometry or samplers.
+  if(kind==='grass'||kind==='path'||kind==='sand'){
+    for(let i=0;i<100;i++){
+      const x=6+rand()*244,y=6+rand()*244;
+      if(kind==='grass'){
+        for(const dx of [-3,0,3]){
+          c.beginPath();c.moveTo(x,y);c.lineTo(x+dx,y-2-rand()*4);c.lineTo(x+1.6,y);
+          c.fillStyle=dx===0?'#ffffea85':'#47653965';c.fill();
+        }
+      }else{
+        const r=.9+rand()*2.4;
+        for(const d of [1,0]){
+          c.fillStyle=d?'#795c4845':'#fff8e595';
+          c.beginPath();c.ellipse(x,y+d,r,.65*r,x*.011,0,Math.PI*2);c.fill();
+        }
+      }
+    }
+  }
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.anisotropy=4;
   return texture;

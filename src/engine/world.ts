@@ -375,6 +375,8 @@ export class World {
   private resolutionScale=1;
   private redraw=true;
   staticMenu=false;
+  galleryRender?: ()=>void;
+  refreshView(){this.redraw=true;}
   batterySaver=false;
 
   private sampleResolution(seconds:number,limited:boolean){
@@ -733,8 +735,14 @@ export class World {
     if (Math.hypot(input.x, input.z) > 0) { this.path.length = 0; this.onArrive = null; this.marker.visible = false; }
   }
   stop(resetRun = true) { this.dive.stop();this.expedition.stop();this.rov.stop();this.boat.stop();this.move = { x: 0, z: 0 }; this.path = []; this.marker.visible = false; this.onArrive = null; if (resetRun) this.running = false; this.movement.stop(); }
-  resetPosition() {this.recoverCargo();this.recoverDive();this.recoverExpedition();this.recoverRov();this.swimming=false;this.swimAppearance(false); this.recoverBoat();this.stop();this.pushing=false;this.playerAnimator.pushing=false; this.endInteraction(); const spawn = regions[this.region].spawn; this.position.set(spawn.x, 0, spawn.z); this.facing = 0; this.followCamera.reset(); this.followCamera.update(this.position, .016, this.reducedMotion, true); }
-  resetCamera() { this.followCamera.reset(); }
+  resetPosition() {this.recoverCargo();this.recoverDive();this.recoverExpedition();this.recoverRov();this.swimming=false;this.swimAppearance(false); this.recoverBoat();this.stop();this.pushing=false;this.playerAnimator.pushing=false; this.endInteraction(); const spawn = regions[this.region].spawn; this.position.set(spawn.x, 0, spawn.z); this.facing = 0; this.resetCamera(); this.followCamera.update(this.position, .016, this.reducedMotion, true); }
+  resetCamera() {
+    this.followCamera.reset();
+    // Look past the gate signs and airlock at each landing.
+    if(this.region==='space') this.followCamera.yaw=1.305;
+    if(this.region==='coast') this.followCamera.yaw=-.48;
+    if(this.region==='river') this.followCamera.yaw=-.65;
+  }
   facePoint(p: Point) { this.facing = Math.atan2(p.x - this.position.x, p.z - this.position.z); }
   beginInteraction(id: PlaceId, pose: InteractionPose) {
     this.stop(); this.interacting = id; this.playerAnimator.setPose(pose);
@@ -779,6 +787,12 @@ export class World {
     if(this.canvas.dataset[key]!==value) this.canvas.dataset[key]=value;
   }
   private frame(time:number) {
+    if(this.galleryRender){
+      this.clock.getDelta();
+      this.sampler.reset();this.resetFrameTime=true;
+      if(!document.hidden) this.galleryRender();
+      return;
+    }
     // Static mission panels can reuse the last presented frame. Experiment
     // panels still run their own clocks and the wardrobe still needs its preview.
     if (this.arenaOpen || document.hidden || (this.staticMenu && this.paused && !this.redraw && !this.wardrobePreview)) {

@@ -1,0 +1,35 @@
+body:has(#instrument-gallery[open]) #app > :not(#world){visibility:hidden}
+body:has(#instrument-gallery[open]) #panel::backdrop,#instrument-gallery::backdrop{background:transparent;backdrop-filter:none}
+#instrument-gallery {
+  position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
+  background:transparent;border:0;margin:0;border-radius:0;box-shadow:none;color:#fff6dc;
+  padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+}
+#instrument-gallery[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#instrument-gallery button{display:grid;place-items:center;min-width:46px;height:46px;padding:0 8px;color:#e6faf5;border:1px solid #669093;border-radius:14px;background:#20434e;font-size:24px}
+#instrument-gallery button:disabled{opacity:.45}
+.gallery-head,.gallery-info{width:min(100%,620px);margin:auto;min-width:0}
+.gallery-head{display:flex;gap:12px;align-items:end;justify-content:space-between}
+.gallery-head label {flex:1;min-width:0}
+.gallery-head span,.gallery-info span{font-size:11px;font-weight:700;letter-spacing:2px;color:#f1c16d}
+.gallery-head select{background:#133540;color:#f4fcf6;font-size:17px;font-weight:600;border:1px solid #669093;min-height:46px;padding:8px;margin-top:6px}
+.gallery-stage{cursor:grab;touch-action:none;outline-offset:-3px;user-select:none}
+.gallery-stage:active{cursor:grabbing}
+.gallery-info{text-align:center}
+.gallery-info p{font-size:15px;line-height:1.45;color:#d1e6e5;margin:8px auto 16px;max-width:490px}
+.gallery-tools{display:flex;justify-content:center;gap:9px}
+#instrument-gallery .gallery-tools button:last-child{font-size:14px;background:#ffcb71;border-color:#ffdfac;color:#183541;font-weight:bold;min-width:60px}
+@media(max-height:505px) and (orientation:landscape){
+  #instrument-gallery[open]{grid-template-columns:minmax(0,1fr) minmax(270px,40%);grid-template-rows:auto minmax(0,1fr);gap:8px 12px;padding-top:9px;padding-bottom:9px}
+  .gallery-stage{grid-row:1/3;grid-column:1}
+  .gallery-info{text-align:left;max-height:100%;overflow:auto}
+  .gallery-info p{font-size:14px;margin:6px 0 10px}
+  .gallery-head select{font-size:16px}
+  .gallery-tools{gap:5px}
+}
+@media(max-width:380px){
+  .gallery-tools{gap:5px}
+  .gallery-info p{font-size:14px}
+  .gallery-head select{font-size:16px}
+}
+.experiment-detail .view-instrument{margin:0 12px 12px;width:calc(100% - 24px);min-height:46px}

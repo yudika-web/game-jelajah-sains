@@ -18,7 +18,7 @@ for (const place of [...corrosionPlaces,...seedsPlaces,...separationPlaces]) {
   const caption = captions[place.id as ExperimentBench];
   captionsByTitle.set(place.name, `<details class="experiment-detail"><summary>Lihat detail alat</summary>
     <figure><img src="./alat/${place.id}.webp" alt="${caption}" width="800" height="420" loading="lazy">
-    <figcaption>${caption}</figcaption></figure></details>`);
+    <figcaption>${caption}</figcaption></figure><button type="button" class="secondary view-instrument" data-instrument="${place.id}">Putar alat 3D</button></details>`);
 }
 
 export function experimentDetail(title: string) {

@@ -84,6 +84,7 @@ export function openMissionCenter(
     ${inClass ? '' : `<div class="mission-result-summary"><strong>Bab II · Sungai dan Pesisir</strong><button type="button" id="estuary-next" class="secondary">${estuaryComplete(coastProgress,nextCoast)?'Tinjau bab':'Mainkan'} ${nextCoast}</button></div>`}
     ${inClass ? '' : `<div class="mission-result-summary"><strong>Bab III · Bengkel dan Geopark</strong><button type="button" id="ridge-next" class="secondary">${ridgeComplete(ridgeProgress,nextRidge)?'Tinjau bab':'Mainkan'} ${nextRidge}</button></div>`}
     ${inClass ? '' : `<div class="mission-result-summary"><strong>Bab IV · Antariksa dan Kota</strong><button type="button" id="orbit-next" class="secondary">${orbitComplete(orbitProgress,nextOrbit)?'Tinjau bab':'Mainkan'} ${nextOrbit}</button></div>`}
+    ${inClass ? '' : '<button type="button" class="secondary" data-instrument="cellScope">Galeri alat 3D</button>'}
     <label>Cari misi<input id="mission-search" type="search" placeholder="Contoh: M12 atau pemisahan"></label>
     <div class="mission-center-filters">
       <div><label for="mission-kind">Jenis</label><select id="mission-kind"><option value="">Semua</option></select></div>

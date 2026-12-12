@@ -44,6 +44,10 @@ test('M08 observes both slides, matches model parts and finishes from the packag
   await tap(page,'cell-read');
 
   await go(page,'cellScope','Mikroskop Laboratorium');
+  await page.locator('[data-instrument=cellScope]').tap();
+  await expect(page.locator('#instrument-gallery select')).toHaveValue('cellScope');
+  await page.getByLabel('Tutup galeri').tap();
+  await expect(el(page,'panel-title')).toHaveText('Mikroskop Laboratorium');
   const scope=el(page,'cell-preview');
   expect((await scope.getByRole('img',{name:/Citra preparat simulasi/}).boundingBox())?.height).toBeGreaterThan(120);
   await expect(scope).toContainText('400 µm');
