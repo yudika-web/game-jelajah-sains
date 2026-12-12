@@ -137,6 +137,15 @@ function openGallery(world:World,panel:HTMLDialogElement,initial:Instrument){
     world.refreshView();
   }
   close.onclick=finish;
+  // A browser can swallow the click immediately after a fast flick. Consume only
+  // a single tap ending inside the button so it cannot activate the panel below.
+  close.addEventListener('touchend',event=>{
+    if(event.touches.length || event.changedTouches.length!==1 || !event.cancelable)return;
+    const point=event.changedTouches[0];
+    if(document.elementFromPoint(point.clientX,point.clientY)!==close)return;
+    event.preventDefault();
+    finish();
+  },{passive:false});
   dialog.oncancel=e=>{e.preventDefault();finish();};
   panel.addEventListener('close',finish);
   choose(initial);dialog.showModal();close.focus();
