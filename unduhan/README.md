@@ -1,5 +1,7 @@
 # Paket siap main Windows
 
+**Tahap 27** menghadirkan Bab IV Antariksa dan Kota. Di HP, ketuk **Misi** di kiri atas untuk melihat langkah aktif. Pilih **Pusat Misi** lalu **Mainkan A10** untuk menuju stasiun. [Mainkan di browser HP](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Tahap 27](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-27/unduhan/Jelajah-Sains-Tahap-27-Windows.zip)
+
 **Tahap 26** menambahkan Bab III Bengkel dan Geopark, lift tebing, dan kendali sentuh yang disesuaikan untuk HP. Pilih Mainkan A07 di Pusat Misi atau langsung cari Golem Resonansi. [Mainkan di browser HP](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Tahap 26](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-26/unduhan/Jelajah-Sains-Tahap-26-Windows.zip)
 
 **Tahap 25** menambahkan Bab II Sungai dan Pesisir. Buka Pusat Misi untuk mengawal kapal, memindai alur dengan ROV, dan menghadapi Kepiting Derek. Ekstrak ZIP, buka folder JS, lalu jalankan peluncur Windows dengan Node.js 22.12 atau lebih baru. [Unduh ZIP Tahap 25](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-25/unduhan/Jelajah-Sains-Tahap-25-Windows.zip)
