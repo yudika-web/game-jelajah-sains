@@ -1,3 +1,4 @@
+import { isOrbitId, orbit, orbitComplete, orbitIds, type OrbitId } from './orbit';
 import { isRidgeId, ridge, ridgeComplete, ridgeIds, type RidgeId } from './resonance';
 import { estuary, estuaryComplete, estuaryIds, isEstuaryId, type EstuaryId } from './estuary';
 import { chapterOne, chapterOneIds, chapterComplete, nextChapterOne, type ChapterMission } from './chapterOne';
@@ -20,7 +21,7 @@ const keywords: Partial<Record<MissionId,string>> = {
   'M17-E2':'magnet listrik', 'M17-E3':'energi alternatif', M18:'reaksi kimia', M19:'pewarisan bioteknologi',
   M20:'lingkungan sampah air energi',
 };
-type Entry = { id: MissionId | 'A03' | 'A00' | ChapterMission | EstuaryId | RidgeId; title: string; region: keyof typeof regions; kind: Kind; status: Status };
+type Entry = { id: MissionId | 'A03' | 'A00' | ChapterMission | EstuaryId | RidgeId | OrbitId; title: string; region: keyof typeof regions; kind: Kind; status: Status };
 
 export function openMissionCenter(
   container: HTMLElement,
@@ -32,6 +33,7 @@ export function openMissionCenter(
   chapter: (id:ChapterMission) => void,
   coastChapter: (id:EstuaryId) => void,
   ridgeChapter: (id:RidgeId) => void,
+  orbitChapter: (id:OrbitId) => void,
   launch: (id: MissionId, completed: boolean) => void,
 ) {
   const entries: Entry[] = choices.map(([id, title]) => {
@@ -67,6 +69,12 @@ export function openMissionCenter(
       status:ridgeComplete(ridgeProgress,id)?'done':ridgeProgress?.[id]?'active':'new'});
   }
   const nextRidge=ridgeIds.find(id=>!ridgeComplete(ridgeProgress,id))??'A09';
+  const orbitProgress=game.expedition.orbit;
+  if(!inClass) for(const id of orbitIds) {
+    entries.push({id,title:orbit[id].title,region:orbit[id].region,kind:'story',
+      status:orbitComplete(orbitProgress,id)?'done':orbitProgress?.[id]?'active':'new'});
+  }
+  const nextOrbit=orbitIds.find(id=>!orbitComplete(orbitProgress,id))??'A12';
   entries.sort((a,b)=>a.id.localeCompare(b.id));
   const nextCoast=estuaryIds.find(id=>!estuaryComplete(coastProgress,id))??'A06';
   const next=nextChapterOne(game.expedition.chapterOne);
@@ -75,6 +83,7 @@ export function openMissionCenter(
     ${inClass ? '' : `<div class="mission-result-summary"><strong>Bab I · Suar Rimba</strong><button type="button" id="chapter-next" class="secondary">${game.expedition.canopy?.campaign?.step==='complete' && next==='A03'?'Tinjau':'Mainkan'} ${next}</button></div>`}
     ${inClass ? '' : `<div class="mission-result-summary"><strong>Bab II · Sungai dan Pesisir</strong><button type="button" id="estuary-next" class="secondary">${estuaryComplete(coastProgress,nextCoast)?'Tinjau bab':'Mainkan'} ${nextCoast}</button></div>`}
     ${inClass ? '' : `<div class="mission-result-summary"><strong>Bab III · Bengkel dan Geopark</strong><button type="button" id="ridge-next" class="secondary">${ridgeComplete(ridgeProgress,nextRidge)?'Tinjau bab':'Mainkan'} ${nextRidge}</button></div>`}
+    ${inClass ? '' : `<div class="mission-result-summary"><strong>Bab IV · Antariksa dan Kota</strong><button type="button" id="orbit-next" class="secondary">${orbitComplete(orbitProgress,nextOrbit)?'Tinjau bab':'Mainkan'} ${nextOrbit}</button></div>`}
     <label>Cari misi<input id="mission-search" type="search" placeholder="Contoh: M12 atau pemisahan"></label>
     <div class="mission-center-filters">
       <div><label for="mission-kind">Jenis</label><select id="mission-kind"><option value="">Semua</option></select></div>
@@ -92,6 +101,8 @@ export function openMissionCenter(
   if(coastButton) coastButton.onclick=()=>coastChapter(nextCoast);
   const ridgeButton=container.querySelector<HTMLButtonElement>('#ridge-next');
   if(ridgeButton) ridgeButton.onclick=()=>ridgeChapter(nextRidge);
+  const orbitButton=container.querySelector<HTMLButtonElement>('#orbit-next');
+  if(orbitButton) orbitButton.onclick=()=>orbitChapter(nextOrbit);
   const query = container.querySelector<HTMLInputElement>('#mission-search')!;
   const kind = container.querySelector<HTMLSelectElement>('#mission-kind')!;
   const region = container.querySelector<HTMLSelectElement>('#mission-region')!;
@@ -106,7 +117,7 @@ export function openMissionCenter(
   function render() {
     const terms = query.value.toLocaleLowerCase('id-ID').trim().split(/\s+/);
     const matches = entries.filter(entry => {
-      const haystack = `${entry.id} ${entry.title} ${regions[entry.region].name} ${entry.id === 'A00' ? 'drone patroli sulur pelontar perisai pulsa' : entry.id === 'A03' ? 'boss penjaga kanopi jembatan pak damar' : entry.id==='A01' || entry.id==='A02' ? chapterOne[entry.id].keywords : isEstuaryId(entry.id) ? estuary[entry.id].keywords : isRidgeId(entry.id) ? ridge[entry.id].keywords : keywords[entry.id] ?? ''}`.toLocaleLowerCase('id-ID');
+      const haystack = `${entry.id} ${entry.title} ${regions[entry.region].name} ${entry.id === 'A00' ? 'drone patroli sulur pelontar perisai pulsa' : entry.id === 'A03' ? 'boss penjaga kanopi jembatan pak damar' : entry.id==='A01' || entry.id==='A02' ? chapterOne[entry.id].keywords : isEstuaryId(entry.id) ? estuary[entry.id].keywords : isRidgeId(entry.id) ? ridge[entry.id].keywords : isOrbitId(entry.id) ? orbit[entry.id].keywords : keywords[entry.id] ?? ''}`.toLocaleLowerCase('id-ID');
       return (!kind.value || entry.kind === kind.value) && (!region.value || entry.region === region.value)
         && (!status.value || entry.status === status.value) && terms.every(term => haystack.includes(term));
     });
@@ -128,7 +139,7 @@ export function openMissionCenter(
         button.className = 'secondary';
         button.textContent = id === 'A00' && entry.status === 'done' ? 'Latih ulang' : inClass ? 'Pilih' : entry.status === 'active' ? 'Lanjutkan' : entry.status === 'done' ? 'Tinjau' : 'Mulai di pos';
         button.setAttribute('aria-label', `${button.textContent} ${id}`);
-        button.onclick = id === 'A00' ? train : id === 'A03' ? canopy : id==='A01' || id==='A02' ? () => chapter(id) : isEstuaryId(id) ? () => coastChapter(id) : isRidgeId(id) ? () => ridgeChapter(id) : () => launch(id, entry.status === 'done');
+        button.onclick = id === 'A00' ? train : id === 'A03' ? canopy : id==='A01' || id==='A02' ? () => chapter(id) : isEstuaryId(id) ? () => coastChapter(id) : isRidgeId(id) ? () => ridgeChapter(id) : isOrbitId(id) ? () => orbitChapter(id) : () => launch(id, entry.status === 'done');
         row.append(button);
       }
       return row;

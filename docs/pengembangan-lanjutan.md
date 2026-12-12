@@ -16,10 +16,8 @@ Usulan berikut dapat dipilih sesudah uji kelas. Urutan mempertimbangkan dampak k
 
 Guru dapat memakai lembar audit Tahap 20 untuk memilih kegiatan pilot dan memberi catatan per misi. [Matriks dan bukti](https://github.com/yudika-web/game-jelajah-sains/blob/tahap-20/docs/tahap-20.md)
 
-## Kelanjutan ekspedisi setelah Bab III
+## Evaluasi setelah Bab IV
 
-| Tahap | Bab | Perubahan dunia yang dituju |
-| --- | --- | --- |
-| 27 | Antariksa dan Kota | Tiga misi untuk mengelola energi saat orbit memasuki bayangan, menjelajah dengan EVA, dan menghadapi Orbita-0. Kota menampilkan status suar dari wilayah yang telah dipulihkan. |
-
-Sebelum menetapkan tingkat kesulitan bab berikutnya, uji keterbacaan peringatan Golem Resonansi dan pemilihan pijakan bersama pemain baru di laptop, HP, dan IFP sekolah.
+- Uji tombol Misi, panduan otomatis dan perpindahan orientasi saat bermain di HP Android serta Safari iPhone. Ukur keterbacaan halaman misi saat ukuran teks sistem diperbesar.
+- Catat keberhasilan pemain baru saat berpindah pengait EVA, membagi daya selama fase bayangan, dan memulihkan Orbita-0. Bandingkan waktu reaksi standar dengan opsi durasi lebih panjang.
+- Uji pemulihan empat suar dari cadangan lintas perangkat dan perpindahan antara sesi kelas dan profil petualangan.

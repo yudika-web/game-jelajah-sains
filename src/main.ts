@@ -1,3 +1,5 @@
+import {mergeOrbit,orbit,orbitComplete,type OrbitId} from './game/orbit';
+import {mountOrbit} from './game/orbitUI';
 import {mergeRidge,ridge,ridgeComplete,type RidgeId} from './game/resonance';
 import {mountRidge} from './game/resonanceUI';
 import {estuary, estuaryComplete, mergeEstuary, type EstuaryId} from './game/estuary';
@@ -178,6 +180,7 @@ app.innerHTML = `
     <div class="top-right"><button class="class-top-button" id="class-mode" type="button">Kelas</button><button id="coin-wallet" aria-label="Dompet koin" disabled><span class="coin-symbol" aria-hidden="true">◉</span><span id="coin-balance">—</span></button><button class="icon-button" id="settings" aria-label="Pengaturan">${icon('gear')}</button></div>
   </header>
   <main class="hud" hidden>
+    <button type="button" id="phone-missions" aria-haspopup="dialog" aria-controls="panel" aria-expanded="false">${icon('book')} Misi</button>
     <aside class="mission-card compact">
       <div class="eyebrow"><span class="mission-tag">M01</span> MISI PENYELIDIKAN <button id="toggle-mission" aria-label="Buka rincian misi" aria-expanded="false">+</button></div>
       <label class="mission-picker">Misi aktif<select id="active-mission"><option value="M20">M20 · ${restorationTitle}</option><option value="M19">M19 · ${seedsTitle}</option><option value="M18">M18 · ${corrosionTitle}</option><option value="M15">M15 · ${bodyControlTitle}</option><option value="M12">M12 · ${separationTitle}</option><option value="M11">M11 · ${lighthouseTitle}</option><option value="M10">M10 · ${liftTitle}</option><option value="M09">M09 · ${healthTitle}</option><option value="M08">M08 · ${cellTitle}</option><option value="M06">M06 · ${forestFoodTitle}</option><option value="M05">M05 · ${albumTitle}</option><option value="M04">M04 · Kiriman ke Dermaga</option><option value="M03">M03 · Rumah Semai Terlalu Panas</option><option value="M02">M02 · Persediaan Es Pasar</option><option value="M07">M07 · Catatan dari Observatorium</option><option value="M13">M13 · Pesan dari Geopark</option><option value="M01">M01 · Detektif Air Kota</option><option value="M14">M14 · Kebun Percobaan</option><option value="W03-LOG01">W03 · Bantu Pos Rimba</option><option value="S13">S13 · Catatan Ikan Dua Titik</option><option value="S14">S14 · Terapung atau Tenggelam?</option><option value="S15">S15 · Misteri Saluran Irigasi</option><option value="M17-E1">M17-E1 · Nyalakan Lampu Pos Riset</option><option value="M17-E2">M17-E2 · Derek Elektromagnet</option><option value="M16-E4">M16-E4 · Ponton Pengangkut Peralatan</option><option value="M16-E3">M16-E3 · Pijakan Aman Pos Rimba</option><option value="M16-E2">M16-E2 · Lift Hidraulik Pos Riset</option><option value="M16-E1">M16-E1 · Ekspedisi Tekanan Bawah Air</option><option value="S16">S16 · Jaring Kehidupan Pesisir</option><option value="M17-E3">M17-E3 · Energi untuk Pos Riset</option>${sideLessonGroups.map(group => `<optgroup label="${group.label}">${group.ids.map(id => `<option value="${id}">${id} · ${sideLessons[id].title}</option>`).join('')}</optgroup>`).join('')}</select></label>
@@ -612,6 +615,16 @@ function openWorldPlace(id: PlaceId) {
   if(id==='observatory'||id==='spaceReturn'){
     world.beginInteraction(id,'read');
     openPanel(id==='observatory'?'Observatorium Kota · pengantar simulasi':'Terminal kembali ke Kota',`<p>${id==='observatory'?'Masuk area persiapan, berjalan ke kendaraan dan naik melalui pintu. Perjalanan dipersingkat sebagai simulasi ekspedisi pendidikan.':'Naik kendaraan di dok untuk kembali ke Kota. Seluruh checkpoint tetap tersimpan.'}</p><button class="primary" id="enter-region">${id==='observatory'?'Masuk Simulasi Antariksa':'Naik kendaraan kembali'}</button>`,'W01 ↔ W08 · SIMULASI');
+    if(!classroom) {
+      const mission=id==='observatory'?'A10':'A11';
+      const offer=document.createElement('button');offer.type='button';offer.className='secondary';
+      offer.textContent=mission+' · '+orbit[mission].title;offer.onclick=()=>showOrbit(mission);
+      $('panel-content').append(offer);
+      if(id==='observatory') {
+        const mapButton=document.createElement('button');mapButton.type='button';mapButton.className='secondary';
+        mapButton.textContent='Peta suar';mapButton.onclick=showBeacons;$('panel-content').append(mapButton);
+      }
+    }
     let requested=false;
     $('enter-region').onclick=async()=>{if(requested)return;requested=true;if(id==='observatory'){await changeRegion('space');if(world?.region==='space')world.beginPreparation();}else await expeditionUI.action('board');};return;
   }
@@ -1667,6 +1680,7 @@ function startPlaying() {
   document.querySelector<HTMLElement>('.hud')!.hidden = false;
   if ($<HTMLInputElement>('fullscreen').checked) void fullscreen();
   walletUI.started();
+  if(world.mode==='hp' && !classroom) return;
   toast(progress.accepted || garden.accepted ? 'Selamat kembali! Buka Jurnal untuk melihat bukti yang tersimpan.' : 'Selamat datang! Temui Bu Nara atau pilih langkah pertama pada kartu misi.');
 }
 async function launchCatalogMission(id: MissionId, completed: boolean) {
@@ -1717,6 +1731,7 @@ async function launchCatalogMission(id: MissionId, completed: boolean) {
     updateMission();
     if (!wasStarted) startPlaying();
     if (completed) missionJournal();
+    else if(world.mode==='hp') toast('Ketuk Misi untuk melihat langkah berikutnya.');
     else toast(resume ? 'Progres dipulihkan. Ikuti langkah aktif pada kartu misi.' : 'Tiba di pos misi. Pilih langkah aktif untuk memulai.');
   } finally {
     travelling = false;
@@ -1731,7 +1746,7 @@ function showMissionCenter() {
   openPanel('Pusat Misi','','JELAJAH SAINS');
   panel.classList.remove('character-interaction');
   panel.classList.add('mission-center-dialog');
-  openMissionCenter($('panel-content'),choices,currentGame(),!!classroom, showArena, showCanopy, showChapterMission, showEstuary, showRidge, (id, completed) => void launchCatalogMission(id, completed));
+  openMissionCenter($('panel-content'),choices,currentGame(),!!classroom, showArena, showCanopy, showChapterMission, showEstuary, showRidge, showOrbit, (id, completed) => void launchCatalogMission(id, completed));
 }
 async function enterCanopyWorld() {
   if (!world || storageBlocked || classroom || travelling) return false;
@@ -1793,6 +1808,56 @@ function showChapterMission(id:ChapterMission) {
       persist();await saveChain;return !storageBlocked;
     },
   });
+}
+function showOrbit(id:OrbitId) {
+  if(classroom||storageBlocked||importBusy||travelling||!world) return;
+  openPanel(orbit[id].title,'',id+' · BAB IV');
+  panel.classList.remove('character-interaction');panel.classList.add('arena-dialog');
+  world.arenaOpen=true;
+  disposeArena=mountOrbit($('panel-content'),id,{
+    index:expedition.orbit?.[id]??0,slow:phoneScreen||preferences.reducedMotion,reduced:preferences.reducedMotion,
+    leave:showMissionCenter,cue:ok=>fieldAudio.cue(preferences.effects,!ok),
+    next:()=>id==='A12'?void returnToBeacons():showOrbit(id==='A10'?'A11':'A12'),
+    save:async step=>{
+      if(classroom||storageBlocked||importBusy) return false;
+      expedition={...expedition,orbit:mergeOrbit(expedition.orbit,{[id]:step})};
+      persist();await saveChain;
+      return !storageBlocked;
+    },
+  });
+}
+async function returnToBeacons() {
+  if(!world||storageBlocked||classroom||travelling||importBusy||!orbitComplete(expedition.orbit,'A12')) return;
+  if(world.cargo.aboard||world.boat.aboard||world.dive.equipped||world.rov.active||
+     world.swimming||world.expedition.controlledPose||world.pushing) {
+    $('panel-content').querySelector('output')!.textContent='Kembali ke darat atau masuk ke stasiun dahulu untuk menuju Kota.';
+    return;
+  }
+  if(!started) startPlaying();
+  setFieldMode(false);
+  if(world.region!=='town') await changeRegion('town');
+  if(storageBlocked||world.region!=='town'||classroom||travelling) return;
+  const observatory=world.places.find(place=>place.id==='observatory')!;
+  world.stop();world.position.set(observatory.x,0,observatory.z+world.approach('observatory'));
+  world.resetCamera();showBeacons();
+}
+function showBeacons() {
+  if(!world||world.region!=='town'||classroom||storageBlocked||travelling) return;
+  const sites=[
+    {name:'Rimba',region:'rimba',active:expedition.canopy?.campaign?.step==='complete',reward:'Jembatan Kanopi',open:()=>showCanopy()},
+    {name:'Sungai dan Pesisir',region:'coast',active:estuaryComplete(expedition.estuary,'A06'),reward:'Feri warga',open:()=>showEstuary('A06')},
+    {name:'Bengkel dan Geopark',region:'geopark',active:ridgeComplete(expedition.ridge,'A09'),reward:'Lift tebing',open:()=>showRidge('A09')},
+    {name:'Antariksa dan Kota',region:'space',active:orbitComplete(expedition.orbit,'A12'),reward:'Kendali lokal',open:()=>showOrbit('A12')},
+  ];
+  const total=sites.filter(site=>site.active).length;
+  openPanel('Peta suar',`<p>${total} dari 4 suar aktif. Pilih wilayah untuk membuka misi pemulihannya.</p>
+    <div class="beacon-map">${sites.map(site=>`<button type="button" class="${site.active?'lit':''}">
+      <img src="./atlas/${site.region}.webp" alt=""><strong>${site.name}</strong>
+      <span>${site.active?'Aktif':'Belum aktif'} · ${site.reward}</span></button>`).join('')}</div>
+    <button class="secondary" id="beacon-center">Ke Pusat Misi</button>`,'OBSERVATORIUM KOTA');
+  panel.classList.remove('character-interaction');
+  $('panel-content').querySelectorAll<HTMLButtonElement>('.beacon-map button').forEach((button,i)=>button.onclick=sites[i].open);
+  $('beacon-center').onclick=showMissionCenter;
 }
 function showRidge(id:RidgeId) {
   if(classroom||storageBlocked||importBusy||travelling||!world) return;
@@ -1934,6 +1999,22 @@ function showArena() {
     },
   });
 }
+const phoneMissions=$('phone-missions');
+const missionCard=document.querySelector<HTMLElement>('.mission-card')!;
+phoneMissions.onclick=()=>{
+  if(!started||!world||travelling||panel.open||classPaused()||classBusy||fieldMode) return;
+  openPanel('Info misi','','PENJELAJAH');
+  panel.classList.remove('character-interaction');
+  panel.classList.add('mission-popup');
+  phoneMissions.setAttribute('aria-expanded','true');
+  // Move the live controls so the picker, progress and navigation always share one state.
+  $('panel-content').append(missionCard);
+  disposeArena=()=>{
+    phoneMissions.after(missionCard);
+    phoneMissions.setAttribute('aria-expanded','false');
+    panel.classList.remove('mission-popup');
+  };
+};
 $('mission-center').onclick = $('welcome-missions').onclick = showMissionCenter;
 
 $('start').onclick = () => { if (!travelling) startPlaying(); };

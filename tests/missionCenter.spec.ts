@@ -10,7 +10,7 @@ test('windowed laptop can find, start and resume a mission from the catalog', as
   const openWelcome = page.locator('#welcome-missions');
   await openWelcome.click();
   await expect(dialog).toBeVisible();
-  await expect(page.locator('#mission-results li')).toHaveCount(60);
+  await expect(page.locator('#mission-results li')).toHaveCount(63);
   await search.fill('tidak-ada-misi');
   await expect(page.locator('#mission-result-count')).toHaveText('Tidak ada misi yang cocok.');
   await page.getByRole('button', { name: 'Hapus filter' }).click();

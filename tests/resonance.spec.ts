@@ -68,8 +68,10 @@ test('small landscape phone has a fully tappable mission shortcut and joystick',
   await page.setViewportSize({width:568,height:320});
   await page.goto('/');await expect(page.locator('#world')).toHaveAttribute('data-ready','true');
   await page.locator('#start').tap();
-  for(const selector of ['#mission-center','#field-enter','#joystick','#map','#interact'])
+  for(const selector of ['#phone-missions','#joystick','#map','#interact'])
     await expect(page.locator(selector)).toBeInViewport({ratio:1});
+  await expect(page.locator('.mission-card')).toBeHidden();
+  await page.locator('#phone-missions').tap();
   await page.locator('#mission-center').tap();
   await fits(page);await tap(page,'Mainkan A07');await fits(page);
 });

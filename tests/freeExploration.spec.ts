@@ -61,6 +61,7 @@ test('phone portrait and landscape, keyboard, reduced motion, silent play and ca
   test.setTimeout(90000);await page.setViewportSize({width:390,height:844});await page.emulateMedia({reducedMotion:'reduce'});await start(page,'hp');
   await page.locator('#settings').click();await expect(page.locator('#reduced-motion')).toBeChecked();
   await page.locator('#effects-on').uncheck();await page.locator('#music-on').check();await page.locator('#music-on').uncheck();await page.locator('#close-panel').click();
+  await page.locator('#phone-missions').click();
   await page.locator('#field-enter').focus();await page.keyboard.press('Enter');await expect(page.locator('#panel-title')).toHaveText('Atlas penjelajah');
   await page.locator('[data-field-region=coast]').focus();await page.keyboard.press('Enter');await expect(page.locator('.field-route')).toContainText('Sungai');
   for(const [width,height] of [[390,844],[844,390]]){

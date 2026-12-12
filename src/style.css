@@ -973,17 +973,6 @@ body[data-mode='ifp'] .m15-option { font-size: 1.06rem; }
   .welcome-card .mode-label,.welcome-card select,.welcome-card #start,.welcome-card #welcome-missions,.welcome-card #welcome-class {grid-column:2;width:100%;margin:3px 0;min-height:0}
   .welcome-card #start,.welcome-card #welcome-class,.welcome-card #welcome-missions,.welcome-card select {min-height:44px;padding:6px 10px}
   .welcome-card .check-label {grid-column:1;grid-row:5}
-  body[data-mode=hp] .hud .mission-card {width:255px;max-height:calc(100dvh - 194px)}
-  body[data-mode=hp] .hud .mission-card.compact .mission-picker {margin-top:0;font-size:0;gap:0}
-  body[data-mode=hp] .hud .mission-card.compact h1 {display:none}
-  body[data-mode=hp] .hud .mission-card.compact .eyebrow {float:right;gap:0;font-size:0;letter-spacing:0}
-  body[data-mode=hp] .hud .mission-card.compact .mission-tag {display:none}
-  body[data-mode=hp] .hud .mission-card.compact .mission-picker {margin-right:44px}
-  body[data-mode=hp] .hud .mission-card.compact #field-enter svg {display:none}
-  body[data-mode=hp] .hud .mission-card.compact #mission-center,
-  body[data-mode=hp] .hud .mission-card.compact #field-enter {margin:4px 0 0;width:48%;justify-content:center}
-  body[data-mode=hp] .hud .mission-card .mission-picker select {min-width:0}
-  body[data-mode=hp] .hud .mission-card .mission-picker {grid-template-columns:minmax(0,1fr)}
   body[data-mode=hp] .hud .joystick {width:102px;height:102px;bottom:14px}
   body[data-mode=hp] .hud .run-toggle {top:72px;right:max(12px,env(safe-area-inset-right));left:auto;bottom:auto}
   body[data-mode=hp] .hud .action-area {bottom:14px}
@@ -993,4 +982,40 @@ body[data-mode='ifp'] .m15-option { font-size: 1.06rem; }
   .estuary {grid-template-columns:minmax(0,1fr) minmax(245px,1fr);gap:8px}
   .estuary-field {min-height:175px;height:calc(100dvh - 102px)}
   .estuary-actions button {padding:6px;font-size:13px}
+}
+
+
+#phone-missions {display:none}
+body[data-mode=hp] .hud > .mission-card {display:none}
+body[data-mode=hp]:not(.field-mode,.dive-mode,.space-special,.operating-rov,.cargo-driving,.aboard-boat,.swimming,.buoyancy-testing,.sampling-active,.fishing-active) #phone-missions {
+  position:absolute;top:max(73px,calc(env(safe-area-inset-top) + 64px));left:max(12px,env(safe-area-inset-left));
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:0 15px;
+  border:1px solid #f4efd7;border-radius:14px;background:#215447;color:#fffdf1;
+  box-shadow:0 3px 12px #19342a3d;font-weight:700;touch-action:manipulation
+}
+#phone-missions svg {width:20px;height:20px}
+body[data-mode=hp][data-play-mode=classroom] .class-status {left:118px;right:10px;transform:none;width:auto;max-width:none;top:74px}
+#panel.mission-popup {width:min(470px,calc(100vw - 18px));overscroll-behavior:contain}
+#panel.mission-popup .mission-card {
+  position:static;width:auto;max-height:none;margin:0;padding:0 4px;box-shadow:none;
+  border:0;background:transparent;overflow:visible;backdrop-filter:none
+}
+#panel.mission-popup .mission-card h1 {display:block;font-size:21px;margin:12px 0 6px}
+#panel.mission-popup .mission-card .eyebrow,#panel.mission-popup .mission-intro {display:none}
+#panel.mission-popup .mission-picker {font-size:13px;gap:4px;margin-top:0;grid-template-columns:minmax(0,1fr)}
+#panel.mission-popup select {font-size:16px;min-height:46px;min-width:0}
+#panel.mission-popup .field-enter {min-height:46px;padding:8px 10px;font-size:14px;vertical-align:middle}
+#panel.mission-popup #mission-steps button,#panel.mission-popup .mission-details {min-height:48px;font-size:14px}
+#panel.mission-popup #mission-steps strong {font-size:15px}
+#panel.mission-popup #mission-steps small {font-size:13px;color:#465d4b}
+#panel.mission-popup .step-number {font-size:12px}
+#panel.mission-popup .progress-caption {font-size:13px;color:#455947}
+#panel.mission-popup .progress-caption > :last-child {color:#865b1b}
+@media (max-height:520px) and (orientation:landscape) {
+  #panel.mission-popup .mission-card h1 {display:none}
+  #panel.mission-popup .progress-track {margin-top:8px}
+  body[data-mode=hp][data-play-mode=classroom] .class-status {right:136px}
+}
+@media (min-width:701px) and (min-height:501px) {
+  body[data-mode=hp] .hud #phone-missions {top:110px}
 }
