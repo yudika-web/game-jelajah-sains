@@ -1,15 +1,15 @@
 import * as THREE from 'three';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {finishScenery} from './staticScenery';
 import {environmentMaterial} from './environmentStyle';
 import type {PlaceId} from '../data/content';
-/** Static regional geometry merges by material. Live props share resources owned by this region only. */
+/** Static regional geometry shares a packed vertex-color material. Live props share resources owned by this region only. */
 export class EnvironmentKit {
  readonly root=new THREE.Group();readonly optional=new THREE.Group();
  readonly cube=new THREE.BoxGeometry(1,1,1);
  private mats=new Map<string,THREE.MeshLambertMaterial>();private batches=new Map<string,THREE.BufferGeometry[]>();
  constructor(parent:THREE.Object3D){this.root.name='regional-environment';parent.add(this.root);this.optional.name='optional-environment';this.root.add(this.optional);this.root.userData.ownedGeometries=[this.cube];}
  mat(color:string){let m=this.mats.get(color);if(!m){m=environmentMaterial(color);this.mats.set(color,m);}return m;}
- shape(g:THREE.BufferGeometry,c:string,x:number,y:number,z:number,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){if(g.index){const flat=g.toNonIndexed();g.dispose();g=flat;}g.scale(sx,sy,sz);g.rotateX(rx);g.rotateY(ry);g.rotateZ(rz);g.translate(x,y,z);const bucket=this.batches.get(c)??[];bucket.push(g);this.batches.set(c,bucket);}
+ shape(g:THREE.BufferGeometry,c:string,x:number,y:number,z:number,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){g.scale(sx,sy,sz);g.rotateX(rx);g.rotateY(ry);g.rotateZ(rz);g.translate(x,y,z);const bucket=this.batches.get(c)??[];bucket.push(g);this.batches.set(c,bucket);}
  box(w:number,h:number,d:number,c:string,x:number,y:number,z:number,rx=0,ry=0,rz=0){this.shape(new THREE.BoxGeometry(w,h,d),c,x,y,z,1,1,1,rx,ry,rz);}
  cylinder(r:number,h:number,c:string,x:number,y:number,z:number,rx=0,rz=0){this.shape(new THREE.CylinderGeometry(r*.82,r,h,10),c,x,y,z,1,1,1,rx,0,rz);}
  rock(x:number,y:number,z:number,sx:number,sy:number,sz:number,c:string,seed=0){this.shape(new THREE.IcosahedronGeometry(1,0),c,x,y,z,sx,sy,sz,.1*seed,.37*seed,.08*seed);}
@@ -46,21 +46,6 @@ export class EnvironmentKit {
   if(typeof document==='undefined')return;
   const canvas=document.createElement('canvas');canvas.width=768;canvas.height=96;const ctx=canvas.getContext('2d')!;ctx.fillStyle='#e9d7ac';ctx.fillRect(0,0,768,96);ctx.fillStyle='#335c50';ctx.font='bold 34px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,384,48,740);const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(width-.04,.30),new THREE.MeshBasicMaterial({map}));m.position.set(x,y,z+.056);this.root.add(m);
  }
- finishTinted(){
-  const pieces:THREE.BufferGeometry[]=[];
-  for(const [hex,parts] of this.batches){
-   const color=new THREE.Color(hex);
-   for(const part of parts){
-    const array=new Float32Array(part.getAttribute('position').count*3);
-    for(let i=0;i<array.length;i+=3){array[i]=color.r;array[i+1]=color.g;array[i+2]=color.b;}
-    part.setAttribute('color',new THREE.BufferAttribute(array,3));pieces.push(part);
-   }
-  }
-  if(pieces.length){
-   const mesh=new THREE.Mesh(mergeGeometries(pieces),new THREE.MeshLambertMaterial({vertexColors:true}));
-   mesh.name='environment-batch';this.root.add(mesh);pieces.forEach(p=>p.dispose());
-  }
-  this.batches.clear();
- }
- finish(){for(const[c,parts]of this.batches){const m=new THREE.Mesh(mergeGeometries(parts),this.mat(c));m.name='environment-batch';this.root.add(m);parts.forEach(g=>g.dispose());}this.batches.clear();}
+ finishTinted(){this.finish();}
+ finish(){finishScenery(this.root,this.batches,'environment-batch');}
 }

@@ -21,3 +21,21 @@ Guru dapat memakai lembar audit Tahap 20 untuk memilih kegiatan pilot dan member
 - Uji tombol Misi, panduan otomatis dan perpindahan orientasi saat bermain di HP Android serta Safari iPhone. Ukur keterbacaan halaman misi saat ukuran teks sistem diperbesar.
 - Catat keberhasilan pemain baru saat berpindah pengait EVA, membagi daya selama fase bayangan, dan memulihkan Orbita-0. Bandingkan waktu reaksi standar dengan opsi durasi lebih panjang.
 - Uji pemulihan empat suar dari cadangan lintas perangkat dan perpindahan antara sesi kelas dan profil petualangan.
+
+## Tahap 28 · Performa HP
+
+Pada HP dengan layar sentuh kecil, **Grafis ringan** aktif saat pertama kali bermain. Game menyesuaikan resolusi dunia 3D dengan waktu penggambaran. Teks panel dan ukuran tombol tetap mengikuti layar. Panel Misi dan Pusat Misi menghentikan penggambaran dunia di belakangnya saat tampilan stabil. Panel eksperimen tetap dapat menjalankan simulasi.
+
+Pilih **Pengaturan → Hemat baterai** untuk membatasi penggambaran dunia hingga 30 FPS saat menjelajah. Opsi ini awalnya mati. Pengaturan grafis dan baterai tersimpan di browser secara terpisah dari progres misi.
+
+### Urutan pengembangan yang diusulkan
+
+| Tahap | Fokus |
+| --- | --- |
+| 29 | Lingkungan dan detail objek 3D dengan anggaran memori HP |
+| 30 | Animasi karakter, NPC, dan interaksi |
+| 31 | Cuaca serta siklus siang dan malam |
+| 32 | Perilaku musuh dan pertarungan di dunia terbuka |
+| 33 | Level, kemampuan, perlengkapan, dan pembuatan barang |
+| 34 | Dungeon, boss besar, dan misi rahasia |
+| 35 | Penyempurnaan antarmuka, pengujian lintas perangkat, dan rilis |

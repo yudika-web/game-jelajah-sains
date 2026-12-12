@@ -9,7 +9,7 @@ import type {RegionId} from '../game/gameState';
 /** Decoration has no mission callbacks, inventory, reward or storage reference. */
 export function buildRegionalEnvironment(parent:THREE.Object3D,region:RegionId){
  const k=new EnvironmentKit(parent),sway:THREE.Object3D[]=[];
- const groves=region==='space'?null:buildHinterland(k.root,region);
+ const showGroves=region==='space'?null:buildHinterland(k.root,region);
  if(region==='garden'){
   for(const [z,d]of [[-9,3],[-13,2]]){
    k.box(5,.24,d,'#936844',9,.16,z);k.box(4.75,.06,d-.24,'#684c34',9,.31,z);
@@ -87,7 +87,7 @@ export function buildRegionalEnvironment(parent:THREE.Object3D,region:RegionId){
  if(station){actor=createCharacter(station.kind);actor.root.name=`ambient-${region}`;actor.root.position.set(station.x,0,station.z);actor.root.rotation.y=station.yaw;actor.root.userData.decorative=true;k.root.add(actor.root);animator=new CharacterAnimator(actor,.9);animator.setPose(station.pose);animator.update(.2,0,true);if(region==='river')actor.tools.rod.visible=true;}
  let time=0;let cycle=-1;
  return {root:k.root,actor,fieldDisplay:buildFieldDisplay(k.root,region),frame(dt:number,active:boolean,reduced:boolean,low:boolean,player:THREE.Vector3){
-   k.optional.visible=!low;if(groves)groves.visible=!low;if(actor)actor.root.visible=!low;
+   k.optional.visible=!low;showGroves?.(!low);if(actor)actor.root.visible=!low;
    if(!active||reduced||low)return;
    time+=Math.min(dt,.25);const next=Math.floor(time/3)%2;
    if(animator&&station&&next!==cycle){cycle=next;animator.setPose(next===0?station.pose:'none');}

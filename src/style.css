@@ -1019,3 +1019,10 @@ body[data-mode=hp][data-play-mode=classroom] .class-status {left:118px;right:10p
 @media (min-width:701px) and (min-height:501px) {
   body[data-mode=hp] .hud #phone-missions {top:110px}
 }
+
+/* Avoid sampling and blurring the moving scene beneath fixed controls on phones. */
+body[data-mode=hp] #world[data-quality=low] ~ .hud .dock,
+body[data-mode=hp] #world[data-quality=low] ~ header .location {
+  backdrop-filter:none;
+  background:#fffdf1f7
+}

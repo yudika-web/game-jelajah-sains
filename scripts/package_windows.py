@@ -47,6 +47,8 @@ def package(output):
         'Bab IV: mulai A10 untuk menjelajah luar stasiun, atur energi di A11,\r\n'
         'dan pulihkan Orbita-0 di A12. Lihat Peta suar di Observatorium Kota.\r\n'
         'Pada mode HP, ketuk Misi untuk progres dan panduan. Tutup dengan X.\r\n\r\n'
+        'Di Pengaturan, pilih Grafis ringan untuk mengurangi beban tampilan.\r\n'
+        'Hemat baterai membatasi dunia 3D hingga 30 FPS saat menjelajah.\r\n\r\n'
         'Di Bengkel, pilih M12 atau M18. Di Kebun, pilih M19. Dekati meja lalu pilih\r\n'
         'Lihat detail alat untuk memeriksa gambar. Jalankan uji untuk memperoleh data.\r\n'
         'Catat hasil di Jurnal. Prioritas setelah rilis ada di PENGEMBANGAN.md.\r\n\r\n'

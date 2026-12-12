@@ -52,19 +52,26 @@ export function buildHinterland(root: THREE.Group, region: Exclude<RegionId, 'sp
   land.name='regional-horizon';root.add(land);
 
   // Small groves break up the near ridge and leave a channel open towards the sea.
-  const trees=new EnvironmentKit(root);
-  for(let i=0;i<sections;i+=2){
-    const base=rings[3][i];
-    if(region==='coast'&&base.x>maxX || region==='geopark'&&i%6!==0)continue;
-    for(let k=0;k<3;k++){
-      const x=base.x+(random()-.5)*4,z=base.z+(random()-.5)*4,h=2+random()*4;
-      trees.cylinder(.27,h,'#675f4b',x,base.y+h*.39,z);
-      for(let l=0;l<3;l++)trees.rock(x+(l-1)*.8,base.y+h+l*.29,z+random()*.7,h*.43,h*.32,h*.45,palette[l%2],i+k+l);
+  // A phone in low quality never allocates the distant grove geometry.
+  let grove:THREE.Group|undefined;
+  return (visible:boolean)=>{
+    if(!grove && visible) {
+      const trees=new EnvironmentKit(root);
+      for(let i=0;i<sections;i+=2){
+        const base=rings[3][i];
+        if(region==='coast'&&base.x>maxX || region==='geopark'&&i%6!==0)continue;
+        for(let k=0;k<3;k++){
+          const x=base.x+(random()-.5)*4,z=base.z+(random()-.5)*4,h=2+random()*4;
+          trees.cylinder(.27,h,'#675f4b',x,base.y+h*.39,z);
+          for(let l=0;l<3;l++)trees.rock(x+(l-1)*.8,base.y+h+l*.29,z+random()*.7,h*.43,h*.32,h*.45,palette[l%2],i+k+l);
+        }
+      }
+      trees.finishTinted();
+      trees.root.traverse(n=>{if(n instanceof THREE.Mesh)n.name='horizon-grove';});
+      grove=trees.root;
     }
-  }
-  trees.finishTinted();
-  trees.root.traverse(n=>{if(n instanceof THREE.Mesh)n.name='horizon-grove';});
-  return trees.root;
+    if(grove)grove.visible=visible;
+  };
 }
 
 const surfaces:Record<string,'grass'|'path'|'paving'|'sand'>={};

@@ -24,7 +24,12 @@ export function configureFieldShadows(renderer:THREE.WebGLRenderer,scene:THREE.S
   const enabled=!low&&region!=='space';
   renderer.shadowMap.type=THREE.BasicShadowMap;renderer.shadowMap.enabled=enabled;renderer.shadowMap.autoUpdate=false;
   sun.castShadow=enabled;
-  if(!enabled)return;
+  if(!enabled){
+    sun.shadow.dispose();
+    sun.shadow.map=null;
+    sun.shadow.mapPass=null;
+    return;
+  }
   const range=region==='rimba'?88:region==='workshop'?47:35;
   const x=region==='rimba'?-38:0,z=region==='rimba'?-51:0;
   sun.target.position.set(x,0,z);sun.target.updateMatrixWorld();

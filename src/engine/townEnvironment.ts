@@ -3,7 +3,7 @@ import { healthBench } from '../data/healthContent';
 import { cellLabPlaces, cellWorkbenchOffset } from '../data/cellLab';
 import {buildCosmeticShop} from './cosmeticShopWorld';
 import * as THREE from 'three';
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {finishScenery} from './staticScenery';
 import {createCharacter} from './character';
 import {CharacterAnimator,turnToward} from './characterAnimator';
 import {environmentDimensions} from './characterConfig';
@@ -27,7 +27,7 @@ export function buildTownEnvironment(root:THREE.Group){
  const cube=new THREE.BoxGeometry(1,1,1),sphere=new THREE.IcosahedronGeometry(1,0);
  const materials=new Map<string,THREE.MeshLambertMaterial>(),batches=new Map<string,THREE.BufferGeometry[]>();
  const material=(color:string)=>{let m=materials.get(color);if(!m){m=environmentMaterial(color);materials.set(color,m);}return m;};
- function shape(geo:THREE.BufferGeometry,color:string,x:number,y:number,z:number,rx=0,ry=0,rz=0){if(geo.index){const flat=geo.toNonIndexed();geo.dispose();geo=flat;}geo.rotateX(rx);geo.rotateY(ry);geo.rotateZ(rz);geo.translate(x,y,z);const bucket=batches.get(color)??[];bucket.push(geo);batches.set(color,bucket);}
+ function shape(geo:THREE.BufferGeometry,color:string,x:number,y:number,z:number,rx=0,ry=0,rz=0){geo.rotateX(rx);geo.rotateY(ry);geo.rotateZ(rz);geo.translate(x,y,z);const bucket=batches.get(color)??[];bucket.push(geo);batches.set(color,bucket);}
  const b=(w:number,h:number,d:number,c:string,x:number,y:number,z:number)=>shape(new THREE.BoxGeometry(w,h,d),c,x,y,z);
  const cylinder=(rt:number,rb:number,h:number,c:string,x:number,y:number,z:number,rx=0,rz=0)=>shape(new THREE.CylinderGeometry(rt,rb,h,10),c,x,y,z,rx,0,rz);
  function liveBox(parent:THREE.Object3D,w:number,h:number,d:number,c:string,x:number,y:number,z:number){const mesh=new THREE.Mesh(cube,material(c));mesh.scale.set(w,h,d);mesh.position.set(x,y,z);parent.add(mesh);return mesh;}
@@ -133,7 +133,7 @@ export function buildTownEnvironment(root:THREE.Group){
  const flowers=new THREE.InstancedMesh(sphere,material('#edbe64'),24);flowers.name='town-flowers';const transform=new THREE.Object3D();
  for(let i=0;i<24;i++){const patch=i<12?[-15,-15]:[9,7];transform.position.set(patch[0]-.8+(i%6)*.30,.93,patch[1]+(i%2?-.24:.24));transform.scale.set(.10,.10,.10);transform.updateMatrix();flowers.setMatrixAt(i,transform.matrix);}g.add(flowers);
 
- for(const [color,geometries]of batches){const mesh=new THREE.Mesh(mergeGeometries(geometries),material(color));mesh.name='town-static-batch';g.add(mesh);geometries.forEach(geo=>geo.dispose());}batches.clear();
+ finishScenery(g,batches,'town-static-batch');
  function prop(id:PlaceId,x:number,z:number){const group=new THREE.Group();group.position.set(x,0,z);group.name=`town-prop-${id}`;g.add(group);return group;}
  function table(group:THREE.Group){liveBox(group,1.25,.10,.70,'#b99668',0,.82,0);for(const x of [-.5,.5])liveBox(group,.10,.85,.55,'#548c68',x,.35,0);}
  const wardrobe=prop('wardrobe',-10.5,0);liveBox(wardrobe,1.25,1.65,.60,'#548c68',0,.78,0);liveBox(wardrobe,1.10,1.40,.08,'#fff1d4',0,.84,.34);liveBox(wardrobe,.58,.64,.06,'#397e7c',0,.93,.40);for(const x of [-.36,.36])liveBox(wardrobe,.18,.60,.08,'#397e7c',x,.94,.40);liveBox(wardrobe,.1,.4,.08,'#fff1d4',0,.95,.45);liveBox(wardrobe,.15,.08,.08,'#e2aa4e',.40,.55,.42);sign('LEMARI',-10.5,1.88,.36,1.3);wardrobe.traverse(n=>{n.userData.place='wardrobe';});

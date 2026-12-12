@@ -3,6 +3,8 @@ import * as THREE from 'three';
 export function disposeRegion(root:THREE.Object3D){
  const geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>(),textures=new Set<THREE.Texture>();
  root.traverse(node=>{
+  // Instance attributes have their own WebGL buffers, separate from the geometry.
+  if(node instanceof THREE.InstancedMesh)node.dispose();
   for(const g of node.userData.ownedGeometries??[])geometries.add(g);
   for(const t of node.userData.ownedTextures??[])textures.add(t);
   if(!(node instanceof THREE.Mesh||node instanceof THREE.Sprite||node instanceof THREE.Line||node instanceof THREE.Points))return;

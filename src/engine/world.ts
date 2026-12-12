@@ -1,3 +1,4 @@
+import {FramePacing, ResolutionSampler} from './framePacing';
 import {buildCliffLift,liftPosition} from './cliffLift';
 import {buildPassengerFerry} from './passengerFerry';
 import { buildDaySky, configureFieldShadows } from './daylight';
@@ -369,19 +370,16 @@ export class World {
   private clock = new THREE.Clock();
   private lastNear: PlaceId | null | undefined;
   private elapsed = 0;
-  private frameSamples=0;
-  private sampleSeconds=0;
+  private readonly pacing=new FramePacing();
+  private readonly sampler=new ResolutionSampler();
   private resolutionScale=1;
+  private redraw=true;
+  staticMenu=false;
+  batterySaver=false;
 
-  // Adapt the 3D buffer only. Text, touch targets and the panel layout retain CSS resolution.
-  private sampleResolution(seconds:number){
-    if(document.hidden || seconds<=0 || seconds>1 || this.resetFrameTime){this.frameSamples=0;this.sampleSeconds=0;return;}
-    this.frameSamples++;this.sampleSeconds+=seconds;
-    if(this.frameSamples<8 || this.sampleSeconds<1.25)return;
-    const mean=this.sampleSeconds/this.frameSamples;
-    const target=mean>.065 ? Math.max(.55,this.resolutionScale-.15) :
-      mean<.023 ? Math.min(1,this.resolutionScale+.05) : this.resolutionScale;
-    this.frameSamples=0;this.sampleSeconds=0;
+  private sampleResolution(seconds:number,limited:boolean){
+    if(this.paused||this.resetFrameTime){this.sampler.reset();return;}
+    const target=this.sampler.step(seconds,this.resolutionScale,this.lowQuality,limited);
     if(Math.abs(target-this.resolutionScale)<.005)return;
     // Once fill-rate reductions alone are insufficient, drop the shadow pass before reducing further.
     const shadowDetail=target>.72;
@@ -448,7 +446,7 @@ export class World {
     this.resize();
     this.followCamera.update(this.position, .016, this.reducedMotion, true);
     addEventListener('resize', () => this.resize());
-    this.renderer.setAnimationLoop(() => this.frame());
+    this.renderer.setAnimationLoop(time => this.frame(time));
     this.dive.onChange=()=>{this.stop();this.lastNear=undefined;const active=this.dive.controlled;if(active&&!this.diveCameraBefore){this.diveCameraBefore={yaw:this.yaw,pitch:this.pitch};this.yaw=.15;this.pitch=.27;}else if(!active&&this.diveCameraBefore){this.yaw=this.diveCameraBefore.yaw;this.pitch=this.diveCameraBefore.pitch;this.diveCameraBefore=null;}if(this.region==='coast')this.followCamera.setObstacles(active?diveObstacles.map(o=>new THREE.Box3(new THREE.Vector3(o.min.x,o.min.y,o.min.z),new THREE.Vector3(o.max.x,o.max.y,o.max.z))):this.collisionBoxes);this.onDiveChange();};
     this.expedition.onChange=()=>{this.stop();this.lastNear=undefined;if(this.region==='space'){this.followCamera.setObstacles(this.expedition.outside?exteriorObstacles.map(o=>new THREE.Box3(new THREE.Vector3(o.min.x,o.min.y,o.min.z),new THREE.Vector3(o.max.x,o.max.y,o.max.z))):this.expedition.phase==='preparation'?preparationNavigation.obstacles.map(o=>new THREE.Box3(new THREE.Vector3(o.x-o.width/2,0,o.z-o.depth/2),new THREE.Vector3(o.x+o.width/2,3,o.z+o.depth/2))):spaceCameraBoxes());this.followCamera.resize(innerWidth,innerHeight);if(this.expedition.outside){this.evaCameraBefore={yaw:this.yaw,pitch:this.pitch};this.yaw=-1.4;this.pitch=.40;this.followCamera.update(this.position,.016,true,true);}else if(this.evaCameraBefore){this.yaw=this.evaCameraBefore.yaw;this.pitch=this.evaCameraBefore.pitch;this.evaCameraBefore=null;}}this.onExpeditionChange();};
     canvas.dataset.ready = 'true';
@@ -460,7 +458,12 @@ export class World {
   }
   setFieldDisplay(notes:import('../game/fieldNotes').FieldNotes){this.ambientView?.fieldDisplay?.(notes);}
   setLowQuality(low:boolean){
-    if(low!==this.lowQuality)configureFieldShadows(this.renderer,this.scene,this.regionRoot,this.region,low||this.resolutionScale<=.72);
+    this.sampler.reset();
+    this.redraw=true;
+    if(low!==this.lowQuality){
+      this.resolutionScale=1;
+      configureFieldShadows(this.renderer,this.scene,this.regionRoot,this.region,low);
+    }
     this.lowQuality=low;this.spaceView?.quality(low);
     this.renderer.setPixelRatio(qualityPixelRatio(low,devicePixelRatio)*this.resolutionScale);
     this.canvas.dataset.quality=low?'low':'normal';
@@ -497,7 +500,20 @@ export class World {
     this.staticGeometry.clear();
   }
   private label(text: string, x: number, y: number, z: number, id?: PlaceId, building = false) {
-    const plantLabel = /^[AB][123]$/.test(text), terminalLabel=/^(B[+−-]|[SL][12])$/.test(text),smallLabel=plantLabel||terminalLabel;
+    const plantLabel = /^[AB][123]$/.test(text), terminalLabel=/^(B[+−-]|[SL][12])$/.test(text);
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({depthTest:true,toneMapped:false}));
+    // A label canvas can cost 192 KiB before texture upload. Create it only
+    // when the player reaches the label, then reuse it until region disposal.
+    sprite.userData.labelText=text;
+    sprite.userData.building=building;
+    sprite.position.set(x, y, z); const npcLabel=id==='cosmeticShop'||id==='nara'||id==='warga'||id==='ratri'||id==='sari'||id==='damar'||id==='lestari'||id==='bima';
+    sprite.scale.set(id&&marketPlaces.some(p=>p.id===id)?1.9:terminalLabel?.55:plantLabel?.65:npcLabel?2:3.5,id&&marketPlaces.some(p=>p.id===id)?.356:terminalLabel?.275:plantLabel?.325:npcLabel?.375:.66,1);
+    sprite.userData.plantLabel = plantLabel; sprite.userData.terminalLabel=terminalLabel; this.regionLabels.push(sprite);
+    sprite.userData.place = id; this.regionRoot.add(sprite); return sprite;
+  }
+  private ensureLabelTexture(sprite:THREE.Sprite) {
+    const {plantLabel, terminalLabel, building, labelText:text}=sprite.userData;
+    const smallLabel=plantLabel||terminalLabel;
     const c = document.createElement('canvas'); c.width = smallLabel ? 128 : 512; c.height = smallLabel ? 64 : 96;
     const ctx = c.getContext('2d')!;
     ctx.fillStyle = building ? '#244b42ee' : '#fffdf3f2';
@@ -506,11 +522,8 @@ export class World {
     ctx.font = '600 30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(text, c.width/2, c.height/2+1, c.width-24);
     const texture = new THREE.CanvasTexture(c); texture.colorSpace = THREE.SRGBColorSpace;
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, depthTest: true, toneMapped: false }));
-    sprite.position.set(x, y, z); const npcLabel=id==='cosmeticShop'||id==='nara'||id==='warga'||id==='ratri'||id==='sari'||id==='damar'||id==='lestari'||id==='bima';
-    sprite.scale.set(id&&marketPlaces.some(p=>p.id===id)?1.9:terminalLabel?.55:plantLabel?.65:npcLabel?2:3.5,id&&marketPlaces.some(p=>p.id===id)?.356:terminalLabel?.275:plantLabel?.325:npcLabel?.375:.66,1);
-    sprite.userData.plantLabel = plantLabel; sprite.userData.terminalLabel=terminalLabel; this.regionLabels.push(sprite);
-    sprite.userData.place = id; this.regionRoot.add(sprite); return sprite;
+    sprite.material.map=texture;
+    sprite.material.needsUpdate=true;
   }
   private buildTown() {
     const s = this.regionRoot;
@@ -557,6 +570,7 @@ export class World {
   }
   setRegion(region: RegionId, fromGate = false) {
     if (this.region === region) return;
+    this.redraw=true;
     this.recoverCargo();this.cargoView=null;this.recoverDive();this.diveView=null;this.recoverExpedition();this.expeditionView=null;this.spaceInterior=null;this.recoverRov();const previous=this.region;this.swimming=false;this.swimAppearance(false);this.boat.recover();this.playerAnimator.boating=false;this.boatAppearance(false);this.endFishing();this.stop(); this.endInteraction();
     this.scene.remove(this.regionRoot);
     disposeRegion(this.regionRoot);
@@ -759,11 +773,25 @@ export class World {
   private resize() {
     this.followCamera.resize(innerWidth, innerHeight);
     this.renderer.setSize(innerWidth, innerHeight);
+    this.redraw=true;
   }
-  private frame() {
-    const elapsed = this.clock.getDelta();
-    if (this.arenaOpen) return;
-    this.sampleResolution(elapsed);
+  private metric(key:string,value:string) {
+    if(this.canvas.dataset[key]!==value) this.canvas.dataset[key]=value;
+  }
+  private frame(time:number) {
+    // Static mission panels can reuse the last presented frame. Experiment
+    // panels still run their own clocks and the wardrobe still needs its preview.
+    if (this.arenaOpen || document.hidden || (this.staticMenu && this.paused && !this.redraw && !this.wardrobePreview)) {
+      this.clock.getDelta();
+      this.resetFrameTime=true;
+      this.sampler.reset();
+      return;
+    }
+    const limited=this.batterySaver && !this.paused;
+    if(!this.pacing.accept(time,limited)) return;
+    this.redraw=false;
+    const elapsed=this.clock.getDelta();
+    this.sampleResolution(elapsed,limited);
     const dt = this.resetFrameTime ? 0 : movementDelta(elapsed);
     const cargoActive = this.cargo.aboard && !this.paused && !document.hidden && document.hasFocus();
     const cargoDt = cargoActive && this.cargoFrameActive && !this.resetFrameTime ? cargoFrameDelta(elapsed) : 0;
@@ -781,7 +809,7 @@ export class World {
       if(arrived)this.onDiveArrive(arrived);
       this.diveView?.frame(!this.paused&&!document.hidden&&document.hasFocus()?dt:0,this.reducedMotion,this.lowQuality,this.position,this.dive.active);this.onDiveFrame();
     }
-    document.body.classList.toggle('dive-mode',this.dive.controlled);this.canvas.dataset.divePhase=this.region==='coast'?this.dive.phase:'inactive';this.canvas.dataset.diveDepth=this.dive.depth.toFixed(3);this.canvas.dataset.diveY=this.dive.position.y.toFixed(3);this.canvas.dataset.diveEquipped=String(this.dive.equipped);this.canvas.dataset.diveDistance=this.dive.distance.toFixed(3);this.canvas.dataset.diveArrivals=String(this.dive.arrivals);this.canvas.dataset.locomotionMode=this.locomotionMode;
+    document.body.classList.toggle('dive-mode',this.dive.controlled);this.metric('divePhase',this.region==='coast'?this.dive.phase:'inactive');this.metric('diveDepth',this.dive.depth.toFixed(3));this.metric('diveY',this.dive.position.y.toFixed(3));this.metric('diveEquipped',String(this.dive.equipped));this.metric('diveDistance',this.dive.distance.toFixed(3));this.metric('diveArrivals',String(this.dive.arrivals));this.metric('locomotionMode',this.locomotionMode);
 
     if(this.region==='space'){
       const controlled=this.expedition.controlledPose,before=this.expeditionPreviousPosition.copy(this.position);const arrived=this.expedition.frame(dt,!this.paused&&!document.hidden&&document.hasFocus(),this.reducedMotion,this.move,this.yaw);
@@ -823,8 +851,8 @@ export class World {
     if(this.swimming)this.playerAnimator.setPose('none');
     if(this.boat.aboard)this.boat.yaw=this.player.rotation.y;
     this.playerAnimator.update(this.cargo.aboard ? cargoDt : dt, travelled, this.reducedMotion);
-    this.iceParcel.visible=this.region==='town'&&this.marketProgress.parcel.state==='carried'&&!['measure','sample','water','ruler','plant','fishCast','fishWait','fishPull'].includes(this.playerAnimator.pose);if(this.iceParcel.visible){this.playerRig.rightArm.shoulder.rotation.x=-.45;for(const key of ['meter','sample','wateringCan','ruler','rod'] as const)this.playerRig.tools[key].visible=false;}this.canvas.dataset.marketParcelVisible=String(this.iceParcel.visible);
-    this.onMarketFrame(dt,this.region==='town'&&!document.hidden&&document.hasFocus());this.canvas.dataset.marketFraction=this.marketFraction.toFixed(3);this.marketView?.frame(this.marketProgress,this.marketFraction,document.hidden||!document.hasFocus()||this.paused&&!this.marketFocus?0:dt,this.reducedMotion);
+    this.iceParcel.visible=this.region==='town'&&this.marketProgress.parcel.state==='carried'&&!['measure','sample','water','ruler','plant','fishCast','fishWait','fishPull'].includes(this.playerAnimator.pose);if(this.iceParcel.visible){this.playerRig.rightArm.shoulder.rotation.x=-.45;for(const key of ['meter','sample','wateringCan','ruler','rod'] as const)this.playerRig.tools[key].visible=false;}this.metric('marketParcelVisible',String(this.iceParcel.visible));
+    this.onMarketFrame(dt,this.region==='town'&&!document.hidden&&document.hasFocus());this.metric('marketFraction',this.marketFraction.toFixed(3));this.marketView?.frame(this.marketProgress,this.marketFraction,document.hidden||!document.hasFocus()||this.paused&&!this.marketFocus?0:dt,this.reducedMotion);
     this.townView?.frame(dt,!this.paused&&!document.hidden&&document.hasFocus(),this.reducedMotion,this.lowQuality,this.position);
     for (const npc of this.npcs) {
       if(this.region==='town'&&npc.id==='nara')npc.animator.setPose(this.interacting==='nara'?'none':'read');
@@ -845,29 +873,29 @@ export class World {
       this.playerRig.tools.rod.getObjectByName('rod-tip')!.getWorldPosition(this.rodTip);
       this.riverView.frame(activityDelta(dt,this.paused,document.hidden,document.hasFocus()),this.reducedMotion,this.fishingSession?.phase??'idle',this.fishingSession?.elapsed??0,this.fishingGroup,this.rodTip,this.position,this.fishingSession?.site??'A');
     }
-    this.onSpaceFrame(dt,this.region==='space'&&!document.hidden&&document.hasFocus());this.spaceView?.frame(this.spaceProgress,this.spaceAngle,this.spaceFocus,this.spaceDetail,this.spaceGuides,this.sideAstronomy);document.body.classList.toggle('space-instrument',this.region==='space'&&!!this.spaceFocus);document.body.classList.toggle('space-region',this.region==='space');this.canvas.dataset.spaceDetail=String(this.spaceDetail);this.canvas.dataset.spaceQuality=this.lowQuality?'low':'normal';this.canvas.dataset.spaceGuides=JSON.stringify(this.spaceGuides);this.canvas.dataset.spaceFocus=this.spaceFocus??'';this.canvas.dataset.spaceEarthView=String(this.spaceEarthView);this.canvas.dataset.spaceAngle=String(this.spaceAngle);this.canvas.dataset.spaceModels=this.spaceView?'3':'0';
+    this.onSpaceFrame(dt,this.region==='space'&&!document.hidden&&document.hasFocus());this.spaceView?.frame(this.spaceProgress,this.spaceAngle,this.spaceFocus,this.spaceDetail,this.spaceGuides,this.sideAstronomy);document.body.classList.toggle('space-instrument',this.region==='space'&&!!this.spaceFocus);document.body.classList.toggle('space-region',this.region==='space');this.metric('spaceDetail',String(this.spaceDetail));this.metric('spaceQuality',this.lowQuality?'low':'normal');this.metric('spaceGuides',JSON.stringify(this.spaceGuides));this.metric('spaceFocus',this.spaceFocus??'');this.metric('spaceEarthView',String(this.spaceEarthView));this.metric('spaceAngle',String(this.spaceAngle));this.metric('spaceModels',this.spaceView?'3':'0');
     if(this.region==='space'&&this.expeditionView){
       this.spaceInterior!.visible=this.expedition.showInterior;
       this.player.updateMatrixWorld(true);const socket=this.playerRig.spaceGear?.tetherSocket;this.expeditionView.frame(this.expedition,socket?socket.getWorldPosition(this.tetherPoint):null);
       const ground=this.expeditionView.preparation.visible;this.spaceView!.sky.visible=!ground;const sky=this.scene.background as THREE.Color;sky.set(ground?'#91b7c9':'#081426');(this.scene.fog as THREE.Fog).color.copy(sky);
-      this.canvas.dataset.expeditionPhase=this.expedition.phase;this.canvas.dataset.expeditionDirection=this.expedition.direction;this.canvas.dataset.expeditionEquipped=String(this.expedition.equipped);this.canvas.dataset.innerDoor=String(this.expedition.innerOpen);this.canvas.dataset.outerDoor=String(this.expedition.outerOpen);this.canvas.dataset.evaY=this.expedition.eva.position.y.toFixed(3);this.canvas.dataset.evaLength=this.expedition.eva.length.toFixed(3);this.canvas.dataset.evaDistance=this.expedition.eva.distance.toFixed(3);this.canvas.dataset.evaArrivals=String(this.expedition.eva.arrivals);this.canvas.dataset.shuttleCount='1';this.onExpeditionFrame();
-    }else{this.canvas.dataset.expeditionPhase='inactive';this.canvas.dataset.shuttleCount='0';}
+      this.metric('expeditionPhase',this.expedition.phase);this.metric('expeditionDirection',this.expedition.direction);this.metric('expeditionEquipped',String(this.expedition.equipped));this.metric('innerDoor',String(this.expedition.innerOpen));this.metric('outerDoor',String(this.expedition.outerOpen));this.metric('evaY',this.expedition.eva.position.y.toFixed(3));this.metric('evaLength',this.expedition.eva.length.toFixed(3));this.metric('evaDistance',this.expedition.eva.distance.toFixed(3));this.metric('evaArrivals',String(this.expedition.eva.arrivals));this.metric('shuttleCount','1');this.onExpeditionFrame();
+    }else{this.metric('expeditionPhase','inactive');this.metric('shuttleCount','0');}
     document.body.classList.toggle('space-special',this.region==='space'&&!this.expedition.landControls);document.body.classList.toggle('space-eva',this.region==='space'&&this.expedition.outside);
-    this.onGeoFrame(dt,this.region==='geopark'&&!document.hidden&&document.hasFocus());this.geoView?.frame(this.geoProgress,this.geoFraction,this.geoSideExercise);this.canvas.dataset.geoSideExercise=String(this.region==='geopark'&&this.geoSideExercise);this.canvas.dataset.geoExercise=String(this.geoProgress.exercise);this.canvas.dataset.geoModels=this.geoView?'3':'0';
-    this.onPontoonFrame(dt,this.region==='river'&&!document.hidden&&document.hasFocus());this.pontoonView?.frame(this.pontoonProgress,this.pontoonFraction,this.pontoonZ);if(this.pontoonView){this.canvas.dataset.pontoonZ=String(this.pontoonZ);this.canvas.dataset.pontoonLoads='1';this.canvas.dataset.pontoonObjectY=String(this.regionRoot.userData.pontoonObjectY);}
-    this.onSolidFrame(dt,this.region==='rimba'&&!document.hidden&&document.hasFocus());this.solidView?.frame(this.solidProgress,this.solidFraction);if(this.solidView){this.canvas.dataset.solidLoads='1';this.canvas.dataset.solidPressure=String(this.regionRoot.userData.solidPressure??'');this.canvas.dataset.solidLoadY=String(this.regionRoot.userData.solidLoadY);this.canvas.dataset.solidSlide=String(this.regionRoot.userData.solidSlide);this.canvas.dataset.solidApplied=String(this.regionRoot.userData.solidApplied);}
-    this.onHydraulicFrame(dt,this.region==='workshop'&&!document.hidden&&document.hasFocus());this.hydraulicView?.frame(this.hydraulicProgress,this.hydraulicFraction);if(this.hydraulicView){this.canvas.dataset.hydraulicInput=String(this.regionRoot.userData.hydraulicInputMm);this.canvas.dataset.hydraulicOutput=String(this.regionRoot.userData.hydraulicOutputMm);this.canvas.dataset.hydraulicCrates='1';}
-    this.onEnergyFrame(dt,this.region==='workshop'&&!document.hidden);this.energyView?.frame(activityDelta(dt,this.paused,document.hidden,document.hasFocus(),!!this.energyFocus),this.energyFraction,this.reducedMotion);if(this.energyView)this.canvas.dataset.energyRotor=String(this.regionRoot.userData.energyRotorAngle??0);
+    this.onGeoFrame(dt,this.region==='geopark'&&!document.hidden&&document.hasFocus());this.geoView?.frame(this.geoProgress,this.geoFraction,this.geoSideExercise);this.metric('geoSideExercise',String(this.region==='geopark'&&this.geoSideExercise));this.metric('geoExercise',String(this.geoProgress.exercise));this.metric('geoModels',this.geoView?'3':'0');
+    this.onPontoonFrame(dt,this.region==='river'&&!document.hidden&&document.hasFocus());this.pontoonView?.frame(this.pontoonProgress,this.pontoonFraction,this.pontoonZ);if(this.pontoonView){this.metric('pontoonZ',String(this.pontoonZ));this.metric('pontoonLoads','1');this.metric('pontoonObjectY',String(this.regionRoot.userData.pontoonObjectY));}
+    this.onSolidFrame(dt,this.region==='rimba'&&!document.hidden&&document.hasFocus());this.solidView?.frame(this.solidProgress,this.solidFraction);if(this.solidView){this.metric('solidLoads','1');this.metric('solidPressure',String(this.regionRoot.userData.solidPressure??''));this.metric('solidLoadY',String(this.regionRoot.userData.solidLoadY));this.metric('solidSlide',String(this.regionRoot.userData.solidSlide));this.metric('solidApplied',String(this.regionRoot.userData.solidApplied));}
+    this.onHydraulicFrame(dt,this.region==='workshop'&&!document.hidden&&document.hasFocus());this.hydraulicView?.frame(this.hydraulicProgress,this.hydraulicFraction);if(this.hydraulicView){this.metric('hydraulicInput',String(this.regionRoot.userData.hydraulicInputMm));this.metric('hydraulicOutput',String(this.regionRoot.userData.hydraulicOutputMm));this.metric('hydraulicCrates','1');}
+    this.onEnergyFrame(dt,this.region==='workshop'&&!document.hidden);this.energyView?.frame(activityDelta(dt,this.paused,document.hidden,document.hasFocus(),!!this.energyFocus),this.energyFraction,this.reducedMotion);if(this.energyView)this.metric('energyRotor',String(this.regionRoot.userData.energyRotorAngle??0));
     this.onElectromagnetFrame(dt,this.region==='workshop'&&!document.hidden);
     this.electromagnetView?.frame(this.electromagnetProgress,this.electromagnetFraction);
-    this.riverView?.pool.frame(this.buoyancyTrial);this.canvas.dataset.swimming=String(this.swimming);
+    this.riverView?.pool.frame(this.buoyancyTrial);this.metric('swimming',String(this.swimming));
     this.riverView?.irrigation.frame(this.boat,this.flowSampling);
-    this.coastalView?.frame(document.hidden||this.paused?0:dt,this.reducedMotion,this.boat);this.canvas.dataset.coastFocus=this.coastalFocus??'';
-    this.canvas.dataset.boatAboard=String(this.boat.aboard);this.canvas.dataset.boatEnabled=String(this.boat.enabled);this.canvas.dataset.boatDock=this.boat.dock??'';this.canvas.dataset.boatDistance=String(this.boat.distanceMm);
-    this.canvas.dataset.fishingPhase=this.fishingSession?.phase??'idle';
-    this.canvas.dataset.rodVisible=String(this.playerRig.tools.rod.visible);
+    this.coastalView?.frame(document.hidden||this.paused?0:dt,this.reducedMotion,this.boat);this.metric('coastFocus',this.coastalFocus??'');
+    this.metric('boatAboard',String(this.boat.aboard));this.metric('boatEnabled',String(this.boat.enabled));this.metric('boatDock',this.boat.dock??'');this.metric('boatDistance',String(this.boat.distanceMm));
+    this.metric('fishingPhase',this.fishingSession?.phase??'idle');
+    this.metric('rodVisible',String(this.playerRig.tools.rod.visible));
     this.rimbaView?.frame(this.position,this.player.rotation.y,travelled,this.pushing,this.reducedMotion);
-    this.canvas.dataset.pushing=String(this.pushing);if(this.rimbaView)this.canvas.dataset.cartWheelAngle=this.rimbaView.wheelAngle().toFixed(4);
+    this.metric('pushing',String(this.pushing));if(this.rimbaView)this.metric('cartWheelAngle',this.rimbaView.wheelAngle().toFixed(4));
     if(this.energyFocus==='solar')this.energyCameraPoint.set(-12,.7,-25.2);else if(this.energyFocus==='wind')this.energyCameraPoint.set(-4,1.7,-25.7);else if(this.energyFocus==='battery')this.energyCameraPoint.set(4,.6,-25.7);else this.energyCameraPoint.set(29,.6,-25.7);
     if(this.coastalFocus)this.coastalView?.focus(this.coastalFocus,this.coastalCameraPoint);
     if(this.geoFocus){const focus=this.geoFocus;const p=this.places.find(p=>p.id===(focus==='earth'?'geoEarth':plateModels[focus].place));if(p)this.geoCameraPoint.set(p.x,1,p.z-.8);}
@@ -885,39 +913,39 @@ export class World {
       this.camera.layers.set(this.spaceEarthView?3:0);
       this.spaceInstrumentCamera.update(this.camera,this.spaceEarthView?this.spaceView.earthObserver:this.spaceView.detailPosition,this.spaceEarthView?this.spaceView.moonTarget:this.spaceView.detailTarget,dt,this.reducedMotion);
     }else{this.camera.layers.set(0);this.spaceInstrumentCamera.reset();}
-    this.canvas.dataset.spaceCameraReady=String(this.spaceInstrumentCamera.ready);
+    this.metric('spaceCameraReady',String(this.spaceInstrumentCamera.ready));
     this.onPressureFrame(dt,this.region==='coast'&&!document.hidden&&document.hasFocus());
     this.pressureView?.frame(document.hidden||this.paused?0:dt,this.reducedMotion,this.rov);
     if(this.rov.active){(this.scene.background as THREE.Color).set('#86b7b6');const f=this.scene.fog as THREE.Fog;f.color.set('#86b7b6');f.near=8;f.far=38;}
     if(this.region==='coast'){
       const under=this.waterEnvironment.update(this.camera.position.y,this.dive.active);if(!this.rov.active){const color=under?'#448f9e':'#d9e9e3';(this.scene.background as THREE.Color).set(color);const f=this.scene.fog as THREE.Fog;f.color.set(color);f.near=under?4:48;f.far=under?(this.lowQuality?23:30):100;}
     }else this.waterEnvironment.reset();
-    this.canvas.dataset.underwater=String(this.waterEnvironment.underwater);this.canvas.dataset.waterSwitches=String(this.waterEnvironment.switches);
-    this.canvas.dataset.rovActive=String(this.rov.active);this.canvas.dataset.rovDepth=this.rov.depth.toFixed(3);this.canvas.dataset.rovTarget=this.rov.targetDepth.toFixed(3);this.canvas.dataset.rovX=this.rov.position.x.toFixed(3);this.canvas.dataset.rovZ=this.rov.position.z.toFixed(3);this.canvas.dataset.rovY=this.rov.position.y.toFixed(3);this.canvas.dataset.rovPressure=String(Math.round(waterPressurePa(Math.max(0,this.rov.depth))));this.canvas.dataset.rovStable=this.rov.stable??'';this.canvas.dataset.rovMoving=String(this.rov.moving);
+    this.metric('underwater',String(this.waterEnvironment.underwater));this.metric('waterSwitches',String(this.waterEnvironment.switches));
+    this.metric('rovActive',String(this.rov.active));this.metric('rovDepth',this.rov.depth.toFixed(3));this.metric('rovTarget',this.rov.targetDepth.toFixed(3));this.metric('rovX',this.rov.position.x.toFixed(3));this.metric('rovZ',this.rov.position.z.toFixed(3));this.metric('rovY',this.rov.position.y.toFixed(3));this.metric('rovPressure',String(Math.round(waterPressurePa(Math.max(0,this.rov.depth)))));this.metric('rovStable',this.rov.stable??'');this.metric('rovMoving',String(this.rov.moving));
     const nearest = this.nearest();
     if (nearest !== this.lastNear) { this.lastNear = nearest; this.onUpdate(nearest); }
-    this.canvas.dataset.x = this.position.x.toFixed(2); this.canvas.dataset.z = this.position.z.toFixed(2);
-    this.canvas.dataset.runMode = this.running ? 'run' : 'walk';
-    this.canvas.dataset.locomotion = this.playerAnimator.state;
-    this.canvas.dataset.near = nearest ?? ''; this.canvas.dataset.moving = String(this.path.length > 0);
+    this.metric('x',this.position.x.toFixed(2)); this.metric('z',this.position.z.toFixed(2));
+    this.metric('runMode',this.running ? 'run' : 'walk');
+    this.metric('locomotion',this.playerAnimator.state);
+    this.metric('near',nearest ?? ''); this.metric('moving',String(this.path.length > 0));
     // Throttled diagnostics make motion/collision assertions possible without a production debug API.
     this.metricsTimer += dt;
     if (this.metricsTimer > .10) {
       this.metricsTimer = 0;
-      this.canvas.dataset.speed = this.playerAnimator.speed.toFixed(3);
-      this.canvas.dataset.stride = this.playerAnimator.stride.toFixed(3);
-      this.canvas.dataset.facing = this.player.rotation.y.toFixed(3);
-      this.canvas.dataset.pose = this.playerAnimator.pose;
-      this.canvas.dataset.cameraDistance = this.cameraDistance;
-      this.canvas.dataset.cameraYaw = this.yaw.toFixed(3);
-      this.canvas.dataset.reducedMotion = String(this.reducedMotion);
-      this.canvas.dataset.avatarRoots=String(this.scene.children.filter(o=>o.name.startsWith('character-')).length);this.canvas.dataset.regionRoots=String(this.scene.children.filter(o=>o.name==='active-region').length);this.canvas.dataset.regionDisposals=String(this.regionDisposals);this.canvas.dataset.geometries=String(this.renderer.info.memory.geometries);this.canvas.dataset.textures=String(this.renderer.info.memory.textures);
-      this.canvas.dataset.drawCalls = String(this.renderer.info.render.calls);
-      this.canvas.dataset.triangles = String(this.renderer.info.render.triangles);
+      this.metric('speed',this.playerAnimator.speed.toFixed(3));
+      this.metric('stride',this.playerAnimator.stride.toFixed(3));
+      this.metric('facing',this.player.rotation.y.toFixed(3));
+      this.metric('pose',this.playerAnimator.pose);
+      this.metric('cameraDistance',this.cameraDistance);
+      this.metric('cameraYaw',this.yaw.toFixed(3));
+      this.metric('reducedMotion',String(this.reducedMotion));
+      this.metric('avatarRoots',String(this.scene.children.filter(o=>o.name.startsWith('character-')).length));this.metric('regionRoots',String(this.scene.children.filter(o=>o.name==='active-region').length));this.metric('regionDisposals',String(this.regionDisposals));this.metric('geometries',String(this.renderer.info.memory.geometries));this.metric('textures',String(this.renderer.info.memory.textures));
+      this.metric('drawCalls',String(this.renderer.info.render.calls));
+      this.metric('triangles',String(this.renderer.info.render.triangles));
       for (const [id, label] of this.npcLabels) {
         this.projectedLabel.copy(label.position).project(this.camera);
-        this.canvas.setAttribute(`data-${id}-label-x`, ((this.projectedLabel.x*.5+.5)*innerWidth).toFixed(1));
-        this.canvas.setAttribute(`data-${id}-label-y`, ((-.5*this.projectedLabel.y+.5)*innerHeight).toFixed(1));
+        this.metric(`${id}LabelX`, ((this.projectedLabel.x*.5+.5)*innerWidth).toFixed(1));
+        this.metric(`${id}LabelY`, ((-.5*this.projectedLabel.y+.5)*innerHeight).toFixed(1));
       }
     }
     if(this.region==='town'){
@@ -929,9 +957,9 @@ export class World {
         label.scale.set(width,width/(512/96),1);
       }
       for(const disc of this.townIndicators)disc.visible=!this.marketFocus&&Math.hypot(disc.position.x-this.position.x,disc.position.z-this.position.z)<5;
-      this.canvas.dataset.townActors=String(this.lowQuality?2:3);
-      this.canvas.dataset.townAmbientTime=String(this.townView?.root.userData.ambientTime??0);
-      this.canvas.dataset.townLabels=String(this.regionLabels.filter(l=>l.visible).length);
+      this.metric('townActors',String(this.lowQuality?2:3));
+      this.metric('townAmbientTime',String(this.townView?.root.userData.ambientTime??0));
+      this.metric('townLabels',String(this.regionLabels.filter(l=>l.visible).length));
     }
     if(this.region==='space')for(const label of this.regionLabels){label.visible=!this.spaceFocus&&Math.hypot(label.position.x-this.position.x,label.position.z-this.position.z)<9;const width=Math.min(2.6,label.position.distanceTo(this.camera.position)*2*Math.tan(this.camera.fov*Math.PI/360)*Math.min(150,innerWidth*.34)/innerHeight);label.scale.set(width,width/(512/96),1);}
     if(this.region==='geopark')for(const label of this.regionLabels){label.visible=!this.geoFocus&&(Math.hypot(label.position.x-this.position.x,label.position.z-this.position.z)<9||label.userData.place===this.interacting);const width=Math.min(2.8,label.position.distanceTo(this.camera.position)*2*Math.tan(this.camera.fov*Math.PI/360)*Math.min(174,innerWidth*.36)/innerHeight);label.scale.set(width,width/(512/96),1);}
@@ -949,10 +977,13 @@ export class World {
     if(this.fieldMode)for(const label of this.regionLabels){
       if(label.visible && label.userData.place!==nearest && !label.userData.rimbaTrailSign)label.visible=false;
     }
+    for(const label of this.regionLabels) {
+      if(label.visible && !label.material.map) this.ensureLabelTexture(label);
+    }
     if (this.greenhouseView) {
       this.greenhouseView.update(this.greenhouseVisual, this.reducedMotion, dt);
-      this.canvas.dataset.heatFlapAngle = this.greenhouseView.flapAngle.toFixed(2);
-      this.canvas.dataset.heatInsideReading = this.greenhouseView.insideReading;
+      this.metric('heatFlapAngle',this.greenhouseView.flapAngle.toFixed(2));
+      this.metric('heatInsideReading',this.greenhouseView.insideReading);
     }
     const carryingCargo = this.carryingCargo && this.locomotionMode === 'land';
     if (carryingCargo) {
@@ -961,15 +992,15 @@ export class World {
       Object.values(this.playerRig.tools).forEach(tool => { tool.visible = false; });
     }
     this.cargoView?.update(this.cargo, this.cargoProgress, this.player, carryingCargo);
-    this.canvas.dataset.cargoCarryVisible = String(carryingCargo);
+    this.metric('cargoCarryVisible',String(carryingCargo));
     this.onCargoFrame();
     this.gardenView?.frame(activityDelta(dt,this.paused,document.hidden,document.hasFocus(),!!this.interacting&&this.playerAnimator.pose==='water'), this.reducedMotion);
     this.ambientView?.frame(dt,!this.paused&&!document.hidden&&document.hasFocus()&&(this.region!=='space'||this.expedition.showInterior&&!this.spaceFocus),this.reducedMotion,this.lowQuality,this.position);
-    this.canvas.dataset.environmentTime=String(this.ambientView?.root.userData.ambientTime??0);this.canvas.dataset.environmentActors=String(this.ambientView?.actor?.root.visible?1:0);
-    this.canvas.dataset.region = this.region;
-    this.canvas.dataset.playerHeight = this.playerRig.dimensions.height.toFixed(3);
-    this.canvas.dataset.playerScale = this.playerRig.visual.scale.y.toFixed(6);
-    this.canvas.dataset.avatar = this.playerRig.kind;
+    this.metric('environmentTime',String(this.ambientView?.root.userData.ambientTime??0));this.metric('environmentActors',String(this.ambientView?.actor?.root.visible?1:0));
+    this.metric('region',this.region);
+    this.metric('playerHeight',this.playerRig.dimensions.height.toFixed(3));
+    this.metric('playerScale',this.playerRig.visual.scale.y.toFixed(6));
+    this.metric('avatar',this.playerRig.kind);
     if(this.wardrobePreview&&this.wardrobeStage)this.wardrobePreview.render(this.renderer,this.wardrobeStage.getBoundingClientRect());else this.renderer.render(this.scene, this.camera);
   }
 }
