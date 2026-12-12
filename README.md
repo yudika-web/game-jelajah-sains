@@ -1,6 +1,8 @@
 # Jelajah Sains
 
-**Tahap 32 · Patroli di dunia terbuka** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-32/unduhan/Jelajah-Sains-Tahap-32-Windows.zip) · [Panduan dan hasil uji](docs/tahap-32.md)
+**Tahap 33 · Level dan perlengkapan penjelajah** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-33/unduhan/Jelajah-Sains-Tahap-33-Windows.zip) · [Panduan dan hasil uji](docs/tahap-33.md)
+
+Buka **Pusat Misi → Profil penjelajah** untuk melihat level, merakit modul pendamping, dan memilih kemampuan. Kemenangan patroli dari Tahap 32 ikut dihitung. Pilih **Buka rute** di resep untuk mencari bahan.
 
 Pilih **Jelajah bebas → Mulai patroli** di Atlas Kota Sains, Kebun Kehidupan, atau Bengkel. Di HP, buka **Misi** terlebih dahulu. Hindari tanda merah atau aktifkan **Perisai**, lalu gunakan **Pulsa** saat inti lawan terbuka.
 
