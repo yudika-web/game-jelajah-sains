@@ -1,5 +1,7 @@
 # Paket siap main Windows
 
+**Tahap 31** menghadirkan siklus siang-malam dan cuaca dinamis. Buka **Pengaturan → Suasana jelajah** untuk mencoba hujan saat senja atau berkabut saat fajar. [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Tahap 31](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-31/unduhan/Jelajah-Sains-Tahap-31-Windows.zip) · [Panduan dan hasil uji](../docs/tahap-31.md)
+
 **Tahap 30** menambahkan sapaan dua arah dan gerak karakter saat beraktivitas. Ketuk **Sapa** saat warga terlihat atau buka **Pengaturan → Galeri karakter** untuk melihat gerakan dari tiga sisi. [Mainkan di browser HP](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Tahap 30](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-30/unduhan/Jelajah-Sains-Tahap-30-Windows.zip) · [Panduan dan hasil uji](../docs/tahap-30.md)
 
 **Tahap 29** menambahkan detail di delapan wilayah dan sembilan model di **Pusat Misi → Galeri alat 3D**. Gunakan jari atau tetikus untuk memutar model. [Mainkan di browser HP](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Tahap 29](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-29/unduhan/Jelajah-Sains-Tahap-29-Windows.zip) · [Panduan dan hasil uji](../docs/tahap-29.md)
