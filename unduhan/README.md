@@ -1,5 +1,7 @@
 # Paket siap main Windows
 
+**Tahap 32** menambahkan patroli melawan tiga musuh di peta 3D. Pilih **Jelajah bebas → Mulai patroli** di Atlas Kota Sains, Kebun Kehidupan, atau Bengkel. [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Tahap 32](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-32/unduhan/Jelajah-Sains-Tahap-32-Windows.zip) · [Panduan dan hasil uji](../docs/tahap-32.md)
+
 **Tahap 31** menghadirkan siklus siang-malam dan cuaca dinamis. Buka **Pengaturan → Suasana jelajah** untuk mencoba hujan saat senja atau berkabut saat fajar. [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Tahap 31](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-31/unduhan/Jelajah-Sains-Tahap-31-Windows.zip) · [Panduan dan hasil uji](../docs/tahap-31.md)
 
 **Tahap 30** menambahkan sapaan dua arah dan gerak karakter saat beraktivitas. Ketuk **Sapa** saat warga terlihat atau buka **Pengaturan → Galeri karakter** untuk melihat gerakan dari tiga sisi. [Mainkan di browser HP](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Tahap 30](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-30/unduhan/Jelajah-Sains-Tahap-30-Windows.zip) · [Panduan dan hasil uji](../docs/tahap-30.md)

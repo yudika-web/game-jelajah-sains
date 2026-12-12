@@ -1,8 +1,10 @@
 # Jelajah Sains
 
-**Tahap 31 · Cuaca dan siklus siang-malam** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-31/unduhan/Jelajah-Sains-Tahap-31-Windows.zip) · [Panduan dan hasil uji](docs/tahap-31.md)
+**Tahap 32 · Patroli di dunia terbuka** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-32/unduhan/Jelajah-Sains-Tahap-32-Windows.zip) · [Panduan dan hasil uji](docs/tahap-32.md)
 
-Buka **Pengaturan → Suasana jelajah** untuk memilih waktu dan cuaca. Satu hari berlangsung delapan menit saat menjelajah. [Lihat panduan gerak Tahap 30](docs/tahap-30.md)
+Pilih **Jelajah bebas → Mulai patroli** di Atlas Kota Sains, Kebun Kehidupan, atau Bengkel. Di HP, buka **Misi** terlebih dahulu. Hindari tanda merah atau aktifkan **Perisai**, lalu gunakan **Pulsa** saat inti lawan terbuka.
+
+Buka [Pengaturan → Suasana jelajah](docs/tahap-31.md) untuk memilih waktu dan cuaca. Satu hari berlangsung delapan menit saat menjelajah. [Lihat panduan gerak Tahap 30](docs/tahap-30.md)
 
 Ketuk **Sapa** atau tekan **E** untuk menyapa warga. Buka [Galeri karakter](https://yudika-web.github.io/game-jelajah-sains/character.html) untuk mencoba sembilan gerakan. Galeri alat 3D tetap tersedia di Pusat Misi. Di Windows, ekstrak ZIP, buka folder `JS`, lalu klik dua kali `JALANKAN_JELAJAH_SAINS.bat` dengan Node.js 22.12 atau lebih baru. [Paket terdahulu](unduhan/README.md) · [Audit 44 misi Tahap 20](docs/tahap-20.md) · [Pengembangan lanjutan](docs/pengembangan-lanjutan.md)
 
