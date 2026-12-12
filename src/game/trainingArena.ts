@@ -1,17 +1,23 @@
+import { ridgeComplete, ridgeIds, mergeRidge, parseRidge, type RidgeProgress } from './resonance';
 import { estuaryComplete, estuaryIds, mergeEstuary, parseEstuary, type EstuaryProgress } from './estuary';
 import { chapterComplete, chapterOneIds, mergeChapterOne, parseChapterOne, type ChapterProgress } from './chapterOne';
 import { mergeCanopy, parseCanopyHistory, type CanopyHistory } from './canopyMission';
 // A checkpoint is the next encounter available to this adventure profile.
 export type Checkpoint = 'new' | 'drone' | 'sulur' | 'complete';
 export type Opponent = 'drone' | 'sulur';
-export type Expedition = { version: 1; checkpoint: Checkpoint; canopy?: CanopyHistory; chapterOne?: ChapterProgress; estuary?: EstuaryProgress };
+export type Expedition = { version: 1; checkpoint: Checkpoint; canopy?: CanopyHistory; chapterOne?: ChapterProgress; estuary?: EstuaryProgress; ridge?: RidgeProgress };
 const order: Checkpoint[] = ['new', 'drone', 'sulur', 'complete'];
 export const initialExpedition = (): Expedition => ({ version: 1, checkpoint: 'new' });
 
 export function parseExpedition(raw: unknown): Expedition {
   const value = raw as Expedition | null;
   if (value?.version !== 1 || !order.includes(value.checkpoint)) throw Error('Checkpoint ekspedisi tidak valid.');
-  return { version: 1, checkpoint: value.checkpoint, ...(value.estuary === undefined ? {} : {estuary:parseEstuary(value.estuary)}), ...(value.canopy === undefined ? {} : {canopy:parseCanopyHistory(value.canopy)}), ...(value.chapterOne === undefined ? {} : {chapterOne:parseChapterOne(value.chapterOne)}) };
+  const result:Expedition={version:1,checkpoint:value.checkpoint};
+  if(value.estuary!==undefined) result.estuary=parseEstuary(value.estuary);
+  if(value.ridge!==undefined) result.ridge=parseRidge(value.ridge);
+  if(value.canopy!==undefined) result.canopy=parseCanopyHistory(value.canopy);
+  if(value.chapterOne!==undefined) result.chapterOne=parseChapterOne(value.chapterOne);
+  return result;
 }
 export function advanceExpedition(current: Expedition, next: Checkpoint): Expedition {
   return order.indexOf(next) > order.indexOf(current.checkpoint) ? { ...current, checkpoint: next } : current;
@@ -20,6 +26,7 @@ export function mergeExpedition(current: Expedition, incoming: Expedition): Expe
   const merged = advanceExpedition(current,incoming.checkpoint);
   return {
     ...merged,
+    ...(incoming.ridge ? {ridge:mergeRidge(current.ridge,incoming.ridge)} : {}),
     ...(incoming.estuary ? {estuary:mergeEstuary(current.estuary,incoming.estuary)} : {}),
     ...(incoming.canopy ? {canopy:mergeCanopy(current.canopy,incoming.canopy)} : {}),
     ...(incoming.chapterOne ? {chapterOne:mergeChapterOne(current.chapterOne,incoming.chapterOne)} : {}),
@@ -29,7 +36,8 @@ export function mergeExpedition(current: Expedition, incoming: Expedition): Expe
 export function explorerStats(progress: Expedition) {
   const chapterXP=100*chapterOneIds.filter(id=>chapterComplete(progress.chapterOne,id)).length;
   const estuaryXP=100*estuaryIds.filter(id=>estuaryComplete(progress.estuary,id)).length;
-  const xp = (progress.estuary?.buoy ? 25 : 0) + estuaryXP + chapterXP + (progress.checkpoint === 'complete' ? 100 : 0) + (progress.canopy?.campaign?.step === 'complete' ? 100 : 0);
+  const ridgeXP=100*ridgeIds.filter(id=>ridgeComplete(progress.ridge,id)).length;
+  const xp = ridgeXP + (progress.estuary?.buoy ? 25 : 0) + estuaryXP + chapterXP + (progress.checkpoint === 'complete' ? 100 : 0) + (progress.canopy?.campaign?.step === 'complete' ? 100 : 0);
   return { xp, level: xp >= 250 ? 3 : xp >= 100 ? 2 : 1 };
 }
 

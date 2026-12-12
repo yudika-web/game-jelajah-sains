@@ -1,0 +1,55 @@
+.ridge {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:16px;color:#193f3a}
+.ridge-field {position:relative;overflow:hidden;border-radius:14px;height:clamp(230px,50dvh,480px);background:#183937 url('../assets/resonance/gua.webp') center/cover}
+.ridge-instruments {position:absolute;inset:10% 5% auto;display:flex;gap:8px;justify-content:center}
+.ridge-instruments div {flex:1;max-width:340px;min-width:0;color:#fff1c2;background:#0c2d30ed;border:2px solid #c79651;border-radius:10px;padding:8px;text-align:center;font-weight:700;font-size:14px}
+.ridge-instruments canvas {width:100%;display:block;margin-top:6px}
+.ridge-floor {position:absolute;inset:74% 2% 4%;display:flex;gap:3px}
+.ridge-floor span {display:grid;flex:1;align-items:end;justify-items:center;padding:2px 0;background:#164338cc;color:white;border:2px solid #96e3bd;border-radius:8px;font-size:13px}
+.ridge[data-id=A08] .ridge-floor span {animation:ridge-shift 1s ease-in-out infinite alternate}
+@keyframes ridge-shift {from{transform:translateY(calc(-1 * var(--shift)))}to{transform:translateY(var(--shift))}}
+.ridge-floor [data-danger] {background:repeating-linear-gradient(120deg,#763227db 0 10px,#9a502edb 10px 18px);border:2px dashed #ffc998}
+.ridge-hero,.ridge-golem {position:absolute;transform:translateX(-50%);object-fit:contain;pointer-events:none;filter:drop-shadow(0 4px 3px #04171899)}
+.ridge-hero {height:30%;bottom:16%;transition:left .18s}
+.ridge-golem {height:57%;max-width:82%;top:6%;left:50%}
+.ridge[data-phase=open] .ridge-golem {filter:drop-shadow(0 0 12px #ffdb75) brightness(1.3)}
+.ridge[data-phase=impact] [data-danger] {background:#bd4128}
+.ridge[data-phase=done] .ridge-golem {display:none}
+.ridge-clock {position:absolute;top:0;width:100%;height:7px;background:#0c2628}
+.ridge-clock i {display:block;background:#ffce6a;height:100%;transform-origin:left}
+.ridge-controls {display:grid;gap:10px;align-content:start;min-width:0}
+#panel-content .ridge-controls h3 {font:600 21px/1.15 Georgia,serif;margin:0}
+#panel-content .ridge-controls p,.ridge-controls output {margin:0;font-size:15px;line-height:1.4;color:#264c43}
+.ridge-controls output:empty {display:none}
+.ridge-actions {display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ridge-actions label {grid-column:1/-1;display:flex;gap:8px;align-items:center;min-height:44px}
+.ridge-actions input {width:20px;height:20px;accent-color:#236554}
+.ridge button {min-height:48px;padding:7px 6px;touch-action:manipulation}
+.ridge button[aria-pressed=true] {background:#225c50;color:white}
+.ridge-actions button:only-of-type {grid-column:1/-1}
+.ridge-actions button:nth-child(4):not(:last-child) {grid-column:span 2}
+.ridge[data-id=A08] .ridge-actions {grid-template-columns:1fr 1fr}
+.ridge button:disabled {opacity:.6}
+.ridge[data-reduced=true] .ridge-floor span {animation:none}
+.ridge[data-reduced=true] .ridge-hero {transition:none}
+@media (max-width:650px) and (orientation:portrait) {
+  .ridge {grid-template-columns:minmax(0,1fr);gap:10px}
+  .ridge-field {height:clamp(150px,32dvh,290px)}
+}
+@media (max-height:520px) and (orientation:landscape) {
+  .ridge {grid-template-columns:minmax(0,1fr) minmax(242px,1fr);gap:10px}
+  .ridge-field {height:calc(100dvh - 106px);min-height:180px}
+  .ridge-instruments {inset:6% 3% auto}
+  .ridge-instruments div {padding:4px}
+}
+@media (max-width:700px),(max-height:520px) {
+  .ridge-controls {gap:6px}
+  #panel-content .ridge-controls h3 {font-size:18px}
+  #panel-content .ridge-controls p,.ridge-controls output {font-size:14px;line-height:1.25}
+  .ridge-actions {gap:5px}
+  .ridge button {font-size:14px;padding:5px 3px}
+}
+#panel.lift-ride {width:max-content;max-width:92vw;margin:auto auto max(12px,env(safe-area-inset-bottom));border-radius:14px}
+#panel.lift-ride::backdrop {background:transparent;backdrop-filter:none}
+#panel.lift-ride .dialog-header {padding:8px 14px}
+#panel.lift-ride h2 {font-size:18px}
+#panel.lift-ride #panel-content {padding:2px 12px}

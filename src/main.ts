@@ -1,3 +1,5 @@
+import {mergeRidge,ridge,ridgeComplete,type RidgeId} from './game/resonance';
+import {mountRidge} from './game/resonanceUI';
 import {estuary, estuaryComplete, mergeEstuary, type EstuaryId} from './game/estuary';
 import {mountEstuary} from './game/estuaryUI';
 import ferryArt from './assets/estuary/kapal.webp';
@@ -298,7 +300,8 @@ function allowMission(mission: MissionId) {
 let economy:Economy|null=null,saveRevision=0,importBusy=false;
 let appearance:Appearance=defaultAppearance(new URLSearchParams(location.search).get('avatar')==='siswi'?'student-girl':'student-boy');
 const fieldAudio=createFieldAudio();
-const preferences = loadPreferences(matchMedia('(prefers-reduced-motion: reduce)').matches);
+const phoneScreen=matchMedia('(pointer: coarse) and (max-width: 700px), (pointer: coarse) and (max-height: 500px)').matches;
+const preferences = loadPreferences(matchMedia('(prefers-reduced-motion: reduce)').matches,phoneScreen);
 const panel = $<HTMLDialogElement>('panel');
 const modeSelect = $<HTMLSelectElement>('input-mode');
 modeSelect.value = matchMedia('(pointer: coarse)').matches ? 'hp' : 'laptop';
@@ -493,6 +496,14 @@ function interactAt(id: PlaceId) {
     }
   }
   openWorldPlace(id);
+  if(!classroom && panel.open && !travelling && !storageBlocked && world?.region==='geopark' &&
+     (id==='geoReturn'||id==='geoMuster') && ridgeComplete(expedition.ridge,'A09')) {
+    const button=document.createElement('button');
+    button.className='secondary';button.type='button';
+    button.textContent=id==='geoReturn'?'Naik lift tebing':'Turun ke terminal';
+    button.onclick=()=>void takeCliffLift(id==='geoReturn');
+    $('panel-content').append(button);
+  }
   if (id==='damar' && !classroom && world?.region==='rimba' && panel.open &&
       !storageBlocked && !travelling && !$('damar-canopy')) {
     const offer=document.createElement('button');
@@ -608,7 +619,14 @@ function openWorldPlace(id: PlaceId) {
   if(id==='geoTerminal' ||id==='geoReturn'){
     const target:RegionId=id==='geoTerminal'?'geopark':'workshop';world.beginInteraction(id,'read');
     openPanel(`Terminal menuju ${regions[target].name}`,`<p>Kunjungan singkat. Seluruh bukti dan kendaraan wilayah lain tetap tersimpan.</p><button class="primary" id="enter-region">Berangkat ke ${regions[target].name}</button>`,'W06 ↔ W07');
-    $('enter-region').onclick=()=>void changeRegion(target);return;
+    $('enter-region').onclick=()=>void changeRegion(target);
+    if(!classroom) {
+      const mission=id==='geoTerminal'?'A07':'A08';
+      const offer=document.createElement('button');offer.type='button';offer.className='secondary';
+      offer.textContent=mission+' · '+ridge[mission].title;offer.onclick=()=>showRidge(mission);
+      $('panel-content').append(offer);
+    }
+    return;
   }
   if(world.region==='geopark'){if(!allowMission('M13'))return;world.beginInteraction(id,id==='raka'?'greet':'read');geoparkUI.interact(id);return;}
   if(id==='riverCoastDock' ||id==='coastReturn'){
@@ -890,7 +908,7 @@ function updateRegionUI() {
   $('mini-map').innerHTML=`${regionMapSvg()}<span>${icon('map')} Peta wilayah <kbd>M</kbd></span>`;
   $('world').setAttribute('aria-label',`Dunia 3D ${r.name}. Gunakan WASD atau kontrol sentuh untuk berjalan.`);
 }
-function refreshWorld() {world?.setFerryService(!classroom && estuaryComplete(expedition.estuary,'A06'));world?.setCanopyRestored(!classroom && expedition.canopy?.campaign?.step==='complete');world?.setFieldDisplay(fieldNotes);world?.setEnvironment(environment);world?.setLighthouseBeacon(lighthouse.restored);world?.setCargo(cargo);refreshGreenhouse();world?.setMarket(market);world?.setSpace(space);world?.setGeopark(geopark);world?.setGeoparkSideExercise(sideRouteActive());world?.setPontoon(pontoon);world?.setSolid(solid);world?.setHydraulic(hydraulic);world?.setPressureChecked(pressure.sensorChecked);world?.setCoastal(coastal);world?.setEnergy(energy);world?.setElectromagnet(electromagnet);world?.setWorkshop(workshop);world?.setIrrigation(irrigation);world?.setTrial(progress.trial===35);world?.setGarden(garden);world?.setRimba(rimba);}
+function refreshWorld() {world?.setCliffLift(!classroom && ridgeComplete(expedition.ridge,'A09'));world?.setFerryService(!classroom && estuaryComplete(expedition.estuary,'A06'));world?.setCanopyRestored(!classroom && expedition.canopy?.campaign?.step==='complete');world?.setFieldDisplay(fieldNotes);world?.setEnvironment(environment);world?.setLighthouseBeacon(lighthouse.restored);world?.setCargo(cargo);refreshGreenhouse();world?.setMarket(market);world?.setSpace(space);world?.setGeopark(geopark);world?.setGeoparkSideExercise(sideRouteActive());world?.setPontoon(pontoon);world?.setSolid(solid);world?.setHydraulic(hydraulic);world?.setPressureChecked(pressure.sensorChecked);world?.setCoastal(coastal);world?.setEnergy(energy);world?.setElectromagnet(electromagnet);world?.setWorkshop(workshop);world?.setIrrigation(irrigation);world?.setTrial(progress.trial===35);world?.setGarden(garden);world?.setRimba(rimba);}
 async function changeRegion(target: RegionId) {
   if(!world||travelling||world.region===target||world.cargo.aboard||classPaused()||classBusy) return;
   canopyTrail=undefined;
@@ -1713,7 +1731,7 @@ function showMissionCenter() {
   openPanel('Pusat Misi','','JELAJAH SAINS');
   panel.classList.remove('character-interaction');
   panel.classList.add('mission-center-dialog');
-  openMissionCenter($('panel-content'),choices,currentGame(),!!classroom, showArena, showCanopy, showChapterMission, showEstuary, (id, completed) => void launchCatalogMission(id, completed));
+  openMissionCenter($('panel-content'),choices,currentGame(),!!classroom, showArena, showCanopy, showChapterMission, showEstuary, showRidge, (id, completed) => void launchCatalogMission(id, completed));
 }
 async function enterCanopyWorld() {
   if (!world || storageBlocked || classroom || travelling) return false;
@@ -1775,6 +1793,63 @@ function showChapterMission(id:ChapterMission) {
       persist();await saveChain;return !storageBlocked;
     },
   });
+}
+function showRidge(id:RidgeId) {
+  if(classroom||storageBlocked||importBusy||travelling||!world) return;
+  openPanel(ridge[id].title,'',id+' · BAB III');
+  panel.classList.remove('character-interaction');panel.classList.add('arena-dialog');
+  world.arenaOpen=true;
+  disposeArena=mountRidge($('panel-content'),id,{
+    index:expedition.ridge?.[id]??0,slow:phoneScreen||preferences.reducedMotion,reduced:preferences.reducedMotion,
+    leave:showMissionCenter,cue:ok=>fieldAudio.cue(preferences.effects,!ok),
+    next:()=>id==='A09'?void takeCliffLift(true):showRidge(id==='A07'?'A08':'A09'),
+    save:async step=>{
+      if(classroom||storageBlocked||importBusy) return false;
+      expedition={...expedition,ridge:mergeRidge(expedition.ridge,{[id]:step})};
+      persist();await saveChain;
+      if(!storageBlocked && !classroom) world?.setCliffLift(ridgeComplete(expedition.ridge,'A09'));
+      return !storageBlocked;
+    },
+  });
+}
+async function takeCliffLift(up:boolean) {
+  if(!world||classroom||travelling||storageBlocked||importBusy||!ridgeComplete(expedition.ridge,'A09')) return;
+  if((geopark.exercise&&!geopark.arrived)||sideRouteActive()||world.cargo.aboard||world.boat.aboard||world.dive.equipped||
+     world.rov.active||world.swimming||world.expedition.controlledPose||world.pushing) {
+    const message='Selesaikan latihan jalur dan kembali ke darat tanpa kendaraan atau alat sebelum memakai lift.';
+    const output=$('panel-content').querySelector('output');
+    if(output) output.textContent=message;
+    else {
+      const note=document.createElement('p');note.setAttribute('role','status');note.textContent=message;
+      $('panel-content').append(note);
+      note.scrollIntoView({block:'nearest'});
+    }
+    return;
+  }
+  if(!started) startPlaying();
+  if(world.region!=='geopark') await changeRegion('geopark');
+  if(storageBlocked||world.region!=='geopark'||classroom||travelling||sideRouteActive()) return;
+  const scene=world;
+  scene.stop();scene.endInteraction();scene.resetCamera();
+  const destination=up?'Dataran tinggi':'Terminal Geopark';
+  openPanel(destination,'<button class="secondary" id="lift-skip">Langsung tiba</button>','LIFT TEBING');
+  panel.classList.remove('character-interaction');panel.classList.add('lift-ride');
+  const start=performance.now();
+  let frame=0;
+  disposeArena=()=>{
+    cancelAnimationFrame(frame);scene.rideLift(up?1:0);
+    panel.classList.remove('lift-ride');scene.resetCamera();
+  };
+  $('lift-skip').onclick=closePanel;
+  function move(now:number) {
+    const t=Math.min(1,Math.max(0,(now-start)/4400));
+    const fraction=t*t*(3-2*t);
+    scene.rideLift(up?fraction:1-fraction);
+    if(t<1) frame=requestAnimationFrame(move);
+    else closePanel();
+  }
+  if(preferences.reducedMotion) closePanel();
+  else move(start);
 }
 function showEstuary(id:EstuaryId) {
   if (classroom || storageBlocked || importBusy || travelling || !world) return;

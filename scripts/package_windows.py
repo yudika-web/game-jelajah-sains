@@ -42,6 +42,8 @@ def package(output):
         'Ikuti cerita untuk menyelamatkan penjaga dan membuka Jembatan Kanopi.\r\n\r\n'
         'Bab II tersedia dari Pusat Misi: kawal kapal A04, pindai alur A05 dan\r\n'
         'hadapi Kepiting Derek A06. Setelah suar pulih, naik feri dari dermaga.\r\n\r\n'
+        'Bab III: buka A07 untuk menyetel relai dan A08 untuk melintasi titian.\r\n'
+        'Di A09 pilih pijakan aman dan redam gema di tiga ruang untuk membuka lift.\r\n\r\n'
         'Di Bengkel, pilih M12 atau M18. Di Kebun, pilih M19. Dekati meja lalu pilih\r\n'
         'Lihat detail alat untuk memeriksa gambar. Jalankan uji untuk memperoleh data.\r\n'
         'Catat hasil di Jurnal. Prioritas setelah rilis ada di PENGEMBANGAN.md.\r\n\r\n'
