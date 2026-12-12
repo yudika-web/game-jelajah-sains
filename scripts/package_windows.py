@@ -50,6 +50,8 @@ def package(output):
         'Di Pengaturan, pilih Grafis ringan untuk mengurangi beban tampilan.\r\n'
         'Buka Pusat Misi lalu Galeri alat 3D untuk memutar dan memperbesar model.\r\n'
         'Bukti pengamatan tetap diambil di lokasi misi.\r\n'
+        'Ketuk Sapa atau tekan E untuk menyapa warga yang terlihat.\r\n'
+        'Buka Galeri karakter di Pengaturan untuk menjeda atau memperlambat gerakan.\r\n'
         'Hemat baterai membatasi dunia 3D hingga 30 FPS saat menjelajah.\r\n\r\n'
         'Di Bengkel, pilih M12 atau M18. Di Kebun, pilih M19. Dekati meja lalu pilih\r\n'
         'Lihat detail alat untuk memeriksa gambar. Jalankan uji untuk memperoleh data.\r\n'

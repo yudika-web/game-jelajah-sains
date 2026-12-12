@@ -221,7 +221,10 @@ export function buildReferenceCharacter(kind: CharacterKind, placeId?: string, s
   // Tool meshes inherit exactly the same visual scale as the body, once.
   const notebook=group('notebook',leftArm.toolSocket);box(notebook,[.38,.48,.075],'#426f65',0,-.10,.10,false);box(notebook,[.32,.40,.04],'#f8edd4',0,-.10,.15,false);
   const meter=group('meter',rightArm.toolSocket);box(meter,[.25,.38,.19],'#e9b451',0,-.02,.12,false);box(meter,[.17,.14,.03],'#35595b',0,.03,.23,false);
-  const sample=group('sample',rightArm.toolSocket);box(sample,[.22,.35,.22],'#7ca9ad',0,-.04,.12,false);box(sample,[.17,.07,.17],'#f0dfac',0,.17,.12,false);
+  const sample=group('sample',rightArm.toolSocket,0,.09,.11);
+  mesh(sample,geometry('field-vial',()=>new THREE.LatheGeometry([[0,-.25],[.11,-.25],[.124,-.22],[.124,.085],[.08,.14],[.08,.17],[0,.17]].map(([r,y])=>new THREE.Vector2(r,y)),12)),color('#498798'),0,0,.12,false);
+  mesh(sample,geometry('field-cap',()=>new THREE.CylinderGeometry(.092,.092,.075,12)),color('#ecb351'),0,.19,.12,false);
+  box(sample,[.135,.115,.018],'#f8edd4',0,-.041,.24,false);
   const wateringCan=group('watering-can',rightArm.toolSocket);box(wateringCan,[.38,.33,.30],'#659ea1',0,-.08,.18,false);
   const spout=box(wateringCan,[.11,.13,.34],'#9bc4c0',.17,.03,.36,false);spout.rotation.x=-.45;
   const handle=mesh(wateringCan,geometry('can-handle',()=>new THREE.TorusGeometry(.15,.025,5,10)),color('#bad5ce'),0,.12,.16,false);handle.rotation.y=Math.PI/2;

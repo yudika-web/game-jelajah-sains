@@ -1,3 +1,4 @@
+import {NpcAnimator,greetingRange} from './npcAnimator';
 import {FramePacing, ResolutionSampler} from './framePacing';
 import {buildCliffLift,liftPosition} from './cliffLift';
 import {buildPassengerFerry} from './passengerFerry';
@@ -178,7 +179,7 @@ export class World {
   set cameraDistance(value: CameraDistance) { this.followCamera.distance = value; }
   path: Point[] = [];
   onArrive: (() => void) | null = null;
-  onUpdate: (near: PlaceId | null) => void = () => {};
+  onUpdate: (near: PlaceId | null, greeting: PlaceId | null) => void = () => {};
   region: RegionId = 'town';
   private environmentStation: ReturnType<typeof buildEnvironmentStation> | null = null;
   private environmentProgress = initialEnvironment();
@@ -361,13 +362,16 @@ export class World {
   }
   canPushCart() {return this.region==='rimba'&&this.rimbaProgress.repaired&&Math.hypot(this.position.x-cartParking.x,this.position.z-cartParking.z)<3.25&&walkable(this.position,rimbaNavigation(this.rimbaProgress.cOpen,true));}
   setPushing(value:boolean) {if(value&&!this.canPushCart())return false;this.stop();this.pushing=value;this.playerAnimator.pushing=value;if(this.region==='rimba')this.updateRimbaCamera();return true;}
-  private npcs: { id: PlaceId; rig: CharacterRig; animator: CharacterAnimator; timer: number }[] = [];
+  private npcs: { id: PlaceId; rig: CharacterRig; animator: NpcAnimator; timer: number }[] = [];
   private ray = new THREE.Raycaster();
   private marker: THREE.Mesh;
   private barrier: THREE.Group;
   private staticGeometry = new Map<number, THREE.BufferGeometry[]>();
   private collisionBoxes: THREE.Box3[] = [];
   private clock = new THREE.Clock();
+  private lastGreeting:PlaceId|null=null;
+  private conversationPoint=new THREE.Vector3();
+  private conversationPartner:CharacterRig|null=null;
   private lastNear: PlaceId | null | undefined;
   private elapsed = 0;
   private readonly pacing=new FramePacing();
@@ -552,7 +556,7 @@ export class World {
       if (place.id === 'nara' || place.id === 'warga' || place.id==='cosmeticShop' || place.id==='ratri') {
         const rig = createCharacter(place.id==='cosmeticShop'?'mira':place.id==='warga'?'wira':place.id, place.id);
         rig.root.position.set(place.x, 0, place.id==='cosmeticShop'?4.05:place.z);
-        this.npcs.push({ id: place.id, rig, animator: new CharacterAnimator(rig, place.id === 'nara' ? 1.3 : 3.8), timer: 0 });
+        this.npcs.push({ id: place.id, rig, animator: new NpcAnimator(rig, place.id === 'nara' ? 1.3 : 3.8), timer: 0 });
         s.add(rig.root);
       } else if (place.id === 'gardenGate'||place.id==='rimbaGate'||place.id==='riverGate'||place.id==='workshopGate') {
         for(const dx of [-1.8,1.8]) b(.3,3.5,.3,'#98784f',place.x+dx,1.75,place.z);
@@ -586,21 +590,21 @@ export class World {
       const b=(w:number,h:number,d:number,c:string,x:number,y:number,z:number)=>{this.box(this.regionRoot,w,h,d,c,x,y,z,true);};
       this.spaceInterior=new THREE.Group();this.spaceInterior.name='space-interior';this.regionRoot.add(this.spaceInterior);
       const addLabel=(...args:Parameters<World['label']>)=>{const label=this.label(...args);this.spaceInterior!.add(label);return label;};
-      this.spaceView=buildSpace({root:this.spaceInterior,box:b,label:addLabel,npc:(x,z)=>{const rig=createCharacter('nara','spaceNara');rig.root.position.set(x,0,z);this.spaceInterior!.add(rig.root);this.npcs.push({id:'spaceNara',rig,animator:new CharacterAnimator(rig,1.8),timer:0});this.npcLabels.set('spaceNara',addLabel('Bu Nara',x,rig.labelSocket.position.y,z,'spaceNara'));}});
+      this.spaceView=buildSpace({root:this.spaceInterior,box:b,label:addLabel,npc:(x,z)=>{const rig=createCharacter('nara','spaceNara');rig.root.position.set(x,0,z);this.spaceInterior!.add(rig.root);this.npcs.push({id:'spaceNara',rig,animator:new NpcAnimator(rig,1.8),timer:0});this.npcLabels.set('spaceNara',addLabel('Bu Nara',x,rig.labelSocket.position.y,z,'spaceNara'));}});
       this.regionRoot.add(this.spaceView.sky);this.expeditionView=buildSpaceExpeditionWorld(this.regionRoot);
       this.spaceView.quality(this.lowQuality);
       this.collisionBoxes=spaceCameraBoxes();
     }
     else if(region==='geopark'){
       const b=(w:number,h:number,d:number,c:string,x:number,y:number,z:number)=>{this.box(this.regionRoot,w,h,d,c,x,y,z,true);};
-      this.geoView=buildGeopark({root:this.regionRoot,box:b,label:(...args)=>this.label(...args),npc:(x,z)=>{const rig=createCharacter('raka','raka');rig.root.position.set(x,0,z);this.regionRoot.add(rig.root);this.npcs.push({id:'raka',rig,animator:new CharacterAnimator(rig,2.1),timer:0});this.npcLabels.set('raka',this.label('Kak Raka',x,rig.labelSocket.position.y,z,'raka'));}});
+      this.geoView=buildGeopark({root:this.regionRoot,box:b,label:(...args)=>this.label(...args),npc:(x,z)=>{const rig=createCharacter('raka','raka');rig.root.position.set(x,0,z);this.regionRoot.add(rig.root);this.npcs.push({id:'raka',rig,animator:new NpcAnimator(rig,2.1),timer:0});this.npcLabels.set('raka',this.label('Kak Raka',x,rig.labelSocket.position.y,z,'raka'));}});
       this.updateGeoparkObstacles();
     }
     else if(region==='garden') {
       const b = (w:number,h:number,d:number,c:string,x:number,y:number,z:number) => { this.box(this.regionRoot,w,h,d,c,x,y,z,true); };
       this.gardenView = buildGarden({ root: this.regionRoot, box: b, label: (...args) => { this.label(...args); }, npc: (id,x,z) => {
         const rig = createCharacter('sari', id); rig.root.position.set(x,0,z); this.regionRoot.add(rig.root);
-        this.npcs.push({id,rig,animator:new CharacterAnimator(rig,2.4),timer:0});
+        this.npcs.push({id,rig,animator:new NpcAnimator(rig,2.4),timer:0});
         this.npcLabels.set(id,this.label('Bu Sari',x,rig.labelSocket.position.y,z,id));
       } });
       this.greenhouseView = buildGreenhouse(this.regionRoot, (...args) => this.label(...args));
@@ -613,7 +617,7 @@ export class World {
       this.electromagnetView=buildElectromagnet({root:this.regionRoot,box:b,label:(...args)=>this.label(...args)});
       this.workshopView=buildWorkshop({root:this.regionRoot,box:b,label:(...args)=>this.label(...args),npc:(x,z)=>{
         const rig=createCharacter('bima','bima');rig.root.position.set(x,0,z);this.regionRoot.add(rig.root);
-        this.npcs.push({id:'bima',rig,animator:new CharacterAnimator(rig,3.1),timer:0});
+        this.npcs.push({id:'bima',rig,animator:new NpcAnimator(rig,3.1),timer:0});
         this.npcLabels.set('bima',this.label('Kak Bima',x,rig.labelSocket.position.y,z,'bima'));
       }});
       // The protected navigation bay is open air; only the crane posts block the camera.
@@ -625,7 +629,7 @@ export class World {
       const b=(w:number,h:number,d:number,c:string,x:number,y:number,z:number)=>{this.box(this.regionRoot,w,h,d,c,x,y,z,true);};
       this.coastalView=buildCoastal({root:this.regionRoot,box:b,label:(...args)=>{this.label(...args);},npc:(x,z)=>{
         const rig=createCharacter('lestari','coastLestari');rig.root.position.set(x,0,z);this.regionRoot.add(rig.root);
-        this.npcs.push({id:'coastLestari',rig,animator:new CharacterAnimator(rig,2.8),timer:0});
+        this.npcs.push({id:'coastLestari',rig,animator:new NpcAnimator(rig,2.8),timer:0});
         this.npcLabels.set('coastLestari',this.label('Kak Lestari',x,rig.labelSocket.position.y,z,'coastLestari'));
       }});
       this.pressureView=buildPressureWorld(this.regionRoot);this.diveView=buildDivingWorld(this.regionRoot);
@@ -635,7 +639,7 @@ export class World {
       const b=(w:number,h:number,d:number,c:string,x:number,y:number,z:number)=>{this.box(this.regionRoot,w,h,d,c,x,y,z,true);};
       this.pontoonView=buildPontoon({root:this.regionRoot,box:b,label:(...args)=>this.label(...args)});this.riverView=buildRiver({root:this.regionRoot,box:b,label:(...args)=>{this.label(...args);},npc:(x,z)=>{
         const rig=createCharacter('lestari','lestari');rig.root.position.set(x,0,z);this.regionRoot.add(rig.root);
-        this.npcs.push({id:'lestari',rig,animator:new CharacterAnimator(rig,2.8),timer:0});
+        this.npcs.push({id:'lestari',rig,animator:new NpcAnimator(rig,2.8),timer:0});
         this.npcLabels.set('lestari',this.label('Kak Lestari',x,rig.labelSocket.position.y,z,'lestari'));
       }});
       this.cargoView=buildCargoWorld(this.regionRoot);
@@ -645,7 +649,7 @@ export class World {
       const b=(w:number,h:number,d:number,c:string,x:number,y:number,z:number)=>{this.box(this.regionRoot,w,h,d,c,x,y,z,true);};
       this.solidView=buildSolid({root:this.regionRoot,box:b,label:(...args)=>this.label(...args)});this.rimbaView=buildRimba({root:this.regionRoot,box:b,label:(...args)=>this.label(...args),npc:(x,z)=>{
         const rig=createCharacter('damar','damar');rig.root.position.set(x,0,z);this.regionRoot.add(rig.root);
-        this.npcs.push({id:'damar',rig,animator:new CharacterAnimator(rig,1.7),timer:0});
+        this.npcs.push({id:'damar',rig,animator:new NpcAnimator(rig,1.7),timer:0});
         this.npcLabels.set('damar',this.label('Pak Damar',x,rig.labelSocket.position.y,z,'damar'));
       }});
       this.rimbaView.update(this.rimbaProgress);
@@ -735,7 +739,7 @@ export class World {
     if (Math.hypot(input.x, input.z) > 0) { this.path.length = 0; this.onArrive = null; this.marker.visible = false; }
   }
   stop(resetRun = true) { this.dive.stop();this.expedition.stop();this.rov.stop();this.boat.stop();this.move = { x: 0, z: 0 }; this.path = []; this.marker.visible = false; this.onArrive = null; if (resetRun) this.running = false; this.movement.stop(); }
-  resetPosition() {this.recoverCargo();this.recoverDive();this.recoverExpedition();this.recoverRov();this.swimming=false;this.swimAppearance(false); this.recoverBoat();this.stop();this.pushing=false;this.playerAnimator.pushing=false; this.endInteraction(); const spawn = regions[this.region].spawn; this.position.set(spawn.x, 0, spawn.z); this.facing = 0; this.resetCamera(); this.followCamera.update(this.position, .016, this.reducedMotion, true); }
+  resetPosition() {this.recoverCargo();this.recoverDive();this.recoverExpedition();this.recoverRov();this.swimming=false;this.swimAppearance(false); this.recoverBoat();this.stop();this.pushing=false;this.playerAnimator.pushing=false; this.endInteraction(); const spawn = regions[this.region].spawn; this.position.set(spawn.x, 0, spawn.z); this.facing = 0; this.playerAnimator.cancelGreeting(); this.resetCamera(); this.followCamera.update(this.position, .016, this.reducedMotion, true); }
   resetCamera() {
     this.followCamera.reset();
     // Look past the gate signs and airlock at each landing.
@@ -749,10 +753,19 @@ export class World {
     this.followCamera.interactionFraming = true;
     this.followCamera.interactionYaw = id==='heatMeter' ? .92 : this.region==='garden' && (id==='plotA'||id==='plotB') ? -.85 : 0;
     const place = this.places.find(p => p.id === id)!; this.facePoint(place);
-    const npc = this.npcs.find(n => n.id === id); npc?.animator.greet();
+    const npc = this.npcs.find(n => n.id === id);
+    this.conversationPartner=npc?.rig??null;
+    if(npc) {
+      this.facePoint(npc.rig.root.position);
+      this.conversationPoint.copy(this.position).lerp(npc.rig.root.position,.5);
+      // Offset a head-on view to keep the other speaker visible.
+      const axis=this.facing-this.yaw;
+      if(!this.reducedMotion && Math.abs(Math.sin(axis))<.65)
+        this.followCamera.interactionYaw=Math.sin(2*axis)>0?-.74:.74;
+    }
   }
   setInteractionPose(pose: InteractionPose) { this.playerAnimator.setPose(pose); this.followCamera.interactionFraming = pose !== 'none'; }
-  endInteraction() { this.coastalFocus=null; this.interacting = null; this.playerAnimator.setPose('none'); this.followCamera.interactionFraming = false; this.followCamera.interactionYaw = 0; }
+  endInteraction() { this.conversationPartner=null; this.coastalFocus=null; this.interacting = null; this.playerAnimator.setPose('none'); this.followCamera.interactionFraming = false; this.followCamera.interactionYaw = 0; }
   setTrial(done: boolean) { this.barrier.visible = done && this.region === 'town'; }
   pick(clientX: number, clientY: number): {divePoint?:Vector3Data;evaPoint?:Vector3Data; rovPoint?:PressurePoint;place?: PlaceId; point?: Point } {
     const rect = this.canvas.getBoundingClientRect();
@@ -765,6 +778,31 @@ export class World {
     if(this.region==='space'&&this.expedition.outside){const point=this.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-this.expedition.eva.position.y),new THREE.Vector3());return point&&evaWalkable(point)?{evaPoint:{x:point.x,y:point.y,z:point.z}}:{};}
     const point = this.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
     return point && walkable(point, this.navigation) ? { point: { x: point.x, z: point.z } } : {};
+  }
+  get inConversation(){return this.conversationPartner!==null;}
+  private greetingTarget(){
+    if(this.locomotionMode!=='land' || this.pushing || this.carryingCargo || this.fishingSession?.active ||
+       this.playerRig.tools.bucket.visible || this.iceParcel.visible ||
+       (this.region==='space'&&!this.expedition.showInterior)) return null;
+    let best=null,distance=greetingRange;
+    for(const npc of this.npcs){
+      const d=npc.rig.root.position.distanceTo(this.position);
+      if(d>=distance)continue;
+      const screen=this.projectedLabel.copy(npc.rig.root.position);
+      screen.y+=1;
+      screen.project(this.camera);
+      if(Math.abs(screen.x)>.94 || Math.abs(screen.y)>.91 || Math.abs(screen.z)>1)continue;
+      best=npc;distance=d;
+    }
+    return best;
+  }
+  waveToNeighbour(){
+    if(this.paused||this.interacting||this.playerAnimator.greeting||this.nearest())return;
+    const npc=this.greetingTarget();
+    if(!npc)return;
+    if(!this.path.length && this.playerAnimator.state==='idle')this.facePoint(npc.rig.root.position);
+    this.playerAnimator.greet();
+    npc.animator.reply();
   }
   nearest(): PlaceId | null {
     if(this.dive.controlled)return this.dive.active?this.dive.nearby():null;
@@ -855,7 +893,9 @@ export class World {
     }
     if (!this.cargo.aboard && travelled > .00001 && !this.interacting) this.facing = Math.atan2(dx, dz);
     if(this.region==='space'&&this.expedition.seated)this.facing=0;
-    this.player.rotation.y = this.cargo.aboard ? this.cargo.yaw : turnToward(this.player.rotation.y, this.facing, dt);
+    const oldHeading=this.player.rotation.y;
+    this.player.rotation.y = this.cargo.aboard ? this.cargo.yaw : turnToward(oldHeading, this.facing, dt);
+    this.playerAnimator.steer(this.player.rotation.y-oldHeading,dt);
     this.player.position.copy(this.position);
     if (this.cargo.aboard) {
       this.player.position.y = .14;
@@ -868,21 +908,18 @@ export class World {
     this.iceParcel.visible=this.region==='town'&&this.marketProgress.parcel.state==='carried'&&!['measure','sample','water','ruler','plant','fishCast','fishWait','fishPull'].includes(this.playerAnimator.pose);if(this.iceParcel.visible){this.playerRig.rightArm.shoulder.rotation.x=-.45;for(const key of ['meter','sample','wateringCan','ruler','rod'] as const)this.playerRig.tools[key].visible=false;}this.metric('marketParcelVisible',String(this.iceParcel.visible));
     this.onMarketFrame(dt,this.region==='town'&&!document.hidden&&document.hasFocus());this.metric('marketFraction',this.marketFraction.toFixed(3));this.marketView?.frame(this.marketProgress,this.marketFraction,document.hidden||!document.hasFocus()||this.paused&&!this.marketFocus?0:dt,this.reducedMotion);
     this.townView?.frame(dt,!this.paused&&!document.hidden&&document.hasFocus(),this.reducedMotion,this.lowQuality,this.position);
+    let reply:PlaceId|null=null;
     for (const npc of this.npcs) {
-      if(this.region==='town'&&npc.id==='nara')npc.animator.setPose(this.interacting==='nara'?'none':'read');
       const x = this.position.x - npc.rig.root.position.x, z = this.position.z - npc.rig.root.position.z;
-      const nearby = this.interacting === npc.id || Math.hypot(x, z) < 7;
+      const talking=this.conversationPartner===npc.rig;
       npc.timer += dt;
-      if (!nearby && npc.timer < .12) continue;
-      const npcDt = npc.timer; npc.timer = 0;
-      const targetYaw = nearby ? Math.atan2(x, z) : 0;
-      // Torso only turns within a comfortable arc; head supplies the remaining glance.
-      const bodyYaw = Math.max(-.85, Math.min(.85, targetYaw));
-      npc.rig.root.rotation.y = turnToward(npc.rig.root.rotation.y, bodyYaw, npcDt, 3);
-      npc.animator.lookAt(nearby ? Math.atan2(Math.sin(targetYaw - npc.rig.root.rotation.y), Math.cos(targetYaw - npc.rig.root.rotation.y)) : 0);
-      npc.animator.update(npcDt, 0, this.reducedMotion);
-      if(this.region==='town'&&npc.id==='warga'&&this.interacting!=='warga'&&!this.paused&&!this.reducedMotion){npc.rig.rightArm.shoulder.rotation.x=-.45+Math.sin(this.elapsed*1.5)*.10;}
+      if (!talking && !npc.animator.greeting && x*x+z*z>greetingRange*greetingRange && npc.timer<.12)continue;
+      npc.animator.follow(npc.timer,x,z,talking,this.reducedMotion);
+      npc.timer=0;
+      if(npc.animator.waving)reply=npc.id;
     }
+    this.metric('greeting',this.playerAnimator.waving?'wave':'');
+    this.metric('reply',reply??'');
     if(this.riverView){
       this.playerRig.tools.rod.getObjectByName('rod-tip')!.getWorldPosition(this.rodTip);
       this.riverView.frame(activityDelta(dt,this.paused,document.hidden,document.hasFocus()),this.reducedMotion,this.fishingSession?.phase??'idle',this.fishingSession?.elapsed??0,this.fishingGroup,this.rodTip,this.position,this.fishingSession?.site??'A');
@@ -919,7 +956,10 @@ export class World {
     if(this.marketFocus){const p=this.places.find(p=>p.id===this.marketFocus);if(p)this.marketCameraPoint.set(p.x,.20,p.z-1);}
     const greenhouseFocus = this.region === 'garden' && (this.interacting === 'heatInside' || this.interacting === 'heatVent' || this.interacting === 'heatShade');
     this.followCamera.inspectionWidth=greenhouseFocus?7.4:this.marketFocus?2.8:this.spaceFocus?(this.spaceFocus==='revolution'?9.8:6.3):this.geoFocus?4.5:this.pontoonFocus?(this.pontoonFocus==='spring'?2.4:4.5):this.solidFocus?4.8:this.hydraulicFocus?3.3:this.coastalFocus?3:this.energyFocus?(this.energyFocus==='service'?5:4):this.electromagnetCamera&&this.region==='workshop'?10:0;
-    if(!(this.region==='space'&&(this.expedition.controlledPose&&!this.expedition.outside||this.spaceFocus&&(this.spaceEarthView||this.spaceDetail))))this.followCamera.update(greenhouseFocus?this.greenhouseCameraPoint:this.diveFocus?this.diveCameraPoint:this.marketFocus&&this.region==='town'?this.marketCameraPoint:this.spaceFocus&&this.region==='space'&&this.spaceView?this.spaceView.cameraPoint:this.geoFocus&&this.region==='geopark'?this.geoCameraPoint:this.pontoonFocus&&this.region==='river'?this.pontoonCameraPoint:this.solidFocus&&this.region==='rimba'?this.solidCameraPoint:this.hydraulicFocus&&this.region==='workshop'?this.hydraulicCameraPoint:this.rov.active?this.rovCameraPoint:this.coastalFocus&&this.region==='coast'?this.coastalCameraPoint:this.energyFocus&&this.region==='workshop'?this.energyCameraPoint:this.electromagnetCamera&&this.region==='workshop'?this.electromagnetCameraPoint:this.position, this.cargo.aboard?cargoDt:dt, this.reducedMotion);
+    const conversation=this.conversationPartner && this.followCamera.interactionFraming && !this.reducedMotion;
+    this.followCamera.conversation=this.inConversation;
+    if(conversation)this.followCamera.distanceScale=innerWidth<innerHeight?.75:.60;
+    if(!(this.region==='space'&&(this.expedition.controlledPose&&!this.expedition.outside||this.spaceFocus&&(this.spaceEarthView||this.spaceDetail))))this.followCamera.update(greenhouseFocus?this.greenhouseCameraPoint:this.diveFocus?this.diveCameraPoint:this.marketFocus&&this.region==='town'?this.marketCameraPoint:this.spaceFocus&&this.region==='space'&&this.spaceView?this.spaceView.cameraPoint:this.geoFocus&&this.region==='geopark'?this.geoCameraPoint:this.pontoonFocus&&this.region==='river'?this.pontoonCameraPoint:this.solidFocus&&this.region==='rimba'?this.solidCameraPoint:this.hydraulicFocus&&this.region==='workshop'?this.hydraulicCameraPoint:this.rov.active?this.rovCameraPoint:this.coastalFocus&&this.region==='coast'?this.coastalCameraPoint:this.energyFocus&&this.region==='workshop'?this.energyCameraPoint:this.electromagnetCamera&&this.region==='workshop'?this.electromagnetCameraPoint:conversation?this.conversationPoint:this.position, this.cargo.aboard?cargoDt:dt, this.reducedMotion);
     if(this.region==='space'&&this.expedition.controlledPose&&!this.expedition.outside){
       if(this.expedition.inVehicle){const ship=this.expedition.shipPosition();this.expeditionTarget.set(ship.x,ship.y+1.15,ship.z);this.expeditionCamera.set(ship.x+5,ship.y+2.8,ship.z+5.5);}else{this.expeditionTarget.set(14,1.2,21);this.expeditionCamera.set(18.6,3.5,25.6);}
       this.camera.setViewOffset(innerWidth,innerHeight,innerWidth>=701?innerWidth*.18:0,innerWidth<701?innerHeight*.16:0,innerWidth,innerHeight);this.spaceInstrumentCamera.update(this.camera,this.expeditionCamera,this.expeditionTarget,dt,this.reducedMotion);this.camera.layers.set(0);
@@ -937,7 +977,10 @@ export class World {
     this.metric('underwater',String(this.waterEnvironment.underwater));this.metric('waterSwitches',String(this.waterEnvironment.switches));
     this.metric('rovActive',String(this.rov.active));this.metric('rovDepth',this.rov.depth.toFixed(3));this.metric('rovTarget',this.rov.targetDepth.toFixed(3));this.metric('rovX',this.rov.position.x.toFixed(3));this.metric('rovZ',this.rov.position.z.toFixed(3));this.metric('rovY',this.rov.position.y.toFixed(3));this.metric('rovPressure',String(Math.round(waterPressurePa(Math.max(0,this.rov.depth)))));this.metric('rovStable',this.rov.stable??'');this.metric('rovMoving',String(this.rov.moving));
     const nearest = this.nearest();
-    if (nearest !== this.lastNear) { this.lastNear = nearest; this.onUpdate(nearest); }
+    const greeting=nearest?null:this.greetingTarget()?.id??null;
+    if (nearest !== this.lastNear || greeting!==this.lastGreeting) {
+      this.lastNear=nearest;this.lastGreeting=greeting;this.onUpdate(nearest,greeting);
+    }
     this.metric('x',this.position.x.toFixed(2)); this.metric('z',this.position.z.toFixed(2));
     this.metric('runMode',this.running ? 'run' : 'walk');
     this.metric('locomotion',this.playerAnimator.state);

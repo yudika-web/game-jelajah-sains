@@ -12,6 +12,7 @@ export class FollowCamera {
   pitch = .46;
   safeDistance = cameraDistances.normal;
   interactionFraming = false;
+  conversation = false;
   interactionYaw = 0;
   inspectionWidth = 0; // Optional apparatus framing; exploration preferences remain unchanged.
   private target = new THREE.Vector3();
@@ -50,8 +51,9 @@ export class FollowCamera {
     return distance;
   }
   update(position: THREE.Vector3, dt: number, reducedMotion: boolean, immediate = false) {
-    const wide = this.width >= 701;
-    const shiftX = this.interactionFraming ? (wide ? this.width * .20 : 0) : (wide ? -Math.min(this.width * .065, 100) : 0);
+    const sidePanel=this.conversation && this.width>=500 && this.width>this.height;
+    const wide = this.width >= 701 || sidePanel;
+    const shiftX = this.interactionFraming ? (wide ? this.width * (sidePanel && this.width<701 ? .28 : .20) : 0) : (wide ? -Math.min(this.width * .065, 100) : 0);
     const shiftY = wide ? 0 : this.height * (this.interactionFraming ? .16 : -.055);
     this.shiftX = reducedMotion || immediate ? shiftX : damp(this.shiftX, shiftX, 8, dt);
     this.shiftY = reducedMotion || immediate ? shiftY : damp(this.shiftY, shiftY, 8, dt);

@@ -34,11 +34,18 @@ Buka **Pusat Misi → Galeri alat 3D**. Pilih satu dari sembilan model, seret un
 
 Delapan wilayah mendapat detail lingkungan. Kamera saat tiba di Sungai, Pesisir, dan Antariksa menghadap melewati penghalang di dekat pemain. Model alat dan dekorasi memakai geometri gabungan agar tetap ringan di HP.
 
+## Tahap 30 · Animasi karakter, NPC, dan interaksi
+
+Saat tombol **Sapa** muncul, ketuk atau tekan **E** untuk melambaikan tangan. Warga yang disapa menoleh dan membalas sebentar. Dekati warga untuk berbicara atau gunakan Peta. Tindakan pada objek dan misi tetap mendapat prioritas.
+
+Langkah kaki mengikuti perpindahan pemain. Karakter mencondongkan tubuh saat berbelok, melihat buku saat membaca, dan menggerakkan tangan saat memeriksa sampel atau menyiram tanaman. Pengaturan **Kurangi gerakan kamera & animasi** tetap tersedia.
+
+Buka **Pengaturan → Galeri karakter** untuk memutar, menjeda, atau memperlambat sembilan gerakan pada sebelas karakter. Pada layar kecil, pilih sisi yang ingin dilihat di bawah model.
+
 ### Urutan pengembangan yang diusulkan
 
 | Tahap | Fokus |
 | --- | --- |
-| 30 | Animasi karakter, NPC, dan interaksi |
 | 31 | Cuaca serta siklus siang dan malam |
 | 32 | Perilaku musuh dan pertarungan di dunia terbuka |
 | 33 | Level, kemampuan, perlengkapan, dan pembuatan barang |

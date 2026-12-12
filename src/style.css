@@ -1026,3 +1026,18 @@ body[data-mode=hp] #world[data-quality=low] ~ header .location {
   backdrop-filter:none;
   background:#fffdf1f7
 }
+
+/* During a conversation the characters occupy the space beside or above the sheet. */
+body:has(#panel.npc-conversation[open]) :is(.hud,.topbar){visibility:hidden}
+@media (max-width:700px) {
+  #panel.npc-conversation {max-height:54dvh}
+}
+@media (min-width:500px) and (max-width:700px) and (orientation:landscape) {
+  #panel.npc-conversation {
+    width:54vw;margin:auto max(6px,env(safe-area-inset-right)) auto auto;
+    max-height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-x:hidden;
+  }
+  #panel.npc-conversation .dialog-header h2 {font-size:17px}
+  #panel.npc-conversation #panel-content {font-size:14px;overflow-wrap:anywhere}
+}

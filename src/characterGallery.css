@@ -1,34 +1,60 @@
-:root { font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; color: #284d49; background: #f8f5ee; font-synthesis: none; }
-* { box-sizing: border-box; }
-body { margin: 0; }
-button, select { font: inherit; }
-button, a, select { touch-action: manipulation; }
-button:focus-visible, a:focus-visible, select:focus-visible { outline: 3px solid #d69c38; outline-offset: 4px; }
-header { display: flex; justify-content: space-between; align-items: center; padding: 23px 4vw; border-bottom: 1px solid #e4dfd2; gap: 16px; }
-header a { font-size: 12px; color: #426962; text-decoration: none; }
-header > span { font-size: 22px; font-weight: 900; letter-spacing: 2px; color: #237080; }
-header b { color: #c28a2b; }
-header small { color: #928372; font-size: 9px; letter-spacing: 2px; }
-main { max-width: 1460px; padding: 32px 4vw 25px; margin: auto; }
-.gallery-title { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
-.gallery-title p { color: #a17b47; font-size: 9px; letter-spacing: 2px; margin: 0 0 10px; }
-h1 { font: 400 30px Georgia, serif; margin: 0; }
-label { font-size: 11px; display: grid; gap: 7px; }
-select { border: 1px solid #d8d8c8; color: #284d49; background: #fffdf6; border-radius: 10px; min-height: 48px; padding: 10px 38px 10px 14px; }
-.gallery-description { font-size: 12px; line-height: 1.7; color: #8a8577; }
-#model-stage { height: min(66vh, 700px); min-height: 450px; position: relative; margin-top: 25px; border: 1px solid #e9e2d4; border-radius: 20px; overflow: hidden; background: #faf7ef; }
-canvas { display: block; width: 100%; height: 100%; }
-.view-labels { position: absolute; left: 0; right: 0; bottom: 15px; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; pointer-events: none; color: #796657; font-size: 12px; letter-spacing: 2px; }
-.gallery-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; gap: 15px; }
-.gallery-footer > span { font-size: 11px; color: #8a8577; }
-button { cursor: pointer; color: #fff9ed; background: #2b655f; border: 0; padding: 13px 20px; min-height: 48px; border-radius: 10px; }
-.gallery-note { font-size: 10px; color: #999180; line-height: 1.7; }
-.gallery-error { margin: 30px; line-height: 1.8; }
-@media (max-width: 700px) {
-  header { padding: 18px; flex-wrap: wrap; } header > span { font-size: 18px; } header small { display: none; }
-  main { padding: 24px 14px; } h1 { font-size: 25px; }
-  .gallery-title { align-items: flex-start; flex-direction: column; gap: 15px; } label { width: 100%; }
-  #model-stage { min-height: 0; height: 320px; margin-top: 18px; }
-  .view-labels { font-size: 9px; letter-spacing: 1px; }
-  .gallery-footer { flex-direction: column; align-items: stretch; }
+:root {font: 15px 'Trebuchet MS','Segoe UI',sans-serif;color:#193f40;background:#f6f5eb}
+* {box-sizing:border-box}
+body {margin:0}
+button,select {font:inherit}
+button,a,select {touch-action:manipulation}
+:focus-visible {outline:3px solid #d69c38;outline-offset:3px}
+header {display:flex;align-items:center;justify-content:space-between;padding:18px 5vw;background:#123d40;color:#fffef4}
+header a {font-size:14px;color:inherit;text-decoration:none}
+header > span {font-size:20px;font-weight:900;letter-spacing:2px}
+header b {color:#ffc364}
+header small,.gallery-title p,.view-labels {font-size:11px;letter-spacing:2px;font-weight:bold}
+main {max-width:1460px;margin:auto;padding:22px 5vw}
+.gallery-title p {color:#986525;margin:0 0 4px}
+h1 {font:400 34px Georgia,serif;margin:0}
+.gallery-controls {display:grid;grid-template-columns:1fr 1fr auto auto auto;gap:10px;align-items:end;margin:14px 0}
+label {display:grid;font-size:13px;font-weight:bold;gap:5px;min-width:0}
+select,button {border-radius:12px;padding:8px 14px;min-height:46px}
+select {width:100%;background:#fffef8;color:#193f40;border:1px solid #a6b8ac;min-width:0;font-size:16px}
+button {border:1px solid #235855;color:#fffef4;background:#235855;cursor:pointer;font-weight:bold}
+button:disabled {opacity:.48;cursor:default}
+#gallery-play {min-width:76px}
+#gallery-slow,#gallery-detail {background:transparent;color:#235855}
+#gallery-slow[aria-pressed=true],#gallery-detail[aria-pressed=true]{background:#ffcc78;border-color:#e2aa4d;color:#193f40}
+#model-stage {height:clamp(270px,calc(100dvh - 318px),660px);position:relative;overflow:hidden;border:1px solid #bfcfc1;border-radius:22px;background:radial-gradient(ellipse at 50% 60%,#fcfdf5,#d6e6df)}
+#model-stage::before {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 33.2%,#496f691e 33.33%,transparent 33.45%,transparent 66.5%,#496f691e 66.66%,transparent 66.8%)}
+canvas {display:block;width:100%;height:100%}
+.view-labels {position:absolute;left:0;right:0;bottom:13px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;pointer-events:none;color:#396563}
+.gallery-footer {margin-top:14px;font-size:14px;font-weight:bold}
+.gallery-note,.gallery-error {font-size:13px;color:#506760;line-height:1.5;margin:8px 0 0}
+@media(max-width:850px){
+  main {padding:14px}
+  header {padding:14px}header small {display:none}header > span {font-size:15px}header a {font-size:12px}
+  h1 {font-size:26px}
+  .gallery-controls {grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}
+  label,#gallery-detail {grid-column:span 2}
+  button,select {padding:6px;font-size:13px}
+  select {font-size:16px}
+  #model-stage {height:clamp(205px,calc(100dvh - 375px),345px)}
+  .view-labels {font-size:9px;letter-spacing:1px}
+}
+@media(max-height:500px) and (orientation:landscape) {
+  header {padding:9px 14px}
+  main {padding:8px 12px;display:grid;grid-template-columns:minmax(176px,28%) 1fr;gap:10px}
+  .gallery-title,.gallery-note,.gallery-footer {display:none}
+  .gallery-controls {margin:0;grid-template-columns:1fr 1fr;gap:6px;align-content:center}
+  label,#gallery-detail {grid-column:span 2}
+  label {gap:2px}
+  select,button {min-height:44px;font-size:14px;padding:4px}
+  #model-stage {height:max(250px,calc(100dvh - 58px))}
+}
+.view-switch,.single-view .view-labels,.single-view::before {display:none}
+.single-view .view-switch {display:flex;position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:min(96%,360px);padding:2px;border-radius:15px;background:#f9f9ef}
+.view-switch button {flex:1;font-size:13px;padding:6px 4px;min-height:44px;border:0;color:#235855;background:transparent}
+.view-switch button[aria-pressed=true] {background:#205758;color:#fffef4}
+@media(max-width:370px) {
+  header {padding:12px 9px}header > span {font-size:13px}
+  main {padding:10px}
+  .gallery-controls {margin:9px 0}
+  select {font-size:14px}
 }
