@@ -1,6 +1,7 @@
 import {afterEach,expect,it,vi} from 'vitest';
 import * as THREE from 'three';
 import {Climate} from '../src/game/climate';
+import {buildRegionalEnvironment} from '../src/engine/regionalEnvironment';
 import {FieldAtmosphere} from '../src/engine/fieldAtmosphere';
 import {configureEnvironment,environmentStyle} from '../src/engine/environmentStyle';
 import {disposeRegion} from '../src/engine/disposeRegion';
@@ -47,4 +48,24 @@ it('returns to daylight and releases every region-owned weather effect on depart
   view.resetLight();
   expect(sun.color.getHexString()).toBe(environmentStyle.sun.color.slice(1));
   for(const spy of disposals)expect(spy).toHaveBeenCalledTimes(1);
+});
+it('both school clock faces match the chosen hour and skip redundant uploads',()=>{
+  const root=new THREE.Group(),town=buildRegionalEnvironment(root,'town');
+  const hands=root.getObjectByName('school-clock-hands') as THREE.InstancedMesh;
+  const point=(i:number)=>{
+    const m=new THREE.Matrix4();hands.getMatrixAt(i,m);
+    return new THREE.Vector3(0,1,0).applyMatrix4(m);
+  };
+  town.showTime!(18);
+  expect(point(0).y).toBeCloseTo(-.3);
+  expect(point(1).y).toBeCloseTo(.44);
+  const version=hands.instanceMatrix.version;
+  town.showTime!(18.001);
+  expect(hands.instanceMatrix.version).toBe(version);
+  town.showTime!(22.25);
+  expect(point(0).x).toBeLessThan(0);
+  expect(point(1).x).toBeCloseTo(.44);
+  expect(point(2).x).toBeCloseTo(-point(0).x);
+  expect(point(3).x).toBeCloseTo(-.44);
+  disposeRegion(root);
 });

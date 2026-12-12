@@ -1038,6 +1038,7 @@ export class World {
     if(this.atmosphere&&!submerged&&!inspection&&!this.paused&&document.hasFocus()&&dt>0){
       this.climate.advance(dt,this.reducedMotion);
     }
+    this.ambientView?.showTime?.(this.climate.hour);
     const rain=this.atmosphere?.frame(this.climate,this.camera,this.canvas.height,
       this.lowQuality||this.batterySaver||this.resolutionScale<=.72,this.reducedMotion,submerged,inspection);
     this.metric('atmosphere',!this.atmosphere?'space':submerged?'underwater':inspection?'inspection':'outdoor');

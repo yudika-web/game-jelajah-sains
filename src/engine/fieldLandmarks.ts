@@ -22,9 +22,31 @@ export function schoolClock(k:EnvironmentKit){
       const a=i*Math.PI/6;
       k.box(.035,.12,.024,'#53635b',x+.49*Math.sin(a),6.32+.49*Math.cos(a),face+side*.103,0,0,-a);
     }
-    k.box(.052,.38,.04,'#344a42',x+.12,6.44,face+side*.14,0,0,-.77);
-    k.box(.055,.27,.038,'#344a42',x-.10,6.37,face+side*.14,0,0,1.11);
+    k.cylinder(.061,.082,'#bc914c',x,6.32,face+side*.16,Math.PI/2);
   }
+  // The two faces share one draw call. Update only when the displayed minute changes.
+  const hands=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1).translate(0,.5,0),
+    new THREE.MeshBasicMaterial({color:'#213138'}),4);
+  hands.name='school-clock-hands';hands.position.set(x,6.32,z);
+  hands.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1.5);
+  hands.raycast=()=>{};k.root.add(hands);
+  const transform=new THREE.Matrix4(),size=new THREE.Vector3();
+  let last=-1;
+  function showTime(hour:number){
+    const minute=Math.floor(hour*60)%720;
+    if(minute===last)return;
+    last=minute;
+    for(let i=0;i<4;i++){
+      const side=i<2?1:-1,short=i%2===0;
+      const angle=minute*2*Math.PI/(short?720:60);
+      transform.makeRotationZ(-side*angle).scale(size.set(short?.068:.045,short?.3:.44,.018));
+      transform.setPosition(0,0,side*(short?1.14:1.165));
+      hands.setMatrixAt(i,transform);
+    }
+    hands.instanceMatrix.needsUpdate=true;
+  }
+  showTime(8);
+  return showTime;
 }
 
 export function coastalCanopies(root:THREE.Group){
