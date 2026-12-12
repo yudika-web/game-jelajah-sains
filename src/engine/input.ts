@@ -29,6 +29,8 @@ export function bindInput(world: World, joystick: HTMLElement, interact: () => v
       return;
     }
     const key = e.key.toLowerCase();
+    // The same keydown that opens the patrol pause dialog must not dismiss it.
+    if(world.onPatrolFrame&&key==='escape')e.preventDefault();
     if(world.cargo.aboard&&e.code==='Space'&&!world.paused){e.preventDefault();world.cargo.brake();return;}
     if(world.dive.active&&(e.code==='Space'||key==='q')){e.preventDefault();if(!e.repeat&&!world.paused)world.dive.changeHeight(e.code==='Space'?1:-1);return;}
     if(world.region==='space'&&world.expedition.outside&&(e.code==='Space'||key==='q')){e.preventDefault();if(!e.repeat&&!world.paused)world.expedition.eva.changeHeight(e.code==='Space'?1:-1);return;}

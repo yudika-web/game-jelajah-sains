@@ -203,6 +203,7 @@ export class World {
   readonly climate=new Climate(loadClimate());
   private atmosphere:FieldAtmosphere|null=null;
   fieldMode=false;
+  onPatrolFrame:((seconds:number)=>void)|null=null;
   private regionRoot = Object.assign(new THREE.Group(),{name:'active-region'});private regionDisposals=0;
   swimming=false;private swimDistance=0;
   onSwimPractice:()=>void=()=>{};onBuoyancyFrame:(dt:number,active:boolean)=>void=()=>{};private buoyancyTrial:BuoyancyTrial|null=null;
@@ -776,7 +777,7 @@ export class World {
     const objects = this.ray.intersectObjects(this.scene.children, true);
     if(this.dive.active){const hit=objects.find(o=>o.object.userData.place in divePoints&&visibleForPicking(o.object));if(hit)return{place:hit.object.userData.place};const point=this.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-this.dive.position.y),new THREE.Vector3());return point&&diveNavigation.walkable(point)?{divePoint:{x:point.x,y:point.y,z:point.z}}:{};}
     if(this.rov.active){const target=objects.find(o=>o.object.userData.rovPoint&&visibleForPicking(o.object));return target?{rovPoint:target.object.userData.rovPoint}:{};}
-    const hit = objects.find(o => o.object.userData.place && visibleForPicking(o.object));
+    const hit = !this.onPatrolFrame && objects.find(o => o.object.userData.place && visibleForPicking(o.object));
     if (hit) return { place: hit.object.userData.place as PlaceId };
     if(this.region==='space'&&this.expedition.outside){const point=this.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-this.expedition.eva.position.y),new THREE.Vector3());return point&&evaWalkable(point)?{evaPoint:{x:point.x,y:point.y,z:point.z}}:{};}
     const point = this.ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
@@ -895,6 +896,7 @@ export class World {
       this.facing = this.cargo.yaw;
     }
     if (!this.cargo.aboard && travelled > .00001 && !this.interacting) this.facing = Math.atan2(dx, dz);
+    if(!this.paused&&document.hasFocus())this.onPatrolFrame?.(dt);
     if(this.region==='space'&&this.expedition.seated)this.facing=0;
     const oldHeading=this.player.rotation.y;
     this.player.rotation.y = this.cargo.aboard ? this.cargo.yaw : turnToward(oldHeading, this.facing, dt);
@@ -1016,7 +1018,7 @@ export class World {
         const width=Math.min(2.7,distance*2*Math.tan(this.camera.fov*Math.PI/360)*pixels/innerHeight);
         label.scale.set(width,width/(512/96),1);
       }
-      for(const disc of this.townIndicators)disc.visible=!this.marketFocus&&Math.hypot(disc.position.x-this.position.x,disc.position.z-this.position.z)<5;
+      for(const disc of this.townIndicators)disc.visible=!this.onPatrolFrame&&!this.marketFocus&&Math.hypot(disc.position.x-this.position.x,disc.position.z-this.position.z)<5;
       this.metric('townActors',String(this.lowQuality?2:3));
       this.metric('townAmbientTime',String(this.townView?.root.userData.ambientTime??0));
       this.metric('townLabels',String(this.regionLabels.filter(l=>l.visible).length));
@@ -1046,7 +1048,7 @@ export class World {
     this.metric('period',this.climate.period);
     this.metric('rain',String(!!rain));
     if(this.fieldMode)for(const label of this.regionLabels){
-      if(label.visible && label.userData.place!==nearest && !label.userData.rimbaTrailSign)label.visible=false;
+      if(this.onPatrolFrame || label.visible && label.userData.place!==nearest && !label.userData.rimbaTrailSign)label.visible=false;
     }
     for(const label of this.regionLabels) {
       if(label.visible && !label.material.map) this.ensureLabelTexture(label);

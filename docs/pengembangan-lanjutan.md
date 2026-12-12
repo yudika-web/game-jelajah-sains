@@ -48,11 +48,16 @@ Satu hari berlangsung delapan menit selama penjelajahan di permukaan. Langit ber
 
 Buka **Pengaturan → Suasana jelajah** untuk memilih waktu dan cuaca secara terpisah. Pilih **Otomatis** dan **Dinamis** untuk kembali mengikuti siklus. Tampilan alat saat diperiksa memakai cahaya netral. Cuaca tidak mengubah simulasi sains, hasil pengukuran, atau progres misi.
 
+## Tahap 32 · Patroli di dunia terbuka
+
+Pilih **Jelajah bebas → Mulai patroli** di Atlas. Drone Prisma berpatroli di Kota Sains, Sulur Spora menjaga Kebun Kehidupan, dan Kumbang Kristal menerjang di Bengkel. Karakter berjalan ke lokasi di wilayah yang sedang dimainkan. Gunakan **Lacak** untuk menemukan lawan lagi.
+
+Hindari tanda merah atau aktifkan **Perisai**. Ketika inti terbuka, gunakan **Pulsa**. Atlas mencatat wilayah yang berhasil diamankan dan pemain dapat mengulangi patroli. Pertarungan tidak dimulai dalam sesi kelas atau ketika menjalankan misi sains.
+
 ### Urutan pengembangan yang diusulkan
 
 | Tahap | Fokus |
 | --- | --- |
-| 32 | Perilaku musuh dan pertarungan di dunia terbuka |
 | 33 | Level, kemampuan, perlengkapan, dan pembuatan barang |
 | 34 | Dungeon, boss besar, dan misi rahasia |
 | 35 | Penyempurnaan antarmuka, pengujian lintas perangkat, dan rilis |

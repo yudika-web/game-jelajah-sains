@@ -18,6 +18,7 @@ import { openMissionCenter } from './game/missionCenter';
 import { showChapterReader } from './game/chapterReader';
 import { createFieldAudio } from './game/fieldAudio';
 import { riverCards } from './data/riverContent';
+import {createPatrolUI} from './game/patrolUI';
 import { createFieldUI } from './game/fieldUI';
 import { initialFieldNotes } from './game/fieldNotes';
 import { classAllows, classAssistance, classLaunch, classPrimary, classSelectedAttempt, resetClassAttempt, type ClassConfig, type ClassRun, type ClassTarget } from './game/classroom';
@@ -823,7 +824,13 @@ function openConclusion() {
     };
   });
 }
+const patrolUI=createPatrolUI({
+  world:()=>world,notes:()=>fieldNotes,available:()=>fieldMode&&!classroom&&!travelling&&!storageBlocked&&world?.locomotionMode==='land',
+  open:openPanel,close:closePanel,clear:()=>clearInput(),save:persist,toast,
+  cue:low=>fieldAudio.cue(preferences.effects,low),atlas:()=>fieldUI.atlas(travel.region),
+});
 const fieldUI=createFieldUI({
+  patrol:patrolUI.brief,
   notes:()=>fieldNotes, region:()=>travel.region, owned:()=>economy?.owned??[], go:navigate, open:openPanel,
   save:async()=>{
     persist();await saveChain;
@@ -833,6 +840,7 @@ const fieldUI=createFieldUI({
   leave:()=>{setFieldMode(false);closePanel();},
 });
 function setFieldMode(active:boolean){
+  if(!active)patrolUI.stop();
   fieldMode=active;
   if(world)world.fieldMode=active;
   document.body.classList.toggle('field-mode',active);
@@ -1681,7 +1689,7 @@ async function fullscreen() {
     else await document.exitFullscreen();
   } catch { toast('Layar penuh tidak tersedia. Kamu tetap dapat bermain di tampilan ini.'); }
 }
-function interaction() { if(classPaused()||classBusy)return; if(world?.cargo.aboard){cargoUI.exit();return;} const near = world?.nearest(); if (near) interactAt(near); else world?.waveToNeighbour(); }
+function interaction() { if(world?.onPatrolFrame)return; if(classPaused()||classBusy)return; if(world?.cargo.aboard){cargoUI.exit();return;} const near = world?.nearest(); if (near) interactAt(near); else world?.waveToNeighbour(); }
 
 function startPlaying() {
   if (!world||storageBlocked||classBusy) return;
@@ -2103,6 +2111,7 @@ async function initialize() {
       $<HTMLButtonElement>('interact').disabled = !place && !neighbour;
     };
     clearInput = bindInput(world, $('joystick'), interaction, key => {
+      if(world?.onPatrolFrame&&!panel.open){patrolUI.key(key);return;}
       if(shopUI.isOpen()){if(key==='escape')shopUI.cancel();return;}
       if(wardrobeUI.isOpen()){if(key==='escape')wardrobeUI.cancel();return;}
       if (key === 'escape') { if(buoyancyUI.trial.phase!=='idle'){buoyancyUI.cancel();return;} if(irrigationUI.sampling.phase!=='idle'){irrigationUI.cancel();return;} if(riverUI.session.active){riverUI.cancel();return;} if (panel.open) closePanel(); else if (started) settings(); return; }

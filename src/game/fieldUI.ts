@@ -1,3 +1,4 @@
+import {hasPatrol,patrols} from './patrol';
 import { regions } from '../data/regions';
 import { cosmetic } from '../data/appearanceCatalog';
 import type { PlaceId } from '../data/content';
@@ -6,6 +7,7 @@ import { baits, displayItems, fieldSeeds, fieldSites, fishSamples, habitats, may
 import { fishIllustration } from '../data/riverContent';
 
 type Context = {
+  patrol:()=>void;
   notes:()=>FieldNotes; region:()=>RegionId; owned:()=>readonly string[];
   open:(title:string,body:string,kicker:string)=>void; go:(id:PlaceId)=>void;
   save:()=>Promise<boolean>; leave:()=>void; mission:()=>void; localMap:()=>void;
@@ -35,12 +37,20 @@ export function createFieldUI(c:Context){
     if(local)destination=undefined;
     const route=path(here,selected);
     const buttons=Object.entries({...sites,[entry.place]:sites[entry.place]??entry.name}).map(([id,label])=>'<button class="secondary" data-field-go="'+id+'">'+label+'</button>').join('');
+    const stamps=c.notes().patrols??[];
+    const patrol=hasPatrol(selected)?`<section class="patrol-card">
+      <div><small>PATROLI · ${stamps.length}/3</small><strong>${patrols[selected].name} ${stamps.includes(selected)?'✓':''}</strong></div>
+      ${local?'<button type="button" id="patrol-open">'+(stamps.includes(selected)?'Ulangi patroli':'Mulai patroli')+'</button>':'<span>Datangi wilayah ini untuk berpatroli.</span>'}</section>`:
+      '<p class="patrol-links">Patroli tersedia di '+(['town','garden','workshop'] as const).map(id=>'<button type="button" data-patrol-region="'+id+'">'+regions[id].name+(stamps.includes(id)?' ✓':'')+'</button>').join(' ')+'</p>';
     c.open('Atlas penjelajah',`<section class="field-atlas"><div class="atlas-photo" style="background-image:url(./atlas/${selected}.webp)"><div><small>${region.code}</small><h3>${region.name}</h3></div></div>
       <nav class="atlas-regions" aria-label="Pilih wilayah">${ordered.map(id=>'<button data-field-region="'+id+'" aria-pressed="'+(id===selected)+'">'+regions[id].name.split(' ·')[0]+'</button>').join('')}</nav>
+      ${patrol}
       ${local?'<h3>Jelajahi dari sini</h3><div class="field-actions">'+buttons+'</div>':'<p class="field-route">'+route.map(id=>regions[id].name.split(' ·')[0]).join(' → ')+'</p>'+action('field-gate','Menuju keberangkatan ke '+regions[route[1]].name)}
       <footer>${action('field-local','Peta setempat')}${action('field-book','Koleksi habitat · '+c.notes().visited.length+'/8')}${action('field-leave','Kembali ke misi')}</footer></section>`,'EKSPLORASI BEBAS');
     document.querySelectorAll<HTMLButtonElement>('[data-field-region]').forEach(b=>b.onclick=()=>{atlas(b.dataset.fieldRegion as RegionId);document.querySelector<HTMLButtonElement>('[data-field-region="'+b.dataset.fieldRegion+'"]')?.focus();});
     document.querySelectorAll<HTMLButtonElement>('[data-field-go]').forEach(b=>b.onclick=()=>c.go(b.dataset.fieldGo as PlaceId));
+    document.querySelectorAll<HTMLButtonElement>('[data-patrol-region]').forEach(b=>b.onclick=()=>atlas(b.dataset.patrolRegion as RegionId));
+    if(local&&hasPatrol(selected))byId('patrol-open').onclick=c.patrol;
     if(!local)byId('field-gate').onclick=()=>{
       destination=selected;
       const next=route[1],gate=outwardGates[here]?.[next]??regions[here].gate;

@@ -1,0 +1,163 @@
+import * as THREE from 'three';
+import {EnvironmentKit} from './environmentKit';
+import {disposeRegion} from './disposeRegion';
+import {distance,type Patrol} from '../game/patrol';
+import type {Point} from './navigation';
+
+const ink='#222c49',gold='#ffb141',ivory='#fff1c4',coral='#f55132',mint='#62ffe0';
+const ball=()=>new THREE.SphereGeometry(1,14,10);
+function curve(points:number[][],thickness:number){
+  const path=new THREE.CatmullRomCurve3(points.map(([x,y,z])=>new THREE.Vector3(x,y,z)));
+  return new THREE.TubeGeometry(path,10,thickness,6);
+}
+
+// Static parts are packed by the same geometry builder as the surrounding landscape.
+function buildOpponent(root:THREE.Group,kind:Patrol['site']['kind']){
+  const k=new EnvironmentKit(root),spinners:THREE.Group[]=[];
+  const body=k.root;
+  body.name='patrol-'+kind;
+  if(kind==='drone'){
+    k.shape(ball(),ink,0,0,0,.73,.52,.59);
+    k.shape(ball(),gold,0,.16,-.06,.74,.46,.56);
+    k.shape(ball(),ink,0,.02,.33,.68,.39,.37);
+    k.shape(new THREE.TorusGeometry(.238,.049,7,20),ivory,0,.04,.666);
+    for(const s of [-1,1]){
+      k.box(.62,.17,.23,ink,s*.77,.07,0,0,0,s*.23);
+      k.cylinder(.21,.64,coral,s*.69,.18,0);
+      k.shape(new THREE.TorusGeometry(.47,.102,8,20),gold,s*1.19,.28,0,1,1,1,Math.PI/2);
+      k.shape(new THREE.TorusGeometry(.47,.037,6,20),ivory,s*1.19,.37,0,1,1,1,Math.PI/2);
+      k.cylinder(.115,.2,ink,s*1.19,.29,0);
+      const rotor=new EnvironmentKit(body);
+      rotor.root.position.set(s*1.19,.3,0);
+      for(let j=0;j<3;j++){
+        const a=2*Math.PI*j/3;
+        rotor.shape(ball(),ink,Math.sin(a)*.22,0,Math.cos(a)*.22,.064,.032,.19,0,a);
+      }
+      rotor.finish();spinners.push(rotor.root);
+      k.shape(curve([[s*.37,-.28,0],[s*.56,-.58,0],[s*.61,-.64,.28]],.054),ink,0,0,0);
+      for(let j=0;j<3;j++)k.box(.054,.14,.038,ivory,s*(.36+j*.075),-.03,.64-j*.035,0,s*.45,-s*.26);
+    }
+    k.cylinder(.036,.38,ink,0,.72,-.06);k.shape(ball(),coral,0,.94,-.06,.106,.106,.106);
+  }else if(kind==='vine'){
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4,x=Math.sin(a),z=Math.cos(a);
+      k.shape(ball(),i%2?'#368873':'#6cbd50',x*.58,.28,z*.58,.31,.16,.74,-.25,a);
+      k.shape(curve([[0,.25,0],[.1,.42,.7],[0,.46,1.18]],.024),'#bde472',0,0,0,1,1,1,0,a);
+    }
+    for(const s of [-1,1]){
+      k.shape(curve([[0,.22,0],[s*.82,.61,.07],[s*1.24,1.08,-.08],[s*1.04,1.44,0]],.084),'#257761',0,0,0);
+      k.shape(ball(),gold,s*1.04,1.44,0,.14,.2,.16);
+    }
+    k.shape(curve([[0,.17,0],[-.24,.74,0],[.13,1.14,-.09],[0,1.66,.1]],.22),'#377d4c',0,0,0);
+    k.shape(ball(),'#702c5f',0,1.67,0,.58,.53,.62);
+    for(let i=0;i<10;i++){
+      const a=i*Math.PI/5,x=Math.sin(a),y=Math.cos(a);
+      k.shape(ball(),i%2?'#ed495d':'#ff9353',x*.61,1.67+y*.61,.18,.26,.51,.19,.22,0,-a);
+      k.shape(ball(),gold,x*.84,1.67+y*.84,.41,.059,.088,.046,0,0,-a);
+      k.shape(new THREE.ConeGeometry(.074,.22,6),ivory,x*.32,1.67+y*.32,.56,1,1,1,0,0,Math.PI-a);
+    }
+  }else{
+    k.shape(ball(),ink,0,.71,0,.84,.6,1.03);
+    k.shape(ball(),'#334165',0,.65,.71,.68,.52,.52);
+    for(const s of [-1,1]){
+      k.shape(ball(),'#5e57bd',s*.4,.92,-.17,.5,.57,.96,.15,0,s*.16);
+      for(let j=0;j<3;j++){
+        const z=.63-j*.61;
+        k.shape(curve([[s*.47,.55,z],[s*1.02,.79,z],[s*1.29,.13,z+.14]],.084),ink,0,0,0);
+        k.shape(ball(),gold,s*1.02,.79,z,.125,.125,.125);
+        k.shape(new THREE.OctahedronGeometry(.34),j%2?'#98f9fc':'#36c8de',s*.63,1.34,z-.29,.66,1.35,.62,.18,0,-s*.48);
+      }
+      k.shape(curve([[s*.35,.53,1],[s*.61,.58,1.32],[s*.36,.69,1.55]],.091),ivory,0,0,0);
+      k.shape(ball(),gold,s*.33,.87,1.11,.112,.086,.08);
+    }
+    k.shape(new THREE.OctahedronGeometry(.42),'#45dde9',0,1.44,-.26,.6,1.5,.66,.3);
+  }
+  k.finish();
+  return {body,spinners};
+}
+
+function fx<G extends THREE.BufferGeometry>(root:THREE.Object3D,g:G,color:string,opacity=1){
+  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,side:THREE.DoubleSide}));
+  root.add(m);return m;
+}
+function ring(root:THREE.Object3D,r:number,color:string,width=.075){
+  const circle=fx(root,new THREE.RingGeometry(r-width,r,48),color);
+  circle.rotation.x=-Math.PI/2;return circle;
+}
+export function patrolView(scene:THREE.Scene,b:Patrol){
+  const root=new THREE.Group(),actor=new THREE.Group(),target=new THREE.Group();
+  root.name='field-patrol';root.add(actor,target);scene.add(root);
+  const kind=b.site.kind;
+  const {body,spinners}=buildOpponent(actor,kind);
+  const core=fx(body,new THREE.IcosahedronGeometry(.19,1),gold);
+  if(kind==='drone')core.position.set(0,.04,.69);
+  else if(kind==='vine')core.position.set(0,1.67,.59);
+  else core.position.set(0,.67,1.22);
+  const radius=b.site.radius;
+  const base=ring(actor,1.04,gold);
+  const shadow=fx(actor,new THREE.CircleGeometry(.92,24),ink,.23);
+  shadow.rotation.x=-Math.PI/2;shadow.position.y=.135;base.position.y=.15;
+  const edge=ring(target,radius,coral,.099);
+  const area=fx(target,new THREE.CircleGeometry(radius,48),coral,.24);
+  area.rotation.x=-Math.PI/2;
+  const countdown=ring(target,radius,ivory,.05);
+  const lane=fx(root,new THREE.PlaneGeometry(1,1),coral,.38);
+  lane.rotation.order='YXZ';lane.rotation.x=-Math.PI/2;
+  const orb=fx(root,new THREE.IcosahedronGeometry(.26,1),kind==='vine'?'#f593ff':'#ff581c');
+  fx(orb,new THREE.TorusGeometry(.34,.045,6,18),ivory);
+  if(kind==='vine'){
+    const pollen=new EnvironmentKit(orb);
+    for(let j=0;j<7;j++){
+      const a=j*Math.PI*2/7;
+      pollen.shape(ball(),j%2?gold:'#ee92f3',.44*Math.cos(a),.44*Math.sin(a),.12*Math.cos(a*2),.075,.075,.075);
+    }
+    pollen.finish();
+  }
+  const guard=fx(root,new THREE.IcosahedronGeometry(1.15,1),'#32eeff',.22);
+  const guardRing=ring(guard,1.12,mint);
+  const wave=fx(root,new THREE.TorusGeometry(.55,.09,8,32),mint);
+  const flash=ring(root,1,mint,.15);
+  root.traverse(n=>n.raycast=()=>{});
+  return {
+    dispose(){scene.remove(root);disposeRegion(root);},
+    draw(player:Point,reduced:boolean){
+      const p=b.enemy,a=b.aim,o=b.origin,t=b.time,phase=b.phase,f=b.fraction;
+      const attacking=phase==='warn'||phase==='strike';
+      const color=phase==='exposed'||b.pulse>0?mint:attacking?'#ff4124':gold;
+      actor.position.set(p.x,0,p.z);
+      actor.rotation.y=attacking?Math.atan2(a.x-o.x,a.z-o.z):Math.atan2(player.x-p.x,player.z-p.z);
+      body.position.y=kind==='drone'?1.97+(reduced?0:.105*Math.sin(3*t)):0;
+      body.rotation.x=reduced?0:b.pulse>0?-.16:phase==='warn'?.1*f:kind==='vine'?.045*Math.sin(3*t):0;
+      for(const spinner of spinners)spinner.rotation.y=reduced?0:t*12;
+      base.material.color.set(color);core.material.color.set(color);
+      core.scale.setScalar(phase==='exposed'?1.53:1);
+      target.visible=attacking;target.position.set(a.x,.175,a.z);
+      edge.material.color.set(b.shield?mint:coral);
+      countdown.visible=phase==='warn';countdown.scale.setScalar(1-f*.94);
+      lane.visible=attacking&&kind==='beetle';
+      if(lane.visible){
+        lane.scale.set(radius*2,distance(o,a),1);lane.position.set((o.x+a.x)/2,.157,(o.z+a.z)/2);
+        lane.rotation.y=Math.atan2(a.x-o.x,a.z-o.z);
+      }
+      orb.visible=phase==='strike'&&kind!=='beetle';
+      if(orb.visible){
+        orb.position.set(o.x+(a.x-o.x)*f,1.85-1.34*f+Math.sin(Math.PI*f)*(kind==='vine'?1.85:.24),o.z+(a.z-o.z)*f);
+        orb.rotation.y=reduced?0:t*6;
+      }
+      guard.visible=b.shield;guard.position.set(player.x,1.06,player.z);
+      guardRing.position.y=reduced?0:.38*Math.sin(t*4);
+      wave.visible=b.pulse>0;
+      if(wave.visible){
+        const progress=1-b.pulse/.46;
+        wave.position.set(player.x+(p.x-player.x)*progress,1+progress*.45,player.z+(p.z-player.z)*progress);
+        wave.lookAt(p.x,1.45,p.z);wave.scale.setScalar(.7+progress);
+      }
+      flash.visible=phase==='exposed'&&b.elapsed<.52;
+      if(flash.visible){
+        flash.material.color.set(b.defence==='hit'?coral:mint);
+        flash.position.set(a.x,.2,a.z);flash.scale.setScalar(radius*(reduced?1:.5+b.elapsed*2));
+        flash.material.opacity=1-b.elapsed/.52;
+      }
+    }
+  };
+}

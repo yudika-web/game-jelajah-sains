@@ -1,3 +1,4 @@
+import {hasPatrol,type PatrolRegion} from './patrol';
 import type { PlaceId } from '../data/content';
 import type { RegionId } from './gameState';
 import { cosmetic } from '../data/appearanceCatalog';
@@ -17,6 +18,7 @@ export const displayItems=['pack-mustard','cap-explorer','pack-expedition','hat-
 export const baits=['Serangga tiruan','Pelet'] as const;
 export type Site='A'|'B';
 export interface FieldNotes {
+  patrols?:PatrolRegion[];
   visited:RegionId[]; seed:keyof typeof fieldSeeds|null; growth:number;
   chicken:boolean; rabbit:boolean; compost:number; display:string|null;
   fishing:Record<Site,number[]>;
@@ -33,7 +35,10 @@ export function parseFieldNotes(raw:unknown,owned:readonly string[]=[]):FieldNot
      !(p.seed===null||typeof p.seed==='string'&&Object.hasOwn(fieldSeeds,p.seed))||!step(p.growth,2)||(!p.seed&&p.growth!==0)||
      typeof p.chicken!=='boolean'||typeof p.rabbit!=='boolean'||!step(p.compost,3)||
      !(p.display===null||mayDisplay(p.display,owned))||!site(p.fishing?.A)||!site(p.fishing?.B))throw Error('Catatan jelajah bebas tidak valid.');
-  return {visited:[...p.visited],seed:p.seed,growth:p.growth,chicken:p.chicken,rabbit:p.rabbit,compost:p.compost,display:p.display,fishing:{A:[...p.fishing.A],B:[...p.fishing.B]}};
+  const stamps=p.patrols;
+  if(stamps!==undefined&&(!Array.isArray(stamps)||stamps.some(id=>typeof id!=='string'||!hasPatrol(id))||new Set(stamps).size!==stamps.length))
+    throw Error('Catatan patroli tidak valid.');
+  return {...(stamps?{patrols:[...stamps]}:{}),visited:[...p.visited],seed:p.seed,growth:p.growth,chicken:p.chicken,rabbit:p.rabbit,compost:p.compost,display:p.display,fishing:{A:[...p.fishing.A],B:[...p.fishing.B]}};
 }
 export const fishSamples={A:[['pipih','pipih','memanjang'],['pipih','memanjang','memanjang']],B:[['berkumis','memanjang','berkumis'],['berkumis','pipih','berkumis']]} as const;
 export const fieldSites:Partial<Record<RegionId,Partial<Record<PlaceId,string>>>>={
