@@ -1,0 +1,14 @@
+.climate-panel {margin:18px 0; border-radius:14px; border:1px solid #bdcdbd; overflow:hidden; background:#eff3e7; color:#163e3d}
+#climate-preview {position:relative; isolation:isolate; background:linear-gradient(#50a7d8,#f3deb1); color:#fff; padding:14px}
+#climate-preview[data-period=dawn] {background:linear-gradient(#878ad8,#ffda96)}
+#climate-preview[data-period=dusk] {background:linear-gradient(#935e98,#ff9c60)}
+#climate-preview[data-period=night] {background:linear-gradient(#10224e,#506596)}
+#climate-preview svg,#climate-preview::after {position:absolute; inset:0; width:100%; height:100%; z-index:-2}
+#climate-preview::after {content:''; z-index:-1; background:linear-gradient(90deg,#0e383e 0%,#10353edb 39%,transparent 72%)}
+#climate-preview output {display:block; font-size:14px; margin-top:3px; font-weight:600; color:#fff1be; letter-spacing:.02em}
+#climate-preview:not([data-period=night]) .stars,#climate-preview[data-weather=clear] .clouds,
+#climate-preview:not([data-weather=rain]) .drizzle,#climate-preview:not([data-weather=mist]) .mist {display:none}
+.climate-fields {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(110px,100%),1fr)); gap:10px; padding:10px 12px 0}
+.climate-fields label {font-size:13px; font-weight:700; min-width:0}
+.climate-fields select {display:block; padding:8px; margin-top:4px; font-size:14px; min-width:0}
+.climate-panel p {font-size:13px; line-height:1.45; margin:10px 12px 13px}

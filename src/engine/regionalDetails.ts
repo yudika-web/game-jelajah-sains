@@ -1,3 +1,4 @@
+import {schoolLamps,gateLamps} from './lanterns';
 import * as THREE from 'three';
 import type {RegionId} from '../game/gameState';
 import type {EnvironmentKit} from './environmentKit';
@@ -48,16 +49,16 @@ export function addRegionalDetails(k:EnvironmentKit,region:RegionId){
     case 'town':
       compass(k,-1,.09,2.3,.94);
       canopy(k,-9,2.94,-5.89,3.18,jade);
-      for(const x of [-10.36,-7.64])lantern(k,x,2.27,-5.19);
+      for(const [x,y,z] of schoolLamps)lantern(k,x,y,z);
       break;
     case 'rimba':
       compass(k,-81,.018,8.6,1.65);
       canopy(k,-86,2.46,4.15,2.05,'#b55332');
+      for(const [x,y,z] of gateLamps)lantern(k,x,y,z);
       for(const post of rimbaGatePosts){
         const {x,z}=post;
         for(const y of [.24,.55,2.75,3.11])k.box(.39,.12,.39,bronze,x,y,z);
         k.box(.09,.09,1.04,timber,x,3.12,z);
-        lantern(k,x,2.65,z+.47);
         for(let i=0;i<9;i++){
           const a=i*1.32;
           k.shape(new THREE.OctahedronGeometry(.24),i%2?'#50884f':'#8eae52',x+Math.cos(a)*.23,.47+i*.22,z+Math.sin(a)*.23,.53,1,.39,.44,a,.62);

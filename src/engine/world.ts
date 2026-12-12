@@ -2,7 +2,9 @@ import {NpcAnimator,greetingRange} from './npcAnimator';
 import {FramePacing, ResolutionSampler} from './framePacing';
 import {buildCliffLift,liftPosition} from './cliffLift';
 import {buildPassengerFerry} from './passengerFerry';
-import { buildDaySky, configureFieldShadows } from './daylight';
+import {FieldAtmosphere} from './fieldAtmosphere';
+import {Climate,loadClimate} from '../game/climate';
+import { configureFieldShadows } from './daylight';
 import type { SideAstronomyPreview } from '../game/astronomyModel';
 import { sideGardenObstacles } from '../data/sideLessons';
 import { buildEnvironmentStation } from './environmentStation';
@@ -198,7 +200,8 @@ export class World {
     this.canvas.dataset.environmentFill = String(station.update(value));
   }
 
-  private daySky:ReturnType<typeof buildDaySky>|null=null;
+  readonly climate=new Climate(loadClimate());
+  private atmosphere:FieldAtmosphere|null=null;
   fieldMode=false;
   private regionRoot = Object.assign(new THREE.Group(),{name:'active-region'});private regionDisposals=0;
   swimming=false;private swimDistance=0;
@@ -458,8 +461,8 @@ export class World {
     canvas.dataset.ready = 'true';
   }
   private installDaylight(){
-    this.daySky=this.region==='space'?null:buildDaySky();
-    if(this.daySky)this.regionRoot.add(this.daySky);
+    this.atmosphere?.resetLight();
+    this.atmosphere=this.region==='space'?null:new FieldAtmosphere(this.scene,this.regionRoot,this.region);
     configureFieldShadows(this.renderer,this.scene,this.regionRoot,this.region,this.lowQuality||this.resolutionScale<=.72);
   }
   setFieldDisplay(notes:import('../game/fieldNotes').FieldNotes){this.ambientView?.fieldDisplay?.(notes);}
@@ -713,7 +716,7 @@ export class World {
     const gauge=this.playerRig.tools.bucket.getObjectByName('bucket-fill-indicator')!;gauge.scale.y=Math.max(.01,p.bucket/4000);gauge.visible=p.bucket>0;
     const water=this.playerRig.tools.bucket.getObjectByName('bucket-water')!;water.visible=p.bucket>0;water.position.y=-.49+.36*p.bucket/4000;
     if(this.region==='rimba'&&opened)this.updateRimbaCamera();
-    if(this.daySky)this.daySky.material.uniforms.haze.value=this.region==='rimba'&&!p.report?0.30:0;
+    if(this.atmosphere)this.atmosphere.sky.material.uniforms.haze.value=this.region==='rimba'&&!p.report?0.30:0;
     const color=this.region==='space'?'#081426':this.region==='rimba'?(p.report?'#d3dfce':'#cbb59a'):'#d9e9e3';
     (this.scene.background as THREE.Color).set(color);(this.scene.fog as THREE.Fog).color.set(color);
     this.canvas.dataset.cartRepaired=String(p.repaired);this.canvas.dataset.cartWater=String(p.cart);this.canvas.dataset.bucketWater=String(p.bucket);
@@ -1030,7 +1033,17 @@ export class World {
       const width=Math.min(trailSign?5:plant?.65:['sari','damar','lestari','coastLestari'].includes(label.userData.place)?2:3.2,distance*2*Math.tan(this.camera.fov*Math.PI/360)*maxPixels/innerHeight);
       label.scale.set(width,width/(plant?2:512/96),1);
     }
-    if(this.daySky)this.daySky.visible=!this.waterEnvironment.underwater&&!this.rov.active;
+    const submerged=this.waterEnvironment.underwater||this.rov.active;
+    const inspection=this.followCamera.inspectionWidth>0||!!(this.interacting&&!this.conversationPartner);
+    if(this.atmosphere&&!submerged&&!inspection&&!this.paused&&document.hasFocus()&&dt>0){
+      this.climate.advance(dt,this.reducedMotion);
+    }
+    const rain=this.atmosphere?.frame(this.climate,this.camera,this.canvas.height,
+      this.lowQuality||this.batterySaver||this.resolutionScale<=.72,this.reducedMotion,submerged,inspection);
+    this.metric('atmosphere',!this.atmosphere?'space':submerged?'underwater':inspection?'inspection':'outdoor');
+    this.metric('weather',this.climate.weather);
+    this.metric('period',this.climate.period);
+    this.metric('rain',String(!!rain));
     if(this.fieldMode)for(const label of this.regionLabels){
       if(label.visible && label.userData.place!==nearest && !label.userData.rimbaTrailSign)label.visible=false;
     }

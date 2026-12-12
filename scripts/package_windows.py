@@ -50,6 +50,8 @@ def package(output):
         'Di Pengaturan, pilih Grafis ringan untuk mengurangi beban tampilan.\r\n'
         'Buka Pusat Misi lalu Galeri alat 3D untuk memutar dan memperbesar model.\r\n'
         'Bukti pengamatan tetap diambil di lokasi misi.\r\n'
+        'Pengaturan > Suasana jelajah mengatur waktu dan cuaca secara terpisah.\r\n'
+        'Pilih Otomatis dan Dinamis untuk mengikuti siklus. Satu hari berlangsung 8 menit saat menjelajah.\r\n'
         'Ketuk Sapa atau tekan E untuk menyapa warga yang terlihat.\r\n'
         'Buka Galeri karakter di Pengaturan untuk menjeda atau memperlambat gerakan.\r\n'
         'Hemat baterai membatasi dunia 3D hingga 30 FPS saat menjelajah.\r\n\r\n'

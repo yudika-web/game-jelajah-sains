@@ -1,3 +1,4 @@
+import {streetLamps} from './lanterns';
 import {addTownInstrument} from './townInstruments';
 import { bodyControlBench } from '../data/bodyControlContent';
 import { healthBench } from '../data/healthContent';
@@ -117,7 +118,7 @@ export function buildTownEnvironment(root:THREE.Group){
  sign('MENARA AIR',14,5,-13.68,2.2);
  // Benches, kerbs and lanterns are placed beside, never across, the clear main streets.
  for(const [x,z]of [[-14.8,10.5],[4.5,1],[-3,-3]] as const){b(1.8,.14,.65,'#b99668',x,.43,z);b(1.8,.50,.12,'#b99668',x,.81,z-.33);for(const dx of [-.65,.65])b(.12,.47,.55,'#548c68',x+dx,.185,z);}
- for(const [x,z]of [[-3,7],[5,9],[-14,-3],[5,-7]] as const){cylinder(.055,.08,2.65,'#548c68',x,1.275,z);b(.45,.08,.45,'#548c68',x,2.7,z);b(.30,.38,.30,'#edc4aa',x,2.47,z);}
+ for(const [x,y,z] of streetLamps){cylinder(.055,.08,2.65,'#548c68',x,1.275,z);b(.45,.08,.45,'#548c68',x,2.7,z);b(.30,.38,.30,'#edc4aa',x,y,z);}
  for(const z of [-.65,4.65]){b(28,.10,.14,'#d4c5a4',-3,.055,z);}
  // Three deliberate tree silhouettes: rounded, umbrella and conical; placement follows planted edges.
  const trees=[[-16,-14],[-16,-2],[-16,13],[-17,16],[5,16],[8,7],[6,-8],[-5,-16],[-17,4],[19,-10],[19,2],[19,12]];

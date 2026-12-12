@@ -42,11 +42,16 @@ Langkah kaki mengikuti perpindahan pemain. Karakter mencondongkan tubuh saat ber
 
 Buka **Pengaturan → Galeri karakter** untuk memutar, menjeda, atau memperlambat sembilan gerakan pada sebelas karakter. Pada layar kecil, pilih sisi yang ingin dilihat di bawah model.
 
+## Tahap 31 · Cuaca dan siklus siang-malam
+
+Satu hari berlangsung delapan menit selama penjelajahan di permukaan. Langit berubah dari cerah menjadi berawan, hujan, lalu berkabut. Lampu jalan dan lentera di sekolah serta gerbang Rimba menyala saat hari mulai gelap.
+
+Buka **Pengaturan → Suasana jelajah** untuk memilih waktu dan cuaca secara terpisah. Pilih **Otomatis** dan **Dinamis** untuk kembali mengikuti siklus. Tampilan alat saat diperiksa memakai cahaya netral. Cuaca tidak mengubah simulasi sains, hasil pengukuran, atau progres misi.
+
 ### Urutan pengembangan yang diusulkan
 
 | Tahap | Fokus |
 | --- | --- |
-| 31 | Cuaca serta siklus siang dan malam |
 | 32 | Perilaku musuh dan pertarungan di dunia terbuka |
 | 33 | Level, kemampuan, perlengkapan, dan pembuatan barang |
 | 34 | Dungeon, boss besar, dan misi rahasia |
