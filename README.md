@@ -1,8 +1,8 @@
 # Jelajah Sains
 
-**Tahap 37 · Kejaran musuh dan panel pelindung** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-37/unduhan/Jelajah-Sains-Tahap-37-Windows.zip) · [Panduan dan hasil uji](docs/tahap-37.md)
+**Tahap 38 · Serangan silang dan kamera dinamis** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=38) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-38/unduhan/Jelajah-Sains-Tahap-38-Windows.zip) · [Panduan dan hasil uji](docs/tahap-38.md)
 
-Buka **Pusat Misi → A01 · Penjaga Kebun Siaga**. Gunakan joystick atau WASD untuk mendekati dok bercahaya, lalu aktifkan. Jauhi jalur dan lingkaran merah, atau berlindung di balik panel biru sebelum drone membidik. Balas dengan Pulsa saat panel turun dan inti terbuka. Setelah panel menyerap bola, drone pindah sisi. Di laptop, gunakan Spasi untuk Hindar, F untuk Pulsa atau dok, Q untuk Perisai. Di **Jeda** tersedia waktu reaksi lebih panjang. Pemain yang sudah menyelesaikan A01 bisa memilih **Tinjau A01**.
+Buka **Pusat Misi → A01 · Penjaga Kebun Siaga** atau **Tinjau A01**. Dekati dan aktifkan dok. Hindari bola energi lalu tembak inti hijau dengan Pulsa. Setelah inti pertama padam, drone kedua datang. Ketuk drone, penanda A/B atau tombol **Target** untuk beralih. Di laptop, gunakan **T** untuk mengganti target, **Spasi** untuk menghindar, **F** untuk Pulsa atau dok, dan **Q** untuk Perisai. Di **Jeda** tersedia kamera dekat dan waktu reaksi lebih panjang.
 
 Di HP, ketuk **−** atau rapatkan dua jari untuk melihat area lebih luas. Ketuk angka untuk kembali ke 1×. Di laptop, putar roda mouse. Untuk ketajaman maksimal, buka **Pengaturan → Tampilan dunia 3D → Resolusi → HD**. Pilih **Otomatis** untuk menyesuaikan beban perangkat.
 
