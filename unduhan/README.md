@@ -1,5 +1,7 @@
 # Paket siap main Windows
 
+**Tahap 34** membuka dungeon pesisir Kubah Pasang, tiga fase Rajapit, dan misi rahasia Nyanyian Karang. Pilih **Pusat Misi → A13**. [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Tahap 34](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-34/unduhan/Jelajah-Sains-Tahap-34-Windows.zip) · [Panduan dan hasil uji](../docs/tahap-34.md)
+
 **Tahap 33** menambahkan level 1–10, tiga kemampuan, dan empat modul pendamping. Buka **Pusat Misi → Profil penjelajah**. [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Tahap 33](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-33/unduhan/Jelajah-Sains-Tahap-33-Windows.zip) · [Panduan dan hasil uji](../docs/tahap-33.md)
 
 **Tahap 32** menambahkan patroli melawan tiga musuh di peta 3D. Pilih **Jelajah bebas → Mulai patroli** di Atlas Kota Sains, Kebun Kehidupan, atau Bengkel. [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Tahap 32](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-32/unduhan/Jelajah-Sains-Tahap-32-Windows.zip) · [Panduan dan hasil uji](../docs/tahap-32.md)

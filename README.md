@@ -1,6 +1,8 @@
 # Jelajah Sains
 
-**Tahap 33 · Level dan perlengkapan penjelajah** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-33/unduhan/Jelajah-Sains-Tahap-33-Windows.zip) · [Panduan dan hasil uji](docs/tahap-33.md)
+**Tahap 34 · Kubah Pasang dan Rajapit** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-34/unduhan/Jelajah-Sains-Tahap-34-Windows.zip) · [Panduan dan hasil uji](docs/tahap-34.md)
+
+Pilih **Pusat Misi → A13 · Kubah Pasang** untuk masuk ke reruntuhan Pesisir. Nyalakan segel dan lentera, hadapi Rajapit dalam tiga fase, lalu temukan cara membuka **A14 · Nyanyian Karang**. Gunakan **Menu** untuk mengulang satu ruang.
 
 Buka **Pusat Misi → Profil penjelajah** untuk melihat level, merakit modul pendamping, dan memilih kemampuan. Kemenangan patroli dari Tahap 32 ikut dihitung. Pilih **Buka rute** di resep untuk mencari bahan.
 
