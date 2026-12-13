@@ -86,7 +86,7 @@ import type { FishGroup } from '../data/riverContent';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { places, type PlaceId } from '../data/content';
-import { findPath, walkable, type Point } from './navigation';
+import { findPath, walkable, type NavigationArea, type Point } from './navigation';
 import { createCharacter, type CharacterRig } from './character';
 import { CharacterAnimator, turnToward, type InteractionPose } from './characterAnimator';
 import { FollowCamera, type CameraDistance } from './cameraController';
@@ -204,6 +204,12 @@ export class World {
   readonly climate=new Climate(loadClimate());
   private atmosphere:FieldAtmosphere|null=null;
   fieldMode=false;
+  gardenCombat:{area:NavigationArea;frameCamera:()=>void}|null=null;
+  setGardenCombat(combat:World['gardenCombat']){
+    this.gardenCombat=combat;
+    if(this.gardenView)this.gardenView.markers.visible=!combat;
+    this.refreshView();
+  }
   onPatrolFrame:((seconds:number)=>void)|null=null;
   private regionRoot = Object.assign(new THREE.Group(),{name:'active-region'});private regionDisposals=0;
   swimming=false;private swimDistance=0;
@@ -359,7 +365,7 @@ export class World {
     if (!walkable(this.position, this.navigation)) this.resetPosition();
   }
   get places() {return this.region==='coast'&&this.dive.active?divePointPlaces:this.region==='space'&&this.expedition.phase==='preparation'?preparationPlaces:this.region==='space'&&this.expedition.outside?evaPlaceList:regions[this.region].places;}
-  get navigation() {if(this.region==='space'&&this.expedition.phase==='preparation')return preparationNavigation; if(this.region==='geopark')return geoNavigation(this.geoProgress.exercise || this.geoSideExercise);if(this.boat.aboard)return this.region==='coast'?coastalBoatNavigation:boatNavigation;if(this.swimming)return poolSwimmingNavigation;return this.region==='rimba'?rimbaNavigation(this.rimbaProgress.cOpen,this.pushing,this.canopyRestored):regions[this.region].navigation; }
+  get navigation() {if(this.gardenCombat)return this.gardenCombat.area; if(this.region==='space'&&this.expedition.phase==='preparation')return preparationNavigation; if(this.region==='geopark')return geoNavigation(this.geoProgress.exercise || this.geoSideExercise);if(this.boat.aboard)return this.region==='coast'?coastalBoatNavigation:boatNavigation;if(this.swimming)return poolSwimmingNavigation;return this.region==='rimba'?rimbaNavigation(this.rimbaProgress.cOpen,this.pushing,this.canopyRestored):regions[this.region].navigation; }
   get interactionRadius() {return this.pushing?rimbaCartConfig.interaction:characterConfig.interactionRadius;}
   approach(id:PlaceId) {
     if (id === 'cargoParcel' || id === 'cargoUnload') return .65;
@@ -1014,7 +1020,8 @@ export class World {
     this.metric('framing',this.followCamera.framingDistance);
     this.metric('cameraDistance',this.cameraDistance);
     if(conversation)this.followCamera.distanceScale=innerWidth<innerHeight?.75:.60;
-    if(!(this.region==='space'&&(this.expedition.controlledPose&&!this.expedition.outside||this.spaceFocus&&(this.spaceEarthView||this.spaceDetail))))this.followCamera.update(greenhouseFocus?this.greenhouseCameraPoint:this.diveFocus?this.diveCameraPoint:this.marketFocus&&this.region==='town'?this.marketCameraPoint:this.spaceFocus&&this.region==='space'&&this.spaceView?this.spaceView.cameraPoint:this.geoFocus&&this.region==='geopark'?this.geoCameraPoint:this.pontoonFocus&&this.region==='river'?this.pontoonCameraPoint:this.solidFocus&&this.region==='rimba'?this.solidCameraPoint:this.hydraulicFocus&&this.region==='workshop'?this.hydraulicCameraPoint:this.rov.active?this.rovCameraPoint:this.coastalFocus&&this.region==='coast'?this.coastalCameraPoint:this.energyFocus&&this.region==='workshop'?this.energyCameraPoint:this.electromagnetCamera&&this.region==='workshop'?this.electromagnetCameraPoint:conversation?this.conversationPoint:this.position, this.cargo.aboard?cargoDt:dt, this.reducedMotion);
+    if(this.gardenCombat)this.gardenCombat.frameCamera();
+    else if(!(this.region==='space'&&(this.expedition.controlledPose&&!this.expedition.outside||this.spaceFocus&&(this.spaceEarthView||this.spaceDetail))))this.followCamera.update(greenhouseFocus?this.greenhouseCameraPoint:this.diveFocus?this.diveCameraPoint:this.marketFocus&&this.region==='town'?this.marketCameraPoint:this.spaceFocus&&this.region==='space'&&this.spaceView?this.spaceView.cameraPoint:this.geoFocus&&this.region==='geopark'?this.geoCameraPoint:this.pontoonFocus&&this.region==='river'?this.pontoonCameraPoint:this.solidFocus&&this.region==='rimba'?this.solidCameraPoint:this.hydraulicFocus&&this.region==='workshop'?this.hydraulicCameraPoint:this.rov.active?this.rovCameraPoint:this.coastalFocus&&this.region==='coast'?this.coastalCameraPoint:this.energyFocus&&this.region==='workshop'?this.energyCameraPoint:this.electromagnetCamera&&this.region==='workshop'?this.electromagnetCameraPoint:conversation?this.conversationPoint:this.position, this.cargo.aboard?cargoDt:dt, this.reducedMotion);
     if(this.region==='space'&&this.expedition.controlledPose&&!this.expedition.outside){
       if(this.expedition.inVehicle){const ship=this.expedition.shipPosition();this.expeditionTarget.set(ship.x,ship.y+1.15,ship.z);this.expeditionCamera.set(ship.x+5,ship.y+2.8,ship.z+5.5);}else{this.expeditionTarget.set(14,1.2,21);this.expeditionCamera.set(18.6,3.5,25.6);}
       this.camera.setViewOffset(innerWidth,innerHeight,innerWidth>=701?innerWidth*.18:0,innerWidth<701?innerHeight*.16:0,innerWidth,innerHeight);this.spaceInstrumentCamera.update(this.camera,this.expeditionCamera,this.expeditionTarget,dt,this.reducedMotion);this.camera.layers.set(0);
@@ -1097,7 +1104,7 @@ export class World {
     this.metric('weather',this.climate.weather);
     this.metric('period',this.climate.period);
     this.metric('rain',String(!!rain));
-    if(this.fieldMode)for(const label of this.regionLabels){
+    if(this.fieldMode||this.gardenCombat)for(const label of this.regionLabels){
       if(this.onPatrolFrame || label.visible && label.userData.place!==nearest && !label.userData.rimbaTrailSign)label.visible=false;
     }
     for(const label of this.regionLabels) {

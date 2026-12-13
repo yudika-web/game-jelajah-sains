@@ -11,7 +11,7 @@ export function turnToward(current: number, target: number, dt: number, response
 }
 export class CharacterAnimator {
   pose: InteractionPose = 'none';
-  patrolAction:'guard'|'pulse'|null=null;
+  patrolAction:'guard'|'pulse'|'dash'|null=null;
   pushing = false;
   swimming=false;
   boating = false;
@@ -172,7 +172,12 @@ export class CharacterAnimator {
       r.leftArm.shoulder.rotation.z=-.025;r.rightArm.shoulder.rotation.z=.025;
       r.torso.rotation.x=reducedMotion?0:.06;
     }
-    if(this.patrolAction){
+    if(this.patrolAction==='dash'&&!reducedMotion){
+      r.visual.position.y-=.18;
+      r.torso.rotation.x=.36;
+      r.leftArm.shoulder.rotation.x=.85;
+      r.rightArm.shoulder.rotation.x=.85;
+    }else if(this.patrolAction){
       const guard=this.patrolAction==='guard';
       r.leftArm.shoulder.rotation.set(guard?-1.1:-.65,0,guard?.26:-.12);
       r.rightArm.shoulder.rotation.set(guard?-1.1:-1.52,0,guard?-.26:.06);

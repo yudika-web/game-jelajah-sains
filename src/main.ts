@@ -22,6 +22,7 @@ import { createFieldAudio } from './game/fieldAudio';
 import { riverCards } from './data/riverContent';
 import {profile} from './game/explorerKit';
 import {openExplorerKit} from './game/explorerKitUI';
+import {createGardenDuel} from './game/gardenDuelUI';
 import {createPatrolUI} from './game/patrolUI';
 import { createFieldUI } from './game/fieldUI';
 import { initialFieldNotes } from './game/fieldNotes';
@@ -1776,7 +1777,7 @@ async function fullscreen() {
     else await document.exitFullscreen();
   } catch { toast('Layar penuh tidak tersedia. Kamu tetap dapat bermain di tampilan ini.'); }
 }
-function interaction() { if(world?.onPatrolFrame)return; if(classPaused()||classBusy)return; if(world?.cargo.aboard){cargoUI.exit();return;} const near = world?.nearest(); if (near) interactAt(near); else world?.waveToNeighbour(); }
+function interaction() { if(world?.onPatrolFrame){gardenDuel.key('e');return;} if(classPaused()||classBusy)return; if(world?.cargo.aboard){cargoUI.exit();return;} const near = world?.nearest(); if (near) interactAt(near); else world?.waveToNeighbour(); }
 
 function startPlaying() {
   if (!world||storageBlocked||classBusy) return;
@@ -1918,14 +1919,39 @@ function showCanopy(resume?:StoryMode) {
     save:saveCanopy,
   });
 }
+const gardenDuel=createGardenDuel({
+  checkpoint:()=>expedition.chapterOne?.A01??0,
+  save:step=>{
+    if(storageBlocked||classroom||importBusy)return Promise.resolve(false);
+    if((expedition.chapterOne?.A01??0)>=step)return Promise.resolve(true);
+    expedition={...expedition,chapterOne:{...expedition.chapterOne,A01:step}};
+    return saveExplorer();
+  },
+  open:openPanel,close:closePanel,clear:()=>clearInput(),center:showMissionCenter,
+  next:()=>showChapterMission('A02'),cue:low=>fieldAudio.cue(preferences.effects,low),
+});
+async function enterGardenDuel(){
+  if(!world||world.onPatrolFrame||classBusy)return;
+  if(world.locomotionMode!=='land'||world.pushing){
+    const feedback=$('mission-launch-feedback');
+    feedback.textContent='Kembali ke jalur darat tanpa kendaraan untuk menghadapi drone.';
+    feedback.hidden=false;return;
+  }
+  if(!started)startPlaying();
+  closePanel();
+  setFieldMode(false);
+  await changeRegion('garden');
+  if(world.region==='garden'&&!storageBlocked&&!classroom)gardenDuel.start(world,explorerProfile().bonuses);
+}
 function showChapterMission(id:ChapterMission) {
   if (classroom || storageBlocked || importBusy || travelling || !world) return;
+  if(id==='A01'){void enterGardenDuel();return;}
   openPanel(chapterOne[id].title,'',id+' · EKSPEDISI');
   panel.classList.remove('character-interaction');panel.classList.add('arena-dialog');
   world.arenaOpen=true;
   disposeArena=mountChapterOne($('panel-content'),id,{
     index:expedition.chapterOne?.[id]??0,leave:showMissionCenter,
-    next:()=>id==='A01'?showChapterMission('A02'):showCanopy(),
+    next:showCanopy,
     cue:success=>fieldAudio.cue(preferences.effects,!success),
     save:async index=>{
       expedition={...expedition,chapterOne:{...expedition.chapterOne,[id]:index}};
@@ -2216,7 +2242,7 @@ async function initialize() {
       $<HTMLButtonElement>('interact').disabled = !place && !neighbour;
     };
     clearInput = bindInput(world, $('joystick'), interaction, key => {
-      if(world?.onPatrolFrame&&!panel.open){patrolUI.key(key);return;}
+      if(world?.onPatrolFrame&&!panel.open){if(world.gardenCombat)gardenDuel.key(key);else patrolUI.key(key);return;}
       if(shopUI.isOpen()){if(key==='escape')shopUI.cancel();return;}
       if(wardrobeUI.isOpen()){if(key==='escape')wardrobeUI.cancel();return;}
       if (key === 'escape') { if(buoyancyUI.trial.phase!=='idle'){buoyancyUI.cancel();return;} if(irrigationUI.sampling.phase!=='idle'){irrigationUI.cancel();return;} if(riverUI.session.active){riverUI.cancel();return;} if (panel.open) closePanel(); else if (started) settings(); return; }

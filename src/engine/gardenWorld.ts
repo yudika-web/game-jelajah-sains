@@ -15,6 +15,7 @@ interface Builder {
   npc(id: PlaceId, x: number, z: number): void;
 }
 export interface GardenView {
+  markers: THREE.Group;
   update(p: GardenProgress): void;
   water(group: Group): void;
   frame(dt: number, reducedMotion: boolean): void;
@@ -92,10 +93,12 @@ export function buildGarden({root, box: b, label, npc}: Builder): GardenView {
   for (const x of [-1.8,1.8]) b(.3,3.4,.3,'#9b754e',x,1.7,16);
   b(4.3,.5,.45,'#648564',0,3.4,16);
   label('KOTA SAINS →',0,4.1,16,'townGate',true);
+  const signs=new EnvironmentKit(root);
   for (const [text,x,z] of [['PETAK A & B ↑',1.9,1.7],['← BUKU · TANDON →',1.9,5.5]] as const) {
-    b(.14,1.6,.14,'#92744e',x,.8,z); env.sign(text,x,1.64,z,2.32);
+    signs.box(.14,1.6,.14,'#92744e',x,.8,z); signs.sign(text,x,1.64,z,2.32);
   }
   [[-14,-13],[-14,0],[-14,14],[14,-12],[14,-5],[14,6],[-4,-13],[6,-13]].forEach(([x,z],i)=>env.tree(x,z,i));
+  signs.finish();
   const plants: { group: Group; index: number; seed: THREE.Mesh; stem: THREE.Mesh; leaves: THREE.Mesh[] }[] = [];
   const leafGeometry = new THREE.SphereGeometry(1,6,4).scale(.16,.04,.08);
   const stemGeometry = new THREE.CylinderGeometry(.025,.035,1,6);
@@ -140,7 +143,7 @@ export function buildGarden({root, box: b, label, npc}: Builder): GardenView {
     if (isGreenhousePlace(p.id)) continue;
     if(p.id==='sari') npc(p.id,p.x,p.z);
     else if(!['plotA','plotB','townGate'].includes(p.id)) label(p.short,p.x,p.id==='waterTank'?3.7:2.7,p.z,p.id);
-    const ring=mesh(new THREE.RingGeometry(.65,.76,24),p.color,p.x,.12,p.z); ring.rotation.x=-Math.PI/2;
+    const ring=mesh(new THREE.RingGeometry(.65,.76,24),p.color,p.x,.12,p.z,signs.root); ring.rotation.x=-Math.PI/2;
   }
   const drops = groupsOfDrops();
   function groupsOfDrops() {
@@ -152,6 +155,7 @@ export function buildGarden({root, box: b, label, npc}: Builder): GardenView {
     });
   }
   return {
+    markers:signs.root,
     update(p) {
       for(const plant of plants) {
         const planted=p.planted[plant.group], height=heightsAt(p.day,plant.group)[plant.index]*.05;

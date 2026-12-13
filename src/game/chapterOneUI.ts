@@ -1,7 +1,6 @@
 import './chapterOne.css';
 import explorer from '../assets/arena/penjelajah.webp';
-import drone from '../assets/arena/drone.webp';
-import {chapterOne,type ChapterMission} from './chapterOne';
+import {chapterOne} from './chapterOne';
 
 interface Options {
   index: number;
@@ -10,13 +9,12 @@ interface Options {
   next():void;
   cue(success:boolean):void;
 }
-export function mountChapterOne(root:HTMLElement,id:ChapterMission,options:Options) {
+export function mountChapterOne(root:HTMLElement,id:'A02',options:Options) {
   const story=chapterOne[id];
   root.innerHTML=`<section class="chapter-one" data-mission="${id}">
     <div class="chapter-landscape">
       <img class="chapter-explorer" src="${explorer}" alt="Penjelajah">
-      ${id==='A01' ? `<img class="chapter-drone" src="${drone}" alt="Drone Patroli">` : ''}
-      ${id==='A02' ? '<div class="chapter-relays" aria-hidden="true"><i></i><i></i><i></i></div>' : ''}
+      <div class="chapter-relays" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="chapter-pulse" aria-hidden="true"></div>
       <div class="chapter-markers" aria-label="Lokasi di jalur"></div>
     </div>
@@ -54,7 +52,7 @@ export function mountChapterOne(root:HTMLElement,id:ChapterMission,options:Optio
     if(!current) {
       get('.chapter-step').textContent='Bab I · Selesai';
       feedback.textContent=story.steps.at(-1)!.evidence;
-      button(actions,id==='A01'?'Lanjut ke A02':'Lanjut ke A03',options.next,true).focus({preventScroll:true});
+      button(actions,'Lanjut ke A03',options.next,true).focus({preventScroll:true});
       return;
     }
     if(step > 0) {
@@ -76,7 +74,7 @@ export function mountChapterOne(root:HTMLElement,id:ChapterMission,options:Optio
         if(!current) return;
         if(i!==current.answer) {
           options.cue(false);
-          feedback.textContent=id==='A01'?'Periksa kembali garis bidik atau tanda inti pada instruksi.':'Bandingkan relai yang menjawab dengan relai yang masih terputus.';
+          feedback.textContent='Bandingkan relai yang menjawab dengan relai yang masih terputus.';
           return;
         }
         pending=true;choices.forEach(b=>b.disabled=true);

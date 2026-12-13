@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {GardenDuel,dock,gardenCourt} from '../game/gardenDuel';
 import {EnvironmentKit} from './environmentKit';
 import {disposeRegion} from './disposeRegion';
 import {distance,type Patrol} from '../game/patrol';
@@ -115,9 +116,66 @@ function buildCompanion(root:THREE.Group,gear:NonNullable<Patrol['bonuses']['gea
   return {body,eye};
 }
 
-export function patrolView(scene:THREE.Scene,b:Patrol){
+function buildDock(root:THREE.Group){
+  const kit=new EnvironmentKit(root);
+  kit.shape(new THREE.CylinderGeometry(.86,1,.10,12),ink,0,.135,0);
+  kit.shape(new THREE.CylinderGeometry(.76,.81,.045,12),'#4c7d7b',0,.20,0);
+  for(let j=0;j<12;j++){
+    const a=j*Math.PI/6,x=Math.sin(a),z=Math.cos(a);
+    kit.box(.21,.04,.10,j%3===0?mint:gold,x*.81,.209,z*.81,0,a);
+    kit.box(.045,.04,.21,ivory,x*.43,.221,z*.43,0,a);
+  }
+  kit.cylinder(.24,.05,ink,0,.235,0);
+  kit.cylinder(.15,.06,mint,0,.24,0);
+  // Low flower boxes mark the sides of the court without covering the experimental plots.
+  for(const side of [-1,1]){
+    const x=side*4.18;
+    kit.box(.71,.38,3.9,'#985b42',x,.28,1.08);
+    kit.box(.82,.11,4.02,'#d68955',x,.49,1.08);
+    kit.box(.7,.035,3.86,'#573e38',x,.56,1.08);
+    for(let i=0;i<11;i++){
+      const z=i*.35-.66,y=.81+.1*Math.sin(i*4);
+      kit.rock(x,y-.15,z,.33,.29,.27,i%2?'#427448':'#689443',i);
+      kit.rock(x-side*.23,y-.01,z+.09,.13,.14,.18,'#8eb142',i);
+      const tint=['#ff7a5b','#ffb32a','#f78b9b'][i%3];
+      for(let j=0;j<5;j++){
+        const a=j*Math.PI*.4;
+        kit.rock(x+.103*Math.sin(a),y+.11,z+.103*Math.cos(a),.093,.08,.095,tint,i+j);
+      }
+      kit.rock(x,y+.17,z,.086,.075,.086,ivory,i);
+    }
+  }
+  kit.finish();
+  const beacon=ring(root,1.1,mint,.085);
+  beacon.position.y=.25;
+  // Ground chevrons lead to the dock without hiding the explorer.
+  const arrows=new EnvironmentKit(root);
+  for(const z of [1.34,1.75])for(const side of [-1,1])
+    arrows.box(.42,.025,.11,ivory,side*.16,.16,z,0,-side*.58);
+  arrows.finish();
+  const border=new EnvironmentKit(root);
+  const {minX,maxX,minZ,maxZ}=gardenCourt;
+  for(const x of [minX,maxX])for(let z=minZ;z<=maxZ;z+=.51)
+    border.box(.055,.03,.3,ivory,x,.125,z);
+  for(const z of [minZ,maxZ])for(let x=minX;x<=maxX;x+=.51)
+    border.box(.3,.03,.055,ivory,x,.125,z);
+  border.finish();
+  const streak=ring(root,.78,mint,.12);
+  return (b:GardenDuel,player:Point,reduced:boolean)=>{
+    beacon.visible=b.atDock;
+    beacon.scale.setScalar(reduced?1:1+.08*Math.sin(b.time*4));
+    arrows.root.visible=b.atDock&&distance(player,dock)>1.55;
+    streak.visible=!reduced&&b.dashTime>0;
+    streak.position.set(player.x,.26,player.z);
+    streak.scale.setScalar(1.3-b.dashTime*3);
+  };
+}
+
+export function patrolView(scene:THREE.Scene,b:Patrol|GardenDuel){
   const root=new THREE.Group(),actor=new THREE.Group(),target=new THREE.Group();
   root.name='field-patrol';root.add(actor,target);scene.add(root);
+  const duel=b instanceof GardenDuel?b:null;
+  const drawDock=duel?buildDock(root):null;
   const companion=b.bonuses.gear?buildCompanion(root,b.bonuses.gear):null;
   const kind=b.site.kind;
   const {body,spinners}=buildOpponent(actor,kind);
@@ -125,6 +183,8 @@ export function patrolView(scene:THREE.Scene,b:Patrol){
   if(kind==='drone')core.position.set(0,.04,.69);
   else if(kind==='vine')core.position.set(0,1.67,.59);
   else core.position.set(0,.67,1.22);
+  const charging=duel?fx(body,new THREE.TorusGeometry(.38,.028,6,32),ivory):null;
+  if(charging)charging.position.set(0,.04,.82);
   const radius=b.site.radius;
   const base=ring(actor,1.04,gold);
   const shadow=fx(actor,new THREE.CircleGeometry(.92,24),ink,.23);
@@ -154,26 +214,42 @@ export function patrolView(scene:THREE.Scene,b:Patrol){
     dispose(){scene.remove(root);disposeRegion(root);},
     draw(player:Point,reduced:boolean){
       const p=b.enemy,a=b.aim,o=b.origin,t=b.time,phase=b.phase,f=b.fraction;
+      if(duel&&drawDock)drawDock(duel,player,reduced);
       if(companion){
         companion.body.position.set(player.x+.85,1.98+(reduced?0:Math.sin(t*3)*.075),player.z+.25);
         companion.body.rotation.set(-.24,reduced?0:Math.sin(t*1.5)*.34,0);
         companion.eye.material.opacity=b.bonuses.gear==='aurora'&&!b.autoGuard ? .35 : 1;
       }
       const attacking=phase==='warn'||phase==='strike';
-      const color=phase==='exposed'||b.pulse>0?mint:attacking?'#ff4124':gold;
+      const color=phase==='exposed'||phase==='repair'||(!duel&&b.pulse>0)?mint:attacking?'#ff4124':gold;
       actor.position.set(p.x,0,p.z);
       actor.rotation.y=attacking?Math.atan2(a.x-o.x,a.z-o.z):Math.atan2(player.x-p.x,player.z-p.z);
       body.position.y=kind==='drone'?1.97+(reduced?0:.105*Math.sin(3*t)):0;
+      if(duel&&charging){
+        charging.visible=phase==='warn'||phase==='exposed';
+        charging.scale.setScalar(phase==='warn'&&!reduced?1.7-f:.99);
+        charging.material.color.set(phase==='warn'?coral:mint);
+        if(phase==='return')body.position.y=1.97-f*1.05;
+        if(phase==='repair')body.position.y=.92;
+        if(!reduced&&duel.hits&&duel.pulseCooldown>0&&duel.pulse===0)body.scale.setScalar(.92);
+        else body.scale.setScalar(1);
+        base.visible=phase!=='repair';
+      }
       body.rotation.x=reduced?0:b.pulse>0?-.16:phase==='warn'?.1*f:kind==='vine'?.045*Math.sin(3*t):0;
       for(const spinner of spinners)spinner.rotation.y=reduced?0:t*12;
       base.material.color.set(color);core.material.color.set(color);
       core.scale.setScalar(phase==='exposed'?1.53:1);
       target.visible=attacking;target.position.set(a.x,.175,a.z);
+      if(duel){
+        base.material.color.set(phase==='exposed'?mint:ivory);
+        base.material.opacity=.65;
+        area.position.y=.13;edge.position.y=.135;countdown.position.y=.14;
+      }
       edge.material.color.set(b.shield?mint:coral);
       countdown.visible=phase==='warn';countdown.scale.setScalar(1-f*.94);
-      lane.visible=attacking&&kind==='beetle';
+      lane.visible=attacking&&(kind==='beetle'||!!duel);
       if(lane.visible){
-        lane.scale.set(radius*2,distance(o,a),1);lane.position.set((o.x+a.x)/2,.157,(o.z+a.z)/2);
+        lane.scale.set(duel ? .095 : radius*2,distance(o,a),1);lane.position.set((o.x+a.x)/2,.157,(o.z+a.z)/2);
         lane.rotation.y=Math.atan2(a.x-o.x,a.z-o.z);
       }
       orb.visible=phase==='strike'&&kind!=='beetle';
@@ -186,10 +262,11 @@ export function patrolView(scene:THREE.Scene,b:Patrol){
       wave.visible=b.pulse>0;
       if(wave.visible){
         const progress=1-b.pulse/.46;
-        wave.position.set(player.x+(p.x-player.x)*progress,1+progress*.45,player.z+(p.z-player.z)*progress);
-        wave.lookAt(p.x,1.45,p.z);wave.scale.setScalar(.7+progress);
+        const from=duel?.shot??player;
+        wave.position.set(from.x+(p.x-from.x)*progress,1+progress*(duel ? .98 : .45),from.z+(p.z-from.z)*progress);
+        wave.lookAt(p.x,duel?1.98:1.45,p.z);wave.scale.setScalar(.7+progress);
       }
-      flash.visible=phase==='exposed'&&b.elapsed<.52;
+      flash.visible=(phase==='exposed'||(!!duel&&phase==='chase'&&!!b.defence&&b.defence!=='dodge'))&&b.elapsed<.52;
       if(flash.visible){
         flash.material.color.set(b.defence==='hit'?coral:mint);
         flash.position.set(a.x,.2,a.z);flash.scale.setScalar(radius*(reduced?1:.5+b.elapsed*2));

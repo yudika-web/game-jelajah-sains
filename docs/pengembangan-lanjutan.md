@@ -71,3 +71,21 @@ Pilih **Menu** untuk menjeda atau mengunjungi ulang ruangan. Aktifkan **Tanpa ba
 Di **Pengaturan → Tampilan dunia 3D**, pilih resolusi Otomatis, HD, atau Hemat. Di HP, ketuk **−** atau rapatkan dua jari untuk melihat sekeliling. Ketuk angka untuk kembali ke 1×. Di laptop, putar roda mouse. Panorama memberi pandangan paling luas. Saat memeriksa alat, kamera kembali sementara dari Luas atau Panorama ke jarak normal.
 
 Tahap 21–35 selesai. Pengujian lapangan berikutnya dapat membandingkan ketajaman, kelancaran, dan pemakaian baterai dalam mode Otomatis dan HD pada iPhone serta Android fisik. Uji juga pemakaian lewat iframe situs sekolah dan sesi kelas dengan layar sentuh.
+
+## Tahap 36 · Duel Drone Patroli
+
+Buka **Pusat Misi → A01 · Penjaga Kebun Siaga**. Gerakkan penjelajah ke dok bundar di kebun, lalu pilih **Aktifkan dok**. Saat lingkaran merah muncul, keluar dari area itu sebelum bola energi jatuh. Serang inti hijau memakai Pulsa. Setelah ketiga inti padam, dekati dok dan tekan **Kalibrasi**.
+
+Gunakan joystick dan tombol Hindar, Pulsa, Perisai di HP. Di laptop gunakan WASD atau panah, Spasi untuk Hindar, F untuk Pulsa atau dok, Q untuk Perisai, dan Esc untuk Jeda. Opsi waktu reaksi lebih panjang ada di Jeda. Progres Bab I yang sudah ada tetap berlaku.
+
+## Rencana tahap berikutnya
+
+| Tahap | Fokus | Cara mengujinya |
+| --- | --- | --- |
+| 37 | Perilaku musuh dan lintasan proyektil | Musuh mengejar dan mencari posisi berbeda. Proyektil bisa terhalang benda dan mengenai sasaran di tengah lintasan. |
+| 38 | Kamera dan kontrol untuk beberapa lawan | Coba perpindahan target, arah bahaya dari luar layar, serta kenyamanan kedua ibu jari di iPhone dan Android. |
+| 39 | Animasi dan tampilan | Uji apakah sikap siap menyerang, terkena, pulih dan kalah dapat dibedakan tanpa teks. |
+| 40 | Ekspedisi di dunia 3D | Sambungkan lebih banyak misi ke lokasi fisik, pertahankan titik simpan dan akses Mode Kelas. |
+| 41 | Bos bertahap | Sediakan pola yang berbeda, jeda pemulihan dan titik ulang per fase. |
+| 42 | Kemampuan dan perlengkapan | Uji pilihan gaya bermain serta hadiah tanpa duplikasi saat misi diulang. |
+| 43 | Penyeimbangan dan pengujian perangkat | Ukur kelancaran, suhu, waktu muat dan tingkat kesulitan di HP fisik serta laptop. |

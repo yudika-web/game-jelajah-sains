@@ -2,14 +2,8 @@ export const chapterOneIds = ['A01','A02'] as const;
 export type ChapterMission = typeof chapterOneIds[number];
 export const chapterOne = {
   A01: {
-    title:'Penjaga Kebun Siaga', region:'garden', keywords:'drone kalibrasi perisai pulsa pos pembibitan',
-    story:'Sari meminta bantuan menyelaraskan Drone Patroli. Lampu penunjuk berubah ketika sensor menemukan gangguan.',
-    recap:'Drone kembali merespons dan mengirim koordinat tiga relai. Pak Damar menunggu laporan di Rimba.',
-    steps:[
-      { title:'Periksa dok pengisian', prompt:'Drone diam dan antenanya mengarah ke jalur pembibitan. Periksa panel dok sebelum mengaktifkan drone.', choices:['Buka panel dok'], answer:0, evidence:'Panel mendeteksi mode patroli dengan sinyal terputus.', x:26,y:65 },
-      { title:'Pilih tempat berlindung', prompt:'Drone menandai jalur tengah dengan garis bidik. Di timur ada petak bibit terbuka. Ceruk kayu berada di barat.', choices:['Berlindung di ceruk barat','Bertahan di jalur tengah','Masuk petak bibit timur'], answer:0,evidence:'Dari ceruk, garis bidik lewat tanpa mengenai penjelajah.',x:22,y:76 },
-      { title:'Kalibrasi pulsa', prompt:'Garis bidik hilang dan inti drone menyala. Kapan pulsa kalibrasi dikirim?', choices:['Saat garis bidik muncul','Saat inti terbuka'],answer:1,evidence:'Pulsa menyelaraskan sensor. Drone kembali berjaga.',x:73,y:57 },
-    ],
+    title:'Penjaga Kebun Siaga', region:'garden', keywords:'drone kalibrasi perisai pulsa hindar pertarungan kebun dok',
+    steps:['Aktifkan dok','Netralkan inti pertama','Selaraskan sensor'],
   },
   A02: {
     title:'Sinyal Hilang di Perbatasan', region:'rimba', keywords:'suar radio relai sinyal antena gangguan pak damar',

@@ -1,0 +1,172 @@
+import type {World} from '../engine/world';
+import {patrolView} from '../engine/patrolView';
+import {distance} from './patrol';
+import {coreHP,dashDelay,dock,GardenDuel,gardenCourt,guardDelay,pulseDelay} from './gardenDuel';
+import type {PatrolBonuses} from './explorerKit';
+import './gardenDuel.css';
+
+interface Context {
+  checkpoint:()=>number;
+  save:(step:number)=>Promise<boolean>;
+  open:(title:string,html:string,kicker:string)=>void;
+  close:()=>void;
+  clear:()=>void;
+  center:()=>void;
+  next:()=>void;
+  cue:(low:boolean)=>void;
+}
+function prompt(b:GardenDuel,near:boolean,mobile:boolean){
+  if(b.phase==='dock')return near?'Aktifkan dok pengisian':mobile?'Gerakkan joystick ke dok bercahaya':'WASD atau panah ke dok bercahaya';
+  if(b.phase==='repair')return near?'Selaraskan sensor drone':'Kembali ke dok bercahaya';
+  if(b.phase==='return')return 'Drone kembali ke dok';
+  if(b.phase==='warn'||b.phase==='strike')return b.shield?'Perisai aktif · Tetap bergerak!':'Keluar dari lingkaran merah!';
+  if(b.phase==='exposed')return 'Inti terbuka · Tembakkan Pulsa!';
+  if(b.defence==='hit')return 'Terkena · Hindari tanda merah';
+  if(b.defence==='shield'||b.defence==='aurora')return 'Ditahan · Hindar untuk membuka inti';
+  if(b.armor===1)return 'Hindari bidikan agar inti terbuka';
+  return b.defence==='dodge'?'Drone berpindah posisi':'Pulsa mengikis pelindung';
+}
+
+const get=(id:string)=>document.getElementById(id)!;
+const button=(id:string)=>get(id) as HTMLButtonElement;
+const symbols={
+  guard:'<path d="M12 2 3 6v6c1 5 4 8 9 10 5-2 8-5 9-10V6Z"/><path d="M8 12l3 3 5-6"/>',
+  dash:'<path d="M3 6l6 6-6 6m8-12 6 6-6 6M3 12H1m14 0h8"/>',
+  fire:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/><path d="M12 0v6m0 12v6M0 12h6m12 0h6"/>'
+};
+function action(id:keyof typeof symbols,label:string,key:string){
+  return `<button id="duel-${id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${symbols[id]}</svg><span>${label}</span><kbd>${key}</kbd></button>`;
+}
+export function createGardenDuel(c:Context){
+  let handle:((key:string)=>void)|undefined;
+  function start(w:World,bonuses:PatrolBonuses,relaxed=w.reducedMotion){
+    if(w.onPatrolFrame||w.region!=='garden')return;
+    const checkpoint=c.checkpoint(),area={...w.navigation,bounds:gardenCourt};
+    const b=new GardenDuel(area,bonuses,checkpoint,relaxed);
+    const view=patrolView(w.scene,b);
+    const yaw=w.yaw;
+    c.close();c.clear();w.yaw=0;
+    w.position.set(0,0,b.atDock?2.5:1);
+    w.facePoint(b.enemy);
+    const hud=document.createElement('section');
+    hud.id='duel';hud.classList.toggle('duel-still',w.reducedMotion);
+    hud.innerHTML=`<div class="duel-status">
+      <div><b>Drone Patroli</b><span id="duel-health" aria-label="Energi pemain"></span>
+        <button id="duel-pause" aria-label="Jeda pertarungan">Jeda</button></div>
+      <div id="duel-armor">${'<i></i>'.repeat(3)}</div>
+      <strong role="status" id="duel-hint"></strong><div id="duel-clock"></div>
+    </div>
+    <div class="duel-actions">
+      <button id="duel-dock"><span></span><kbd>F</kbd></button>
+      ${action('guard','Perisai','Q')}${action('dash','Hindar','Spasi')}${action('fire','Pulsa','F')}
+    </div>`;
+    document.querySelector('.hud')!.append(hud);
+    document.body.classList.add('duelling');get('toast').hidden=true;
+    const dash=button('duel-dash'),guard=button('duel-guard'),fire=button('duel-fire'),use=button('duel-dock');
+    const hp=get('duel-health'),armor=get('duel-armor'),hint=get('duel-hint'),clock=get('duel-clock');
+    function frameCamera(){
+      // Fit both silhouettes across the narrowest dimension while strafing.
+      const a=w.position,e=b.enemy,camera=w.camera;
+      const x=a.x*.53+e.x*.47,z=(a.z+e.z)*.5;
+      const span=Math.abs(a.x-e.x)*.54+2.08;
+      const d=Math.max(innerHeight<500?14:12,span/(.42*camera.aspect)+1.45,Math.abs(a.x-e.x)/(.81*camera.aspect)+4.9);
+      if(camera.view?.enabled)camera.clearViewOffset();
+      camera.position.set(x,1.12+d*.60,z+d*.80);
+      camera.lookAt(x,1.12,z);
+    }
+    w.setGardenCombat({area,frameCamera});
+    function stop(){
+      c.clear();w.onPatrolFrame=null;w.setGardenCombat(null);w.yaw=yaw;
+      w.playerAnimator.patrolAction=null;view.dispose();hud.remove();handle=undefined;
+      document.body.classList.remove('duelling');
+    }
+    function finish(){
+      stop();
+      const won=b.phase==='won';
+      c.open(won?'Drone kembali berjaga':'Energi habis',`
+        <p>${b.dodged} serangan dihindari · ${3-b.cores}/3 inti dinetralkan</p>
+        <p>${won?'Sensor kini mengikuti sinyal dok. Drone mengirim koordinat tiga relai di Rimba.':'Saat lingkaran merah muncul, geser joystick atau tekan Hindar. Balas dengan Pulsa saat inti berwarna hijau.'}</p>
+        ${won?'<p id="duel-reward" role="status">Menyimpan progres…</p><button class="primary" id="duel-next">Lanjut ke A02</button>':''}
+        <button class="${won?'secondary':'primary'}" id="duel-retry">${won?'Main lagi':'Coba lagi'}</button>
+        <button class="secondary" id="duel-exit">Ke Pusat Misi</button>`,'A01 · PENJAGA KEBUN SIAGA');
+      if(won){
+        const reward=get('duel-reward');
+        get('duel-next').onclick=c.next;
+        void c.save(3).then(ok=>{
+          if(reward.isConnected)reward.textContent=!ok?'Progres belum tersimpan.':checkpoint===3?'Hadiah 100 XP sudah tercatat.':'+100 XP Ekspedisi';
+        });
+      }
+      get('duel-retry').onclick=()=>start(w,bonuses,b.relaxed);
+      get('duel-exit').onclick=c.center;
+    }
+    function pause(){
+      if(w.paused||b.done)return;
+      c.open('Penjaga Kebun Siaga',`
+        <p>Gerakkan joystick atau gunakan WASD. Tekan <b>Hindar</b> (Spasi) untuk melesat mengikuti arah gerak. Tanpa arah, karakter melesat ke samping.</p>
+        <p>Keluar dari lingkaran merah sebelum bola energi jatuh. Tekan <b>Pulsa</b> (F) sambil bergerak. Dua pulsa saat inti terbuka bisa menetralkan satu inti.</p>
+        <p><b>Perisai</b> (Q) menahan satu serangan. Inti hanya terbuka jika serangan meleset.</p>
+        <label class="check-label"><input id="duel-relaxed" type="checkbox" ${b.relaxed?'checked':''}> Waktu reaksi lebih panjang</label>
+        <button class="primary" id="duel-resume">Lanjutkan</button>
+        <button class="secondary" id="duel-exit">Ke Pusat Misi</button>`,'A01 · JEDA');
+      const option=get('duel-relaxed') as HTMLInputElement;
+      option.onchange=()=>{const fraction=b.fraction;b.relaxed=option.checked;b.elapsed=b.duration*fraction;};
+      get('duel-resume').onclick=c.close;
+      get('duel-exit').onclick=()=>{stop();c.center();};
+    }
+    function cooldown(node:HTMLButtonElement,time:number,delay:number){
+      const value=Math.ceil(100*time/delay)+'%';
+      if(node.style.getPropertyValue('--cool')!==value)node.style.setProperty('--cool',value);
+    }
+    function draw(){
+      const near=distance(w.position,dock)<=1.55;
+      const state=[b.phase,b.health,b.armor,b.cores,near,b.shield,b.canShield,b.dashCooldown>0,b.pulseCooldown>0,b.defence].join('-');
+      if(hud.dataset.state!==state){
+        hud.dataset.state=state;hud.dataset.phase=b.phase;
+        hud.classList.toggle('duel-hit',b.phase==='chase'&&b.defence==='hit');
+        hud.dataset.cores=String(b.cores);hud.dataset.hp=String(b.health);
+        hp.textContent='♥'.repeat(b.health)+'♡'.repeat(b.maxHealth-b.health);
+        hp.setAttribute('aria-label',b.health+' energi tersisa');
+        armor.setAttribute('aria-label',b.cores+' inti tersisa');
+        Array.from(armor.children).forEach((bar,i)=>{
+          (bar as HTMLElement).style.setProperty('--fill',(i<b.cores-1?100:i===b.cores-1?100*b.armor/coreHP:0)+'%');
+        });
+        hint.textContent=prompt(b,near,w.mode!=='laptop');
+        dash.hidden=guard.hidden=fire.hidden=!b.combat;
+        use.hidden=!b.atDock;use.disabled=!near;
+        use.querySelector('span')!.textContent=b.phase==='repair'?'Kalibrasi':'Aktifkan dok';
+        dash.disabled=b.dashCooldown>0;guard.disabled=!b.canShield;fire.disabled=b.pulseCooldown>0;
+      }
+      cooldown(dash,b.dashCooldown,dashDelay);cooldown(guard,b.guardCooldown,guardDelay);cooldown(fire,b.pulseCooldown,pulseDelay);
+      const scale='scaleX('+(b.duration?1-b.fraction:0)+')';
+      if(clock.style.transform!==scale)clock.style.transform=scale;
+      w.playerAnimator.patrolAction=b.dashTime>0?'dash':b.shield?'guard':b.pulse>0?'pulse':null;
+      view.draw(w.position,w.reducedMotion);
+    }
+    handle=key=>{
+      if(w.paused||b.done)return;
+      if(key==='escape'){pause();return;}
+      if((key==='f'||key==='e')&&b.atDock){
+        if(!b.interact(w.position))return;
+        if(b.done){finish();return;}
+        void c.save(1);
+      }else if(!(key==='space'&&b.evade(w.move,w.position)||key==='q'&&b.protect()||key==='f'&&b.fire(w.position)))return;
+      c.cue(false);draw();
+    };
+    for(const [node,key] of [[dash,'space'],[guard,'q'],[fire,'f'],[use,'f']] as const){
+      // The second thumb is not a primary pointer and may never synthesize a click.
+      node.onpointerdown=e=>{if(e.pointerType!=='mouse'&&!node.disabled){e.preventDefault();handle?.(key);}};
+      node.onclick=e=>{if(!e.detail||!(e instanceof PointerEvent)||e.pointerType==='mouse')handle?.(key);};
+    }
+    get('duel-pause').onclick=pause;
+    w.onPatrolFrame=dt=>{
+      const phase=b.phase,cores=b.cores;
+      b.step(dt,w.position);
+      if(b.done){finish();return;}
+      if(cores===3&&b.cores===2)void c.save(2);
+      if(phase!==b.phase)c.cue(b.phase==='warn'||b.defence==='hit');
+      w.facePoint(b.enemy);draw();
+    };
+    draw();
+  }
+  return {start,key:(key:string)=>handle?.(key)};
+}

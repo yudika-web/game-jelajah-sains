@@ -1,5 +1,6 @@
 import {createServer} from 'node:http';
 import {expect,test, type FrameLocator, type Page} from '@playwright/test';
+test.setTimeout(180000);
 const button=(view:Page|FrameLocator,name:string)=>view.getByRole('button',{name,exact:true});
 async function fromCenter(view:Page|FrameLocator,name:string) {
   await expect(view.locator('#world')).toHaveAttribute('data-ready','true');
@@ -24,14 +25,42 @@ test('Bab I resumes inside an iframe and leads from the nursery to A03',async({p
   await page.goto(`http://127.0.0.1:${address.port}/`);
   const view=page.frameLocator('iframe');
   await fromCenter(view,'Mainkan A01');
-  await choose(view,'Buka panel dok');
-  await expect(view.locator('.chapter-controls h3')).toHaveText('Pilih tempat berlindung');
+  const hud=view.locator('#duel');
+  await expect(hud).toHaveAttribute('data-phase','dock',{timeout:30000});
+  await expect(view.locator('#duel-dock')).toBeDisabled();
+  await page.keyboard.down('w');
+  await expect(view.locator('#duel-dock')).toBeEnabled({timeout:10000});
+  await page.keyboard.up('w');
+  await page.keyboard.press('f');
+  await expect(hud).toHaveAttribute('data-phase',/chase|warn/);
+  await expect(view.locator('body')).toHaveAttribute('data-save-state','committed');
   await page.reload();
   await fromCenter(view,'Lanjutkan A01');
-  await choose(view,'Bertahan di jalur tengah');
-  await expect(view.locator('.chapter-feedback')).toContainText('Periksa kembali');
-  await button(view,'Berlindung di ceruk barat').click();
-  await choose(view,'Saat inti terbuka');
+  const phase=(value:string)=>expect(hud).toHaveAttribute('data-phase',value,{timeout:24000});
+  await phase('warn');
+  await page.keyboard.press('Escape');
+  await view.locator('#duel-relaxed').check();
+  await expect(hud).toHaveAttribute('data-phase','warn');
+  await view.locator('#duel-resume').click();
+  for(let i=0;i<3;i++){
+    await phase('warn');
+    await page.keyboard.press('Space');
+    await phase('exposed');
+    await page.keyboard.press('f');
+    await expect(view.locator('#duel-fire')).toBeDisabled();
+    await expect(view.locator('#duel-fire')).toBeEnabled({timeout:10000});
+    await page.keyboard.press('f');
+    await expect(hud).toHaveAttribute('data-cores',String(2-i),{timeout:10000});
+  }
+  await phase('repair');
+  await expect(hud).toHaveAttribute('data-hp','3');
+  const towardDock=Number(await view.locator('#world').getAttribute('data-x'))>0?'a':'d';
+  await page.keyboard.down(towardDock);
+  await view.locator('#duel-dock:enabled').waitFor({timeout:10000});
+  await page.keyboard.up(towardDock);
+  await view.locator('#duel-dock').click();
+  await expect(view.locator('#duel-reward')).toContainText('+100 XP');
+  await expect(hud).toHaveCount(0);
   await button(view,'Lanjut ke A02').click();
   await choose(view,'Kirim ping di Pos Rimba');
   await choose(view,'Kirim ping di Titian');
@@ -42,6 +71,12 @@ test('Bab I resumes inside an iframe and leads from the nursery to A03',async({p
   await expect(button(view,'Tinjau A01')).toBeVisible();
   await expect(button(view,'Tinjau A02')).toBeVisible();
   await expect(button(view,'Mainkan A03')).toBeInViewport();
+  await button(view,'Tinjau A01').click();
+  await phase('dock');
+  await view.locator('#duel-pause').click();
+  await view.locator('#duel-exit').click();
+  await expect(button(view,'Tinjau A01')).toBeVisible();
+  await expect(button(view,'Tinjau A02')).toBeVisible();
   } finally {host.closeAllConnections();host.close();}
 });
 test('teacher can filter directly to an IPA episode without expedition progress',async({page})=>{
