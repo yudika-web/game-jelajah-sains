@@ -1,9 +1,13 @@
 import {sweepAxis, type NavigationArea, type Point} from '../engine/navigation';
+import {along,contact,firstBarrier,Orb} from './flight';
 import {distance, type Defence} from './patrol';
 import type {PatrolBonuses} from './explorerKit';
 
 export const dock={x:0,z:0};
 export const gardenCourt={minX:-3.45,maxX:3.45,minZ:-1,maxZ:2.55};
+// These garden screens stand just beyond the northern edge of the walking area.
+// Coordinates are shared with the 3D frames and the collision test.
+export const screens=[-2.3,2.3].map(x=>({x,z:-1.56,width:1.32,depth:.16}));
 export const coreHP=4;
 export const dashDelay=1.45, guardDelay=9, pulseDelay=.52;
 type Phase='dock'|'chase'|'warn'|'strike'|'exposed'|'return'|'repair'|'won'|'lost';
@@ -16,6 +20,21 @@ export class GardenDuel {
   readonly aim={x:0,z:0};
   readonly origin={x:0,z:0};
   readonly shot={x:0,z:0};
+  readonly orb=new Orb(this.origin,this.aim,this.site.radius);
+  readonly pulseTarget={x:0,z:0};
+  readonly wave={x:0,z:0};
+  private readonly previous={x:0,z:0};
+  private readonly probe={x:0,z:0};
+  private readonly priorEnemy={x:0,z:0};
+  private readonly waveEnd={x:0,z:0};
+  private readonly recharge=[0,0];
+  private lastPlayer:Point|null=null;
+  private waveWall=Infinity;
+  private flank=0;
+  aimedScreen=-1;
+  coverCount=0;
+  pulseResult:'blocked'|'miss'|'hit'|null=null;
+  pulseFlash=0;
   private dash={x:0,z:0};
   private turn=0;
   phase:Phase='dock';
@@ -45,6 +64,16 @@ export class GardenDuel {
       this.phase='chase';
       if(checkpoint===2)this.cores=2;
     }
+  }
+  get flanking(){return this.phase==='chase'&&this.flank!==0;}
+  screenActive(index:number){
+    return this.combat&&this.phase!=='exposed'&&this.turn>=this.recharge[index];
+  }
+  private solidScreens(){
+    return screens.filter((_,i)=>this.screenActive(i));
+  }
+  get protectedAim(){
+    return (this.phase==='warn'||this.phase==='strike')&&this.aimedScreen>=0;
   }
   get done(){return this.phase==='won'||this.phase==='lost';}
   get atDock(){return this.phase==='dock'||this.phase==='repair';}
@@ -81,15 +110,36 @@ export class GardenDuel {
   }
   fire(player:Point){
     if(!this.combat||this.pulseCooldown>0)return false;
-    this.shot.x=player.x;this.shot.z=player.z;
+    this.shot.x=this.wave.x=player.x;this.shot.z=this.wave.z=player.z;
+    this.pulseTarget.x=this.enemy.x;this.pulseTarget.z=this.enemy.z;
+    this.pulseResult=null;
+    this.waveWall=firstBarrier(this.shot,this.pulseTarget,this.solidScreens(),.16).fraction;
     this.pulse=.46;this.pulseCooldown=pulseDelay;
     // A normal shot can strip plating. Only a shot timed after a successful dodge
     // can break a core. Resolve damage when the wave reaches the drone.
     this.damage=this.phase==='exposed'?2:1;
-    if(this.damage===2&&this.bonuses.skill==='echo'&&!this.echo){this.echo=true;this.damage=coreHP;}
+    if(this.damage===2&&this.bonuses.skill==='echo'&&!this.echo)this.damage=coreHP;
     return true;
   }
+  private advancePulse(dt:number){
+    const start=1-this.pulse/.46;
+    this.pulse=Math.max(0,this.pulse-dt);
+    const end=1-this.pulse/.46;
+    along(this.waveEnd,this.shot,this.pulseTarget,end);
+    const t=contact(this.wave,this.waveEnd,this.priorEnemy,this.enemy,.76);
+    const target=start+(end-start)*t;
+    const wall=this.phase==='exposed'?Infinity:this.waveWall;
+    const stop=Math.min(end,wall,target);
+    along(this.wave,this.shot,this.pulseTarget,stop);
+    if(stop===wall)this.pulseResult='blocked';
+    else if(stop===target)this.pulseResult='hit';
+    else if(end>=1)this.pulseResult='miss';
+    else return;
+    this.pulse=0;this.pulseFlash=.24;
+    if(this.pulseResult==='hit')this.impact();
+  }
   private impact(){
+    if(this.damage===coreHP)this.echo=true;
     this.hits++;
     this.armor=Math.max(this.damage===1?1:0,this.armor-this.damage);
     if(this.armor>0)return;
@@ -100,8 +150,29 @@ export class GardenDuel {
   }
   step(dt:number,player:Point){
     if(this.done||!Number.isFinite(dt)||dt<=0||dt>.25)return;
+    // World movement has already run for this frame. Sweep from the last observed
+    // position to the new one, adding the dash only once, in simulation time.
+    const last=this.lastPlayer??={x:player.x,z:player.z};
     const count=Math.ceil(dt*120);
-    for(let i=0;i<count&&!this.done;i++)this.tick(dt/count,player);
+    const dx=(player.x-last.x)/count,dz=(player.z-last.z)/count;
+    this.probe.x=last.x;this.probe.z=last.z;
+    for(let i=0;i<count&&!this.done;i++){
+      this.previous.x=this.probe.x;this.previous.z=this.probe.z;
+      if(dx)this.probe.x=sweepAxis(this.probe,'x',dx,this.area);
+      if(dz)this.probe.z=sweepAxis(this.probe,'z',dz,this.area);
+      this.tick(dt/count,this.probe);
+    }
+    last.x=player.x=this.probe.x;last.z=player.z=this.probe.z;
+  }
+  private pursue(player:Point,dt:number){
+    // Follow before locking. After an intercepted shot, cross to the opposite
+    // wing to see around that panel instead of repeating the same approach.
+    const side=this.flank||(!this.turn?0:this.origin.x>0?-1:1);
+    const x=this.flank?side*2.28:Math.max(-2.35,Math.min(2.35,player.x*.76+side*1.45));
+    const z=Math.max(-5.4,Math.min(-3.6,player.z-4.95));
+    const dx=x-this.enemy.x,dz=z-this.enemy.z;
+    const amount=Math.min(1,dt*5,dt*4.95/Math.max(.001,Math.hypot(dx,dz)));
+    this.enemy.x+=dx*amount;this.enemy.z+=dz*amount;
   }
   private tick(dt:number,player:Point){
     this.time+=dt;this.elapsed+=dt;
@@ -114,28 +185,33 @@ export class GardenDuel {
       player.x=sweepAxis(player,'x',this.dash.x*travel,this.area);
       player.z=sweepAxis(player,'z',this.dash.z*travel,this.area);
     }
-    if(this.pulse>0){
-      this.pulse=Math.max(0,this.pulse-dt);
-      if(!this.pulse)this.impact();
-    }
+    this.pulseFlash=Math.max(0,this.pulseFlash-dt);
+    this.priorEnemy.x=this.enemy.x;this.priorEnemy.z=this.enemy.z;
+    if(this.phase==='chase')this.pursue(player,dt);
+    if(this.pulse>0)this.advancePulse(dt);
     const f=this.fraction;
     switch(this.phase){
-      case 'chase':{
-        const x=[0,-2.3,2.3][this.turn%3];
-        this.enemy.x+=(x-this.enemy.x)*Math.min(1,dt*5);
+      case 'chase':
         if(f===1){
-          this.turn++;
           this.aim.x=player.x;this.aim.z=player.z;
           this.origin.x=this.enemy.x;this.origin.z=this.enemy.z;
-          this.defence=null;this.enter('warn');
+          this.defence=null;this.flank=0;
+          const active=this.solidScreens();
+          this.orb.lock(active);
+          this.aimedScreen=screens.indexOf(active[this.orb.barrier.index]);
+          this.enter('warn');
         }
         break;
-      }
       case 'warn':if(f===1)this.enter('strike');break;
       case 'strike':
-        // The energy orb bursts at the marked ground position, never tracking a dodge.
-        if(f===1){
-          if(distance(this.aim,player)>this.site.radius){
+        if(this.orb.advance(f,this.previous,player)){
+          if(this.orb.result==='cover'){
+            this.flank=-Math.sign(screens[this.aimedScreen].x);
+            this.recharge[this.aimedScreen]=this.turn+3;
+            this.coverCount++;
+          }
+          this.turn++;
+          if(this.orb.result!=='hit'){
             this.defence='dodge';this.dodged++;
             if(this.bonuses.skill==='mend'&&!this.healed&&this.health<this.maxHealth){
               this.health++;this.healed=true;

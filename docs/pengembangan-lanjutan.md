@@ -78,11 +78,16 @@ Buka **Pusat Misi → A01 · Penjaga Kebun Siaga**. Gerakkan penjelajah ke dok b
 
 Gunakan joystick dan tombol Hindar, Pulsa, Perisai di HP. Di laptop gunakan WASD atau panah, Spasi untuk Hindar, F untuk Pulsa atau dok, Q untuk Perisai, dan Esc untuk Jeda. Opsi waktu reaksi lebih panjang ada di Jeda. Progres Bab I yang sudah ada tetap berlaku.
 
+## Tahap 37 · Drone mengejar dan panel pelindung
+
+Di A01, hindari jalur merah sepanjang lintasan bola energi. Cobalah berdiri di balik panel biru sebelum drone mengunci sasaran. Saat garis bidik berubah biru, tunggu panel menyerap bola. Tekan Pulsa saat panel turun dan inti menyala hijau. Panel yang terkena serangan akan mati selama dua serangan berikutnya. Bersiaplah bergerak karena drone berpindah ke sisi lain.
+
+Di Atlas, Drone Prisma dan Kumbang Kristal dapat memutari penghalang setelah melihat penjelajah. Sulur Spora tetap berakar dan melontarkan spora dengan lintasan tinggi. Menjauh dari tempat jatuhnya tetap penting.
+
 ## Rencana tahap berikutnya
 
 | Tahap | Fokus | Cara mengujinya |
 | --- | --- | --- |
-| 37 | Perilaku musuh dan lintasan proyektil | Musuh mengejar dan mencari posisi berbeda. Proyektil bisa terhalang benda dan mengenai sasaran di tengah lintasan. |
 | 38 | Kamera dan kontrol untuk beberapa lawan | Coba perpindahan target, arah bahaya dari luar layar, serta kenyamanan kedua ibu jari di iPhone dan Android. |
 | 39 | Animasi dan tampilan | Uji apakah sikap siap menyerang, terkena, pulih dan kalah dapat dibedakan tanpa teks. |
 | 40 | Ekspedisi di dunia 3D | Sambungkan lebih banyak misi ke lokasi fisik, pertahankan titik simpan dan akses Mode Kelas. |

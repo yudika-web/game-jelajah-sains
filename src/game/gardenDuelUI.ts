@@ -19,12 +19,15 @@ function prompt(b:GardenDuel,near:boolean,mobile:boolean){
   if(b.phase==='dock')return near?'Aktifkan dok pengisian':mobile?'Gerakkan joystick ke dok bercahaya':'WASD atau panah ke dok bercahaya';
   if(b.phase==='repair')return near?'Selaraskan sensor drone':'Kembali ke dok bercahaya';
   if(b.phase==='return')return 'Drone kembali ke dok';
-  if(b.phase==='warn'||b.phase==='strike')return b.shield?'Perisai aktif · Tetap bergerak!':'Keluar dari lingkaran merah!';
-  if(b.phase==='exposed')return 'Inti terbuka · Tembakkan Pulsa!';
+  if(b.protectedAim)return 'Panel melindungi · Tunggu inti';
+  if(b.phase==='warn'||b.phase==='strike')return b.shield?'Perisai aktif · Tetap bergerak!':'Hindari garis dan lingkaran merah!';
+  if(b.flanking)return 'Drone pindah sisi · Bergerak!';
+  if(b.pulseResult==='blocked'&&b.pulseFlash>0)return 'Pulsa tertahan panel';
+  if(b.phase==='exposed')return b.orb.result==='cover'?'Panel turun · Pulsa sekarang!':'Inti terbuka · Tembakkan Pulsa!';
   if(b.defence==='hit')return 'Terkena · Hindari tanda merah';
   if(b.defence==='shield'||b.defence==='aurora')return 'Ditahan · Hindar untuk membuka inti';
   if(b.armor===1)return 'Hindari bidikan agar inti terbuka';
-  return b.defence==='dodge'?'Drone berpindah posisi':'Pulsa mengikis pelindung';
+  return b.defence==='dodge'?'Drone berpindah posisi':'Berlindung di balik panel biru';
 }
 
 const get=(id:string)=>document.getElementById(id)!;
@@ -84,7 +87,7 @@ export function createGardenDuel(c:Context){
       stop();
       const won=b.phase==='won';
       c.open(won?'Drone kembali berjaga':'Energi habis',`
-        <p>${b.dodged} serangan dihindari · ${3-b.cores}/3 inti dinetralkan</p>
+        <p>${b.dodged-b.coverCount} dihindari · ${b.coverCount} tertahan panel · ${3-b.cores}/3 inti dinetralkan</p>
         <p>${won?'Sensor kini mengikuti sinyal dok. Drone mengirim koordinat tiga relai di Rimba.':'Saat lingkaran merah muncul, geser joystick atau tekan Hindar. Balas dengan Pulsa saat inti berwarna hijau.'}</p>
         ${won?'<p id="duel-reward" role="status">Menyimpan progres…</p><button class="primary" id="duel-next">Lanjut ke A02</button>':''}
         <button class="${won?'secondary':'primary'}" id="duel-retry">${won?'Main lagi':'Coba lagi'}</button>
@@ -103,8 +106,10 @@ export function createGardenDuel(c:Context){
       if(w.paused||b.done)return;
       c.open('Penjaga Kebun Siaga',`
         <p>Gerakkan joystick atau gunakan WASD. Tekan <b>Hindar</b> (Spasi) untuk melesat mengikuti arah gerak. Tanpa arah, karakter melesat ke samping.</p>
-        <p>Keluar dari lingkaran merah sebelum bola energi jatuh. Tekan <b>Pulsa</b> (F) sambil bergerak. Dua pulsa saat inti terbuka bisa menetralkan satu inti.</p>
-        <p><b>Perisai</b> (Q) menahan satu serangan. Inti hanya terbuka jika serangan meleset.</p>
+        <p>Hindari garis bidik dan lingkaran merah. Bola energi juga bisa mengenai penjelajah saat melintas.</p>
+        <p>Berdirilah di balik <b>panel biru</b> sebelum drone mengunci posisi. Panel memblokir kedua arah. Setelah menahan bola, panel itu mati selama dua serangan dan drone berpindah sisi.</p>
+        <p>Saat panel turun, tekan <b>Pulsa</b> (F) sambil bergerak. Dua pulsa saat inti terbuka bisa menetralkan satu inti.</p>
+        <p><b>Perisai</b> (Q) menahan satu serangan. Inti terbuka saat bola meleset atau terhenti di panel.</p>
         <label class="check-label"><input id="duel-relaxed" type="checkbox" ${b.relaxed?'checked':''}> Waktu reaksi lebih panjang</label>
         <button class="primary" id="duel-resume">Lanjutkan</button>
         <button class="secondary" id="duel-exit">Ke Pusat Misi</button>`,'A01 · JEDA');
@@ -119,9 +124,12 @@ export function createGardenDuel(c:Context){
     }
     function draw(){
       const near=distance(w.position,dock)<=1.55;
-      const state=[b.phase,b.health,b.armor,b.cores,near,b.shield,b.canShield,b.dashCooldown>0,b.pulseCooldown>0,b.defence].join('-');
+      const state=[b.phase,b.health,b.armor,b.cores,near,b.shield,b.canShield,b.dashCooldown>0,b.pulseCooldown>0,b.defence,b.protectedAim,b.flanking,b.pulseResult,b.pulseFlash>0].join('-');
       if(hud.dataset.state!==state){
         hud.dataset.state=state;hud.dataset.phase=b.phase;
+        hud.dataset.cover=String(b.protectedAim);
+        hud.dataset.blocked=String(b.coverCount);
+        hud.dataset.flanking=String(b.flanking);
         hud.classList.toggle('duel-hit',b.phase==='chase'&&b.defence==='hit');
         hud.dataset.cores=String(b.cores);hud.dataset.hp=String(b.health);
         hp.textContent='♥'.repeat(b.health)+'♡'.repeat(b.maxHealth-b.health);

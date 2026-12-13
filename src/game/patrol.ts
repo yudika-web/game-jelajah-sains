@@ -1,6 +1,8 @@
 import type {PatrolBonuses} from './explorerKit';
 import type {RegionId} from './gameState';
-import {walkable,type NavigationArea,type Point} from '../engine/navigation';
+import {characterConfig} from '../engine/characterConfig';
+import {along,contact,entry,Orb} from './flight';
+import {findPath,walkable,type NavigationArea,type Point} from '../engine/navigation';
 
 export const patrols={
   town:{name:'Drone Prisma',kind:'drone',x:1,z:-1.4,range:4.4,radius:1.25,
@@ -18,13 +20,8 @@ export function approach(region:PatrolRegion){
 export const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
 function copy(a:Point,b:Point){a.x=b.x;a.z=b.z;}
 function clear(a:Point,b:Point,area:NavigationArea){
-  const steps=Math.ceil(distance(a,b)/.12);
-  const p={x:0,z:0};
-  for(let i=1;i<=steps;i++){
-    p.x=a.x+(b.x-a.x)*i/steps;p.z=a.z+(b.z-a.z)*i/steps;
-    if(!walkable(p,area))return false;
-  }
-  return true;
+  const radius=(area.radius??characterConfig.navigationRadius)-1e-7;
+  return walkable(b,area)&&!area.obstacles.some(box=>entry(a,b,box,radius)<=1);
 }
 type Phase='patrol'|'chase'|'warn'|'strike'|'exposed'|'return'|'won'|'lost';
 export type Defence='shield'|'dodge'|'hit'|'aurora'|'mend'|null;
@@ -36,7 +33,18 @@ export class Patrol {
   readonly enemy:Point;
   readonly aim={x:0,z:0};
   readonly origin={x:0,z:0};
+  readonly orb:Orb;
+  readonly shot={x:0,z:0};
+  private readonly previous={x:0,z:0};
+  private readonly probe={x:0,z:0};
+  private readonly priorEnemy={x:0,z:0};
+  private lastPlayer:Point|null=null;
   private waypoint:Point;
+  private route:Point[]=[];
+  private planAt=0;
+  private readonly goal={x:0,z:0};
+  private readonly localArea:NavigationArea;
+  get pursuing(){return this.phase==='chase'&&this.route.length>0;}
   phase:Phase='patrol';
   defence:Defence=null;
   readonly maxHealth:number;
@@ -61,6 +69,12 @@ export class Patrol {
     this.autoGuard=bonuses.gear==='aurora';
     this.site=patrols[region];
     this.enemy={x:this.site.x,z:this.site.z};
+    this.orb=new Orb(this.origin,this.aim,this.site.radius,this.site.kind==='vine');
+    const {x,z}=this.site,limits=area.bounds;
+    this.localArea={...area,bounds:{
+      minX:Math.max(x-11,limits.minX),maxX:Math.min(x+11,limits.maxX),
+      minZ:Math.max(z-11,limits.minZ),maxZ:Math.min(z+11,limits.maxZ),
+    }};
     this.waypoint={x:this.site.x+1.45,z:this.site.z};
   }
   get done(){return this.phase==='won'||this.phase==='lost';}
@@ -81,6 +95,7 @@ export class Patrol {
   }
   counter(){
     if(!this.canPulse)return false;
+    copy(this.shot,this.lastPlayer!);
     this.pulse=.46;
     if(this.doublePulse){this.cores-=2;this.echoed=true;}
     else this.cores--;
@@ -89,19 +104,43 @@ export class Patrol {
   }
   private change(phase:Phase){
     this.phase=phase;this.elapsed=0;
+    this.route.length=0;this.planAt=0;
   }
   private move(to:Point,amount:number){
     const d=distance(this.enemy,to);
     if(!d)return;
     const t=Math.min(1,amount/d);
     const next={x:this.enemy.x+(to.x-this.enemy.x)*t,z:this.enemy.z+(to.z-this.enemy.z)*t};
-    if(clear(this.enemy,next,this.area)&&clear(this.site,next,this.area))copy(this.enemy,next);
+    if(clear(this.enemy,next,this.area))copy(this.enemy,next);
+  }
+  // Only pursue a previously spotted player. Cache the local detour and drop
+  // redundant grid corners as soon as a shorter segment becomes walkable.
+  private follow(to:Point,amount:number){
+    if(clear(this.enemy,to,this.area)){
+      this.route.length=0;this.move(to,amount);return;
+    }
+    if(this.time>=this.planAt&&(!this.route.length||distance(this.goal,to)>.7)){
+      copy(this.goal,to);this.planAt=this.time+.5;
+      this.route=findPath(this.enemy,to,this.localArea);
+    }
+    while(this.route.length&&distance(this.enemy,this.route[0])<.035)this.route.shift();
+    if(!this.route.length)return;
+    for(let i=this.route.length-1;i>0;i--){
+      if(clear(this.enemy,this.route[i],this.area)){this.route.splice(0,i);break;}
+    }
+    this.move(this.route[0],amount);
   }
   step(dt:number,player:Point){
     if(!Number.isFinite(dt)||dt<=0||dt>.25)return;
     // Substeps keep the charging beetle from skipping the player at low frame rates.
     const count=Math.ceil(dt*60);
-    for(let i=0;i<count;i++)this.tick(dt/count,player);
+    const last=this.lastPlayer??={x:player.x,z:player.z};
+    copy(this.probe,last);
+    for(let i=1;i<=count;i++){
+      copy(this.previous,this.probe);
+      this.tick(dt/count,along(this.probe,last,player,i/count));
+    }
+    copy(last,player);
   }
   private tick(dt:number,player:Point){
     this.pulse=Math.max(0,this.pulse-dt);
@@ -116,18 +155,16 @@ export class Patrol {
           if(distance(enemy,this.waypoint)<.08)this.waypoint.x=2*site.x-this.waypoint.x;
           this.move(this.waypoint,dt*1.25);
         }
-        if(near&&d<=(mobile?7.4:site.range)&&clear(enemy,player,this.area)&&clear(site,player,this.area))this.change('chase');
+        if(near&&d<=(mobile?7.4:site.range)&&clear(enemy,player,this.area))this.change('chase');
         break;
       case 'chase':
-        if(!near||!clear(enemy,player,this.area)||!clear(site,player,this.area)){this.change('return');break;}
-        if(d>site.range){
-          if(mobile){
-            this.move(player,dt*2.25);
-            if(this.elapsed>4)this.change('return');
-          }
+        if(!near||this.elapsed>7){this.change('return');break;}
+        if(d>site.range||!clear(enemy,player,this.area)){
+          if(mobile)this.follow(player,dt*2.6);
           else this.change('return');
         }else if(this.elapsed>=.55){
           copy(this.aim,player);copy(this.origin,enemy);
+          if(site.kind!=='beetle')this.orb.lock(this.area.obstacles);
           this.defence=null;this.contact=false;this.change('warn');
         }
         break;
@@ -136,13 +173,15 @@ export class Patrol {
         break;
       case 'strike':
         if(site.kind==='beetle'){
-          const travel=this.fraction*.86;
-          enemy.x=this.origin.x+(this.aim.x-this.origin.x)*travel;
-          enemy.z=this.origin.z+(this.aim.z-this.origin.z)*travel;
-          if(distance(enemy,player)<=site.radius)this.contact=true;
+          copy(this.priorEnemy,enemy);
+          along(enemy,this.origin,this.aim,this.fraction*.86);
+          if(contact(this.priorEnemy,enemy,this.previous,player,site.radius)<=1)this.contact=true;
+        }else{
+          const result=this.orb.advance(this.fraction,this.previous,player);
+          if(!result)break;
+          this.contact=result==='hit';
         }
-        if(this.fraction===1){
-          if(site.kind!=='beetle')this.contact=distance(this.aim,player)<=site.radius;
+        if(site.kind!=='beetle'||this.fraction===1){
           if(!this.contact){
             this.defence='dodge';this.dodged++;
             if(this.bonuses.skill==='mend'&&!this.healed&&this.health<this.maxHealth){
@@ -164,7 +203,7 @@ export class Patrol {
         break;
       case 'return':
         if(this.pulse>0)break;
-        this.move(site,dt*3.6);
+        this.follow(site,dt*3.6);
         if(distance(enemy,site)<.05&&this.elapsed>.8)this.change('patrol');
         break;
     }

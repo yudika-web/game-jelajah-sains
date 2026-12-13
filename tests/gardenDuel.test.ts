@@ -62,11 +62,14 @@ for(const fps of [4,30,120])it('supports movement, aimed pulses and return to th
     expect(b.evade(idle,p)).toBe(true);
     expect(b.fire(p)).toBe(false);
     until(b,p,'exposed',fps);
-    expect(b.armor).toBe(3);
+    // The second volley starts behind the right screen and is intercepted both ways.
+    const armor=i===1?4:3;
+    expect(b.pulseResult).toBe(i===1?'blocked':'hit');
+    expect(b.armor).toBe(armor);
     expect(b.fire(p)).toBe(true);
-    expect(b.armor).toBe(3);
+    expect(b.armor).toBe(armor);
     for(let j=0;j<fps;j++)b.step(1/fps,p);
-    expect(b.armor).toBe(1);
+    expect(b.armor).toBe(armor-2);
     expect(b.fire(p)).toBe(true);
     until(b,p,i<2?'chase':'repair',fps);
     expect(b.cores).toBe(2-i);

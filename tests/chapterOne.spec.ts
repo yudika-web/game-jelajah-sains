@@ -44,8 +44,13 @@ test('Bab I resumes inside an iframe and leads from the nursery to A03',async({p
   await view.locator('#duel-resume').click();
   for(let i=0;i<3;i++){
     await phase('warn');
+    if(i===1)await expect(hud).toHaveAttribute('data-cover','true');
     await page.keyboard.press('Space');
     await phase('exposed');
+    if(i===1){
+      await expect(hud).toHaveAttribute('data-blocked','1');
+      await expect(view.locator('#duel-hint')).toContainText('Panel turun');
+    }
     await page.keyboard.press('f');
     await expect(view.locator('#duel-fire')).toBeDisabled();
     await expect(view.locator('#duel-fire')).toBeEnabled({timeout:10000});

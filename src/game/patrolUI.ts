@@ -22,7 +22,7 @@ interface Context {
 }
 const get=(id:string)=>document.getElementById(id)!;
 const button=(id:string)=>get(id) as HTMLButtonElement;
-const steps='<ol class="patrol-guide"><li><b>Merah</b> · Hindari sasaran atau tekan <b>Perisai (Q)</b> sebelum serangan tiba.</li><li><b>Hijau</b> · Tekan <b>Pulsa (F)</b> satu kali saat inti terbuka. Pecahkan ketiga inti.</li></ol>';
+const steps='<ol class="patrol-guide"><li><b>Merah</b> · Hindari jalur dan sasaran serangan atau tekan <b>Perisai (Q)</b> sebelum serangan tiba.</li><li><b>Hijau</b> · Tekan <b>Pulsa (F)</b> satu kali saat inti terbuka. Pecahkan ketiga inti.</li></ol>';
 const symbols={
   shield:'<path d="M12 2 3 6v6c1 5 4 8 9 10 5-2 8-5 9-10V6Z"/><path d="M8 12l3 3 5-6"/>',
   pulse:'<circle cx="12" cy="12" r="3"/><path d="M7 7q-5 5 0 10M17 7q5 5 0 10M4 4q-8 8 0 16M20 4q8 8 0 16"/>',
@@ -39,6 +39,7 @@ function prompt(b:Patrol){
     const label={hit:'Terkena',shield:'Ditahan',dodge:'Lolos',aurora:'Aurora',mend:'+1 energi'};
     return label[b.defence!]+' · Pulsa sekarang!';
   }
+  if(b.pursuing)return 'Musuh memutari penghalang';
   if(b.phase==='chase')return b.site.kind==='vine'?'Sulur membidik':'Musuh mengejar';
   return b.phase==='return'?'Musuh mundur':'Dekati musuh · Lacak';
 }
@@ -115,7 +116,7 @@ export function createPatrolUI(c:Context){
     button('patrol-finish').onclick=c.close;
   }
   function update(b:Patrol){
-    const state=b.phase+'-'+b.health+'-'+b.cores+'-'+b.shield+'-'+b.canShield+'-'+b.canPulse+'-'+(b.pulse>0);
+    const state=b.phase+'-'+b.pursuing+'-'+b.health+'-'+b.cores+'-'+b.shield+'-'+b.canShield+'-'+b.canPulse+'-'+(b.pulse>0);
     if(hud.dataset.state!==state){
       hud.dataset.state=state;hud.dataset.phase=b.phase;
       hint.textContent=prompt(b);
