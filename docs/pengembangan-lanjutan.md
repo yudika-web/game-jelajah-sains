@@ -66,8 +66,8 @@ Buka **Pusat Misi → A13** atau masuk dari Atlas saat berada di Pesisir. Jelaja
 
 Pilih **Menu** untuk menjeda atau mengunjungi ulang ruangan. Aktifkan **Tanpa batas waktu** sebelum menghadapi Rajapit untuk berlatih menghindar. A13 memberi 150 XP Ekspedisi dan A14 memberi 75 XP saat pertama kali selesai.
 
-### Urutan pengembangan yang diusulkan
+## Tahap 35 · Resolusi HD dan zoom kamera
 
-| Tahap | Fokus |
-| --- | --- |
-| 35 | Penyempurnaan antarmuka, pengujian lintas perangkat, dan rilis |
+Di **Pengaturan → Tampilan dunia 3D**, pilih resolusi Otomatis, HD, atau Hemat. Di HP, ketuk **−** atau rapatkan dua jari untuk melihat sekeliling. Ketuk angka untuk kembali ke 1×. Di laptop, putar roda mouse. Panorama memberi pandangan paling luas. Saat memeriksa alat, kamera kembali sementara dari Luas atau Panorama ke jarak normal.
+
+Tahap 21–35 selesai. Pengujian lapangan berikutnya dapat membandingkan ketajaman, kelancaran, dan pemakaian baterai dalam mode Otomatis dan HD pada iPhone serta Android fisik. Uji juga pemakaian lewat iframe situs sekolah dan sesi kelas dengan layar sentuh.

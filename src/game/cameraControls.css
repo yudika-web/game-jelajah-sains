@@ -1,0 +1,44 @@
+#zoom-controls{display:none}
+body[data-mode=hp]:not(.dive-mode,.space-special,.operating-rov,.cargo-driving,.aboard-boat,.swimming,.buoyancy-testing,.sampling-active,.fishing-active,.space-instrument,.patrolling) #zoom-controls{
+  position:absolute;display:flex;align-items:center;top:calc(73px + env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));
+  border:1px solid #f6f4de;border-radius:15px;background:#123f3eea;color:#fffdf3;
+  box-shadow:0 3px 12px #102d3545;pointer-events:auto;touch-action:manipulation
+}
+#zoom-controls button{display:grid;place-items:center;border:0;background:none;color:inherit;min-width:44px;height:46px;padding:0 4px;border-radius:14px;touch-action:manipulation;font:500 24px/1 system-ui,sans-serif}
+#zoom-controls button:active{background:#407667}
+#zoom-controls button:disabled{opacity:.48}
+#zoom-controls #zoom-normal{font:bold 13px/1 system-ui,sans-serif;color:#ffde97;min-width:49px;letter-spacing:-.04em}
+#zoom-normal span{width:100%;border-inline:1px solid #ffffff40;padding:4px 0}
+#panel-content .view-options{border:1px solid #c2d2bf;padding:12px;border-radius:14px;display:grid;gap:10px;background:#f1f5e9;min-width:0;margin:0}
+.view-options legend {font-weight:700;color:#175348;padding:0 6px}
+#panel-content .view-options small{color:#436052;font-size:13px;line-height:1.4}
+.view-options select{width:100%;min-width:0;min-height:44px;font-size:16px}
+@media(pointer:coarse){
+  #panel .form-grid select{font-size:16px}
+  body[data-mode=hp] .topbar{top:env(safe-area-inset-top)}
+  body[data-mode=hp] .hud #field-atlas{top:calc(73px + env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));height:48px;padding:6px 10px}
+  body[data-mode=hp] .hud #phone-missions{top:calc(73px + env(safe-area-inset-top))}
+  body[data-mode=hp] .hud .bottom-left{bottom:calc(77px + env(safe-area-inset-bottom))}
+  body[data-mode=hp] .hud .save-status{font-size:11px;line-height:1.25}
+  body[data-mode=hp] #toast{top:calc(6px + env(safe-area-inset-top))}
+  body[data-mode=hp][data-play-mode=classroom] .hud #zoom-controls{display:none}
+  body[data-mode=hp][data-play-mode=classroom] .class-status{top:calc(74px + env(safe-area-inset-top))}
+}
+@media (min-width:701px) and (min-height:501px){
+  body[data-mode=hp] .hud #zoom-controls{top:calc(110px + env(safe-area-inset-top));right:190px}
+  body[data-mode=hp] .hud .world-note{display:none}
+  body[data-mode=hp] .hud #field-atlas,body[data-mode=hp] .hud #phone-missions{top:calc(110px + env(safe-area-inset-top))}
+}
+@media(max-height:500px) and (orientation:landscape){
+  body[data-mode=hp] .hud #zoom-controls{right:calc(124px + max(12px,env(safe-area-inset-right)))}
+  body[data-mode=hp] .hud .joystick,body[data-mode=hp] .hud .action-area{bottom:max(14px,env(safe-area-inset-bottom))}
+  body[data-mode=hp] .hud .bottom-left{display:none}
+}
+@media(max-width:370px){
+  body[data-mode=hp] .hud #field-atlas{max-width:calc(100vw - 176px);font-size:13px;line-height:1.15}
+  body[data-mode=hp] .hud #field-atlas svg{display:none}
+}
+@media(max-width:700px) and (orientation:portrait){
+  body[data-mode=hp] .hud .joystick,body[data-mode=hp] .hud .action-area{bottom:calc(112px + env(safe-area-inset-bottom))}
+  body[data-mode=hp] .hud .run-toggle{bottom:calc(236px + env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left))}
+}

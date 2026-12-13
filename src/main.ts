@@ -158,7 +158,9 @@ import { bindInput } from './engine/input';
 import {bindClimate,climatePanel} from './climatePanel';
 import { loadPreferences, savePreferences } from './game/preferences';
 import type { InteractionPose } from './engine/characterAnimator';
-import type { CameraDistance } from './engine/cameraController';
+import {stepCamera,zoomLabels,type CameraDistance} from './engine/cameraController';
+import type {ResolutionMode} from './engine/screenResolution';
+import './game/cameraControls.css';
 import { regions, regionOf } from './data/regions';
 import { initialGarden, gardenTransition, gardenSteps, type GardenEvent } from './game/gardenMission';
 import { BACKUP_VERSION, importBackup, makeBackup, type TravelState, type RegionId, type MissionId } from './game/gameState';
@@ -201,6 +203,11 @@ app.innerHTML = `
       <button class="mission-details" id="mission-evaluation" type="button" hidden>Evaluasi akhir ${icon('arrow')}</button>
       <div class="mission-note">${icon('leaf')} Amati. Bandingkan. Temukan.</div>
     </aside>
+    <div id="zoom-controls" role="group" aria-label="Zoom kamera">
+      <button type="button" id="zoom-out" aria-label="Perkecil tampilan">−</button>
+      <button type="button" id="zoom-normal" aria-label="Kembali ke zoom normal"><span id="zoom-value" aria-live="polite">1×</span></button>
+      <button type="button" id="zoom-in" aria-label="Perbesar tampilan">+</button>
+    </div>
     <button id="field-atlas" class="field-atlas-hud" type="button">${icon('compass')} Atlas penjelajah</button>
     <div id="class-status" class="class-status" hidden></div>
     <div class="world-note"><span class="north">N</span>${icon('compass')}<span>ALUN-ALUN KOTA</span></div>
@@ -1465,11 +1472,34 @@ const wardrobeUI=createWardrobeUI({...cosmeticStudio,owned:()=>economy?.owned??[
 const shopUI=createCosmeticShopUI({...cosmeticStudio,wallet:()=>economy,allowed:()=>!!world&&world.region==='town'&&insideShop(world.position)&&!storageBlocked,
  buy:(id,version)=>saveCosmeticChange('buy',id,version),
 });
+function setZoom(distance:CameraDistance,store=true){
+  preferences.cameraDistance=distance;
+  if(world)world.cameraDistance=distance;
+  $('zoom-value').textContent=zoomLabels[distance];
+  $<HTMLButtonElement>('zoom-out').disabled=distance==='panorama';
+  $<HTMLButtonElement>('zoom-in').disabled=distance==='near';
+  if(store&&!savePreferences(preferences))toast('Zoom hanya tersimpan di tab ini.');
+}
+function zoomBy(direction:1|-1){
+  if(!world?.canZoom||world.paused||panel.open||!started)return;
+  const next=stepCamera(preferences.cameraDistance,direction);
+  if(next!==preferences.cameraDistance)setZoom(next);
+}
+$('zoom-out').onclick=()=>zoomBy(1);
+$('zoom-in').onclick=()=>zoomBy(-1);
+$('zoom-normal').onclick=()=>{if(world?.canZoom&&!world.paused)setZoom('normal');};
 function settings() {
   if (classBusy) return;
   if (classroom) { void classroomUI.menu(); return; }
   world?.endInteraction();
-  openPanel('Atur petualanganmu', `<div class="form-grid"><label>Kontrol<select id="settings-mode"><option value="laptop">Laptop · WASD / panah + mouse</option><option value="hp">HP · analog + seret kamera</option><option value="ifp">IFP · satu sentuhan, tombol besar</option></select></label><label class="check-label"><input type="checkbox" id="music-on" ${preferences.music?'checked':''}> Musik jelajah</label><label class="check-label"><input type="checkbox" id="effects-on" ${preferences.effects?'checked':''}> Efek suara</label><label>Jarak kamera<select id="camera-distance"><option value="near">Dekat · detail karakter</option><option value="normal">Normal · menjelajah</option><option value="far">Jauh · gambaran wilayah</option></select></label><label class="check-label"><input id="reduced-motion" type="checkbox" ${world?.reducedMotion ? 'checked' : ''}> Kurangi gerakan kamera & animasi</label><label class="check-label"><input id="low-quality" type="checkbox" ${preferences.lowQuality ? 'checked' : ''}> Grafis ringan · resolusi adaptif dan lebih sedikit bayangan</label><label class="check-label"><input id="battery-saver" type="checkbox" ${preferences.batterySaver?'checked':''}> Hemat baterai · batasi hingga 30 FPS saat menjelajah</label></div>${world?climatePanel:''}<div class="controls-reference"><h3>Petunjuk kontrol</h3><p>M02 pasar: pilih M02, temui Pak Wira, baca dua sumber, amati perubahan wujud, ukur massa/volume dan uji wadah. Mode langkah tersedia. Kemas satu paket, berjalan ke Bu Nara, Periksa hasil 20 menit virtual lalu Serahkan. Lama berjalan tidak mengurangi es.</p><p>W08: Observatorium → persiapan → pintu kendaraan → Mulai Perjalanan → docking → Keluar. Lemari menyediakan perlengkapan gratis. Airlock memakai dua pintu terkunci. Di luar: WASD/analog horizontal, Space naik 1 m, Q turun 1 m, Berhenti dan tujuan bantu; Shift tidak berlari. Kembali ke Airlock tersedia. Ini simulasi dengan stabilisasi aktif, bukan prosedur spacewalk nyata. M07: Pada setiap stasiun: prediksi, Buka alat, Jalankan/Jeda atau Langkah, Amati, Catat. Empat posisi dan gerak satu putaran diperlukan untuk revolusi. Fase Bulan memiliki pandangan posisi dan pandangan dari Bumi. Tab/panah/Enter atau sentuhan dapat dipakai. Kembali ke Pos Antariksa tidak menghapus checkpoint.</p><p>W07: terminal Bengkel menuju Geopark; panel memakai tombol/daftar (Tab, panah, Enter). Model: prediksi, Jalankan, Amati, pilih gejala, Catat. Latihan jalur dimulai setelah guncangan simulasi berhenti; periksa peta dan penanda, tempuh B lalu konfirmasi posisi. Kembali ke Pos Geopark tersedia.</p><p>WASD bergerak · Shift berlari (tahan kiri atau kanan) · Panah: bergerak · E: interaksi · J: jurnal · I: tas · M: peta · R: pulihkan kamera · Esc: jeda/tutup.</p><p>HP: pilih Jalan/Lari, lalu gunakan analog kiri dan seret kamera di kanan bersamaan. IFP: pilih Jalan/Lari, lalu ketuk tujuan atau pilih lokasi di Peta. Ketuk Berhenti untuk membatalkan perjalanan. Kolam: masuk/keluar melalui ramp; WASD/analog atau tujuan sentuh untuk berenang. Kembali ke Tepian tersedia. Perahu W04/W05: Naik di dermaga, Mulai bergerak, WASD/analog atau tujuan air/Peta; Shift atau Pelan/Jelajah; Berhenti, Sandar, lalu Turun. Kembali ke dermaga memulihkan posisi tanpa menghapus bukti. ROV M16-E1: karakter tetap di pos; WASD/analog horizontal, Space naik target 1 m, Q turun 1 m. Tombol kedalaman dan tujuan tersedia untuk HP/IFP; Stabilkan, baca, lalu Catat. Space/Q tidak dipakai di darat. W05 menyelam: Peta → Persiapan menyelam, lemari gratis, tangga masuk. WASD/analog, Space naik 1 m, Q turun 1 m; tombol dan tujuan bantu tersedia. Batas 6 m pusat tubuh. Kembali ke Dermaga, keluar lewat tangga dan lepas perlengkapan sebelum ROV/perahu. Ini simulasi, bukan prosedur selam nyata. W05: Berangkat ke Pesisir dari dermaga W04; amati organisme, susun panah makanan menuju pemakan, lalu tinjau kasus. S16 memakai jendela dan lokasi bukti semula; eksplorasi selam di teluk latihan terpisah tidak menambah bukti S16. W04: pilih Mulai memancing, tunggu indikator Tarik, amati ciri, lalu Catat dan lepaskan. Tombol dapat dipakai dengan Tab dan Enter; tidak ada batas waktu reaksi. Membuka menu membatalkan proses yang belum disahkan. W04 M16-E4: neraca dan ponton memakai pilihan kondisi/modul; Jalankan, Amati, Catat, Parkir. Penarik virtual mengirim dari darat; Berhenti, Kembali, Bongkar dan Pulihkan tersedia. W03 M16-E3: ukur penopang, pilih luas kontak, pasang, prediksi, letakkan beban, Amati, Catat, angkat dan siapkan ulang media. Jalur 30 cm hanya pada maket. Pulihkan Maket tersedia. W06 M16-E2: pilih modul saat platform awal; prediksi, uji, amati, Catat, Kembalikan. Tombol dan daftar dapat dipakai dengan Tab/panah/Enter; Pulihkan Alat menjaga bukti. W06 M17-E2: terminal atau daftar pasangan untuk merakit; tujuan derek tetap, Turunkan, Magnet ON/OFF, Angkat, Berhenti, dan Pulihkan Derek. Di Pos Rimba, pilih Dorong di Bengkel; Parkir tersedia di bengkel dan melalui Tas.</p></div><div class="settings-actions"><button class="secondary" id="class-settings">Mode Kelas</button><button class="secondary" id="class-restoration">Paket awal M20</button><button class="secondary" id="class-scenarios">Pratinjau skenario kelas</button><button class="secondary" id="wallet-open">Dompet · riwayat koin</button><button class="secondary" id="appearance-open">Penampilan · buka lemari</button><a class="secondary" href="./character.html" id="character-gallery-link">Galeri karakter · gerakan dan tiga sisi</a><button class="secondary" id="home">Kembali ke Pos</button><button class="secondary" id="fullscreen-button">Layar penuh</button><button class="secondary" id="export">Ekspor cadangan</button><button class="secondary" id="import">Impor cadangan</button><input type="file" id="import-file" accept="application/json,.json" hidden><button class="danger" id="reset-progress">Ulangi penyelidikan M01</button><button class="danger" id="reset-garden">Ulangi Percobaan M14</button><button class="danger" id="reset-rimba">Ulangi Latihan Pos Rimba</button><button class="danger" id="reset-river">Ulangi pengamatan S13</button><button class="danger" id="reset-buoyancy">Ulangi S14</button><button class="danger" id="reset-irrigation">Ulangi penyelidikan S15</button><button class="danger" id="reset-workshop">Ulangi episode M17-E1</button><button class="danger" id="reset-cargo">Ulangi Kiriman M04</button><button class="danger" id="reset-greenhouse">Ulangi Rumah Semai M03</button><button class="danger" id="reset-market">Ulangi M02 Persediaan Es Pasar</button><button class="danger" id="reset-space">Ulangi M07 Observatorium</button><button class="danger" id="reset-geopark">Ulangi M13 Geopark</button><button class="danger" id="reset-pontoon">Ulangi M16-E4</button><button class="danger" id="reset-solid">Ulangi M16-E3</button><button class="danger" id="reset-hydraulic">Ulangi M16-E2</button><button class="danger" id="reset-pressure">Ulangi M16-E1</button><button class="danger" id="reset-coastal">Ulangi S16</button><button class="danger" id="reset-energy">Ulangi episode M17-E3</button><button class="danger" id="reset-electromagnet">Ulangi episode M17-E2</button></div><p id="settings-feedback" class="feedback" role="status"></p><p class="model-note">Progres tersimpan di IndexedDB pada alamat browser ini. Cadangkan sebelum membersihkan data atau berpindah alamat LAN. Posisi kembali ke pos saat dimuat ulang. Pengumpulan hasil tersedia melalui Mode Kelas LAN pada peluncur.</p>`, 'AKSESIBILITAS & PENYIMPANAN LOKAL');
+  openPanel('Atur petualanganmu', `<div class="form-grid"><label>Kontrol<select id="settings-mode"><option value="laptop">Laptop · WASD / panah + mouse</option><option value="hp">HP · analog + seret kamera</option><option value="ifp">IFP · satu sentuhan, tombol besar</option></select></label><label class="check-label"><input type="checkbox" id="music-on" ${preferences.music?'checked':''}> Musik jelajah</label><label class="check-label"><input type="checkbox" id="effects-on" ${preferences.effects?'checked':''}> Efek suara</label><fieldset class="view-options"><legend>Tampilan dunia 3D</legend>
+    <label>Resolusi<select id="resolution-mode">
+      <option value="auto">Otomatis · adaptif</option><option value="hd">HD · detail tinggi</option><option value="economy">Hemat · resolusi rendah</option>
+    </select></label>
+    <small id="resolution-info" role="status"></small>
+    <label>Jarak kamera<select id="camera-distance"><option value="near">Dekat · 1,25×</option><option value="normal">Normal · 1×</option><option value="far">Jauh · 0,8×</option><option value="wide">Luas · 0,6×</option><option value="panorama">Panorama · 0,45×</option></select></label>
+    <small>Di HP, ketuk − atau rapatkan dua jari untuk melihat lebih luas. Ketuk angka untuk kembali ke 1×. Di laptop, gunakan roda mouse.</small>
+    </fieldset><label class="check-label"><input id="reduced-motion" type="checkbox" ${world?.reducedMotion ? 'checked' : ''}> Kurangi gerakan kamera & animasi</label><label class="check-label"><input id="low-quality" type="checkbox" ${preferences.lowQuality ? 'checked' : ''}> Efek ringan · kurangi bayangan dan aktivitas latar</label><label class="check-label"><input id="battery-saver" type="checkbox" ${preferences.batterySaver?'checked':''}> Hemat baterai · batasi hingga 30 FPS saat menjelajah</label></div>${world?climatePanel:''}<div class="controls-reference"><h3>Petunjuk kontrol</h3><p>M02 pasar: pilih M02, temui Pak Wira, baca dua sumber, amati perubahan wujud, ukur massa/volume dan uji wadah. Mode langkah tersedia. Kemas satu paket, berjalan ke Bu Nara, Periksa hasil 20 menit virtual lalu Serahkan. Lama berjalan tidak mengurangi es.</p><p>W08: Observatorium → persiapan → pintu kendaraan → Mulai Perjalanan → docking → Keluar. Lemari menyediakan perlengkapan gratis. Airlock memakai dua pintu terkunci. Di luar: WASD/analog horizontal, Space naik 1 m, Q turun 1 m, Berhenti dan tujuan bantu; Shift tidak berlari. Kembali ke Airlock tersedia. Ini simulasi dengan stabilisasi aktif, bukan prosedur spacewalk nyata. M07: Pada setiap stasiun: prediksi, Buka alat, Jalankan/Jeda atau Langkah, Amati, Catat. Empat posisi dan gerak satu putaran diperlukan untuk revolusi. Fase Bulan memiliki pandangan posisi dan pandangan dari Bumi. Tab/panah/Enter atau sentuhan dapat dipakai. Kembali ke Pos Antariksa tidak menghapus checkpoint.</p><p>W07: terminal Bengkel menuju Geopark; panel memakai tombol/daftar (Tab, panah, Enter). Model: prediksi, Jalankan, Amati, pilih gejala, Catat. Latihan jalur dimulai setelah guncangan simulasi berhenti; periksa peta dan penanda, tempuh B lalu konfirmasi posisi. Kembali ke Pos Geopark tersedia.</p><p>WASD bergerak · Shift berlari (tahan kiri atau kanan) · Panah: bergerak · E: interaksi · J: jurnal · I: tas · M: peta · R: pulihkan kamera · Esc: jeda/tutup.</p><p>HP: pilih Jalan/Lari, lalu gunakan analog kiri dan seret kamera di kanan bersamaan. IFP: pilih Jalan/Lari, lalu ketuk tujuan atau pilih lokasi di Peta. Ketuk Berhenti untuk membatalkan perjalanan. Kolam: masuk/keluar melalui ramp; WASD/analog atau tujuan sentuh untuk berenang. Kembali ke Tepian tersedia. Perahu W04/W05: Naik di dermaga, Mulai bergerak, WASD/analog atau tujuan air/Peta; Shift atau Pelan/Jelajah; Berhenti, Sandar, lalu Turun. Kembali ke dermaga memulihkan posisi tanpa menghapus bukti. ROV M16-E1: karakter tetap di pos; WASD/analog horizontal, Space naik target 1 m, Q turun 1 m. Tombol kedalaman dan tujuan tersedia untuk HP/IFP; Stabilkan, baca, lalu Catat. Space/Q tidak dipakai di darat. W05 menyelam: Peta → Persiapan menyelam, lemari gratis, tangga masuk. WASD/analog, Space naik 1 m, Q turun 1 m; tombol dan tujuan bantu tersedia. Batas 6 m pusat tubuh. Kembali ke Dermaga, keluar lewat tangga dan lepas perlengkapan sebelum ROV/perahu. Ini simulasi, bukan prosedur selam nyata. W05: Berangkat ke Pesisir dari dermaga W04; amati organisme, susun panah makanan menuju pemakan, lalu tinjau kasus. S16 memakai jendela dan lokasi bukti semula; eksplorasi selam di teluk latihan terpisah tidak menambah bukti S16. W04: pilih Mulai memancing, tunggu indikator Tarik, amati ciri, lalu Catat dan lepaskan. Tombol dapat dipakai dengan Tab dan Enter; tidak ada batas waktu reaksi. Membuka menu membatalkan proses yang belum disahkan. W04 M16-E4: neraca dan ponton memakai pilihan kondisi/modul; Jalankan, Amati, Catat, Parkir. Penarik virtual mengirim dari darat; Berhenti, Kembali, Bongkar dan Pulihkan tersedia. W03 M16-E3: ukur penopang, pilih luas kontak, pasang, prediksi, letakkan beban, Amati, Catat, angkat dan siapkan ulang media. Jalur 30 cm hanya pada maket. Pulihkan Maket tersedia. W06 M16-E2: pilih modul saat platform awal; prediksi, uji, amati, Catat, Kembalikan. Tombol dan daftar dapat dipakai dengan Tab/panah/Enter; Pulihkan Alat menjaga bukti. W06 M17-E2: terminal atau daftar pasangan untuk merakit; tujuan derek tetap, Turunkan, Magnet ON/OFF, Angkat, Berhenti, dan Pulihkan Derek. Di Pos Rimba, pilih Dorong di Bengkel; Parkir tersedia di bengkel dan melalui Tas.</p></div><div class="settings-actions"><button class="secondary" id="class-settings">Mode Kelas</button><button class="secondary" id="class-restoration">Paket awal M20</button><button class="secondary" id="class-scenarios">Pratinjau skenario kelas</button><button class="secondary" id="wallet-open">Dompet · riwayat koin</button><button class="secondary" id="appearance-open">Penampilan · buka lemari</button><a class="secondary" href="./character.html" id="character-gallery-link">Galeri karakter · gerakan dan tiga sisi</a><button class="secondary" id="home">Kembali ke Pos</button><button class="secondary" id="fullscreen-button">Layar penuh</button><button class="secondary" id="export">Ekspor cadangan</button><button class="secondary" id="import">Impor cadangan</button><input type="file" id="import-file" accept="application/json,.json" hidden><button class="danger" id="reset-progress">Ulangi penyelidikan M01</button><button class="danger" id="reset-garden">Ulangi Percobaan M14</button><button class="danger" id="reset-rimba">Ulangi Latihan Pos Rimba</button><button class="danger" id="reset-river">Ulangi pengamatan S13</button><button class="danger" id="reset-buoyancy">Ulangi S14</button><button class="danger" id="reset-irrigation">Ulangi penyelidikan S15</button><button class="danger" id="reset-workshop">Ulangi episode M17-E1</button><button class="danger" id="reset-cargo">Ulangi Kiriman M04</button><button class="danger" id="reset-greenhouse">Ulangi Rumah Semai M03</button><button class="danger" id="reset-market">Ulangi M02 Persediaan Es Pasar</button><button class="danger" id="reset-space">Ulangi M07 Observatorium</button><button class="danger" id="reset-geopark">Ulangi M13 Geopark</button><button class="danger" id="reset-pontoon">Ulangi M16-E4</button><button class="danger" id="reset-solid">Ulangi M16-E3</button><button class="danger" id="reset-hydraulic">Ulangi M16-E2</button><button class="danger" id="reset-pressure">Ulangi M16-E1</button><button class="danger" id="reset-coastal">Ulangi S16</button><button class="danger" id="reset-energy">Ulangi episode M17-E3</button><button class="danger" id="reset-electromagnet">Ulangi episode M17-E2</button></div><p id="settings-feedback" class="feedback" role="status"></p><p class="model-note">Progres tersimpan di IndexedDB pada alamat browser ini. Cadangkan sebelum membersihkan data atau berpindah alamat LAN. Posisi kembali ke pos saat dimuat ulang. Pengumpulan hasil tersedia melalui Mode Kelas LAN pada peluncur.</p>`, 'AKSESIBILITAS & PENYIMPANAN LOKAL');
   if(world)bindClimate($('panel'),world.climate,()=>world?.refreshView());
   $<HTMLSelectElement>('settings-mode').value = world?.mode ?? modeSelect.value;
   $('settings-mode').onchange = e => setMode((e.target as HTMLSelectElement).value as InputMode);
@@ -1479,9 +1509,25 @@ function settings() {
   const storePreferences = () => {
     if (!savePreferences(preferences)) $('settings-feedback').textContent = 'Preferensi hanya berlaku pada tab ini karena penyimpanan pengaturan tidak tersedia. Progres misi tetap terpisah.';
   };
+  const resolution=$<HTMLSelectElement>('resolution-mode');
+  resolution.value=preferences.resolution;
+  function resolutionInfo(){
+    const canvas=$<HTMLCanvasElement>('world');
+    const note={auto:'Menyesuaikan beban perangkat.',hd:'Gambar lebih tajam. Baterai bisa lebih cepat habis.',economy:'Beban grafis lebih rendah.'}[preferences.resolution];
+    $('resolution-info').textContent=canvas.width+' × '+canvas.height+' piksel · '+note;
+  }
+  resolutionInfo();
+  const observer=new ResizeObserver(()=>{
+    if(!resolution.isConnected||!panel.open)observer.disconnect();
+    else resolutionInfo();
+  });
+  observer.observe(resolution);
+  resolution.onchange=()=>{
+    preferences.resolution=resolution.value as ResolutionMode;
+    world?.setResolution(preferences.resolution);resolutionInfo();storePreferences();
+  };
   $('camera-distance').onchange = e => {
-    preferences.cameraDistance = (e.target as HTMLSelectElement).value as CameraDistance;
-    if (world) world.cameraDistance = preferences.cameraDistance; storePreferences();
+    setZoom((e.target as HTMLSelectElement).value as CameraDistance,false);storePreferences();
   };
   $('reduced-motion').onchange = e => {
     preferences.reducedMotion = (e.target as HTMLInputElement).checked;
@@ -1494,7 +1540,7 @@ function settings() {
   };
   $('low-quality').onchange = e => {
     preferences.lowQuality = (e.target as HTMLInputElement).checked;
-    world?.setLowQuality(preferences.lowQuality); storePreferences();
+    world?.setLowQuality(preferences.lowQuality);resolutionInfo();storePreferences();
   };
   $('class-settings').onclick=()=>void classroomUI.menu();
   $('class-restoration').onclick=()=>{activateRestoration();restorationUI.classPack();};
@@ -1806,7 +1852,7 @@ function showVault(secret=false,leave:()=>void=showMissionCenter){
   world.arenaOpen=true;
   disposeArena=mountVault($('panel-content'),{
     progress:expedition.vault??newVault(),secret,leave,exitLabel:leave===showMissionCenter?'Pusat Misi':'Kembali ke Atlas',appearance:appearance??undefined,
-    reduced:preferences.reducedMotion,bonus:explorerProfile().bonuses.extraTime,
+    resolution:preferences.resolution,reduced:preferences.reducedMotion,bonus:explorerProfile().bonuses.extraTime,
     cue:(ok,note)=>fieldAudio.cue(preferences.effects,!ok,note),
     save:async vault=>{
       if(classroom||storageBlocked||importBusy)return false;
@@ -2152,8 +2198,9 @@ async function initialize() {
     world.onDiveChange=()=>{clearInput();divingUI.render();};world.onDiveFrame=()=>divingUI.render();world.onDiveArrive=id=>{if(id==='entry')toast('Tiba di tangga permukaan. Pilih Keluar melalui tangga.');else divingUI.interact(id);};
     world.onExpeditionChange=()=>{clearInput();expeditionUI.render();};world.onExpeditionFrame=()=>expeditionUI.render();world.onEvaArrive=id=>expeditionUI.interact(id);
     world.setPlayerAppearance(appearance);
-    world.cameraDistance = preferences.cameraDistance; world.reducedMotion = preferences.reducedMotion;
+    setZoom(preferences.cameraDistance,false);world.reducedMotion = preferences.reducedMotion;
     world.batterySaver=preferences.batterySaver;
+    world.setResolution(preferences.resolution,phoneScreen);
     world.setLowQuality(preferences.lowQuality);
     world.onRunModeChange = running => {
       if(world?.boat.aboard){$('run-toggle').setAttribute('aria-pressed',String(running));$('run-toggle').setAttribute('aria-label',`Mode ${running?'Jelajah':'Pelan'}; ketuk untuk ${running?'Pelan':'Jelajah'}`);$('run-toggle').innerHTML=`<span>${running?'Jelajah':'Pelan'}</span><small>Ketuk untuk ${running?'Pelan':'Jelajah'}</small>`;return;}
@@ -2188,7 +2235,7 @@ async function initialize() {
         if (Math.hypot(world!.position.x - p.x, world!.position.z - p.z) < world!.interactionRadius) interactAt(hit.place);
         else navigate(hit.place);
       } else if (hit.point && !world!.goTo(hit.point)) toast('Tujuan tidak dapat dicapai. Pilih jalur tanah lain.');
-    });
+    },zoomBy);
     $<HTMLButtonElement>('start').disabled = false;
   } catch {
     $<HTMLButtonElement>('start').disabled = true;

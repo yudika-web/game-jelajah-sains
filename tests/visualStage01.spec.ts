@@ -9,13 +9,14 @@ async function missions(p:Page){await expect(p.locator('#save-status')).toContai
 for(const[width,height]of [[1440,960],[390,844],[844,390],[1920,1080]])test(`stage 01 quality persists separately from all v17 progress ${width}x${height}`,async({browser})=>{
  test.setTimeout(90000);const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:2,hasTouch:width!==1440,isMobile:width===390||height===390}),p=await context.newPage(),errors:string[]=[];p.on('pageerror',e=>errors.push(e.message));
  await start(p,width===1440?'laptop':width===1920?'ifp':'hp');await load(p);const before=await missions(p);
- await expect(p.locator('#world')).toHaveAttribute('data-quality','normal');await expect(p.locator('#world')).toHaveAttribute('data-pixel-ratio','1.5');
- await p.locator('#settings').click();await p.locator('#camera-distance').selectOption('near');await p.locator('#reduced-motion').check();await p.locator('#low-quality').check();
+ const phone=width===390||height===390;
+ await expect(p.locator('#world')).toHaveAttribute('data-quality',phone?'low':'normal');await expect(p.locator('#world')).toHaveAttribute('data-resolution','auto');
+ await p.locator('#settings').click();await p.locator('#camera-distance').selectOption('near');await p.locator('#reduced-motion').check();await p.locator('#low-quality').check();await p.locator('#resolution-mode').selectOption('economy');
  await expect(p.locator('#world')).toHaveAttribute('data-quality','low');await expect(p.locator('#world')).toHaveAttribute('data-pixel-ratio','1');
  if(process.env.CAPTURE_VISUAL_EVIDENCE){mkdirSync('docs/evidence/visual-stage-01',{recursive:true});await p.screenshot({path:`docs/evidence/visual-stage-01/quality-low-${width}x${height}.png`});}
  expect(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await p.locator('#close-panel').click();
  await p.reload();await p.locator('#start').click();await expect(p.locator('#world')).toHaveAttribute('data-quality','low');await expect(p.locator('#world')).toHaveAttribute('data-camera-distance','near');await expect(p.locator('#world')).toHaveAttribute('data-reduced-motion','true');
- await p.locator('#settings').click();await expect(p.locator('#low-quality')).toBeChecked();await p.locator('#low-quality').uncheck();await expect(p.locator('#world')).toHaveAttribute('data-pixel-ratio','1.5');await p.locator('#close-panel').click();
+ await p.locator('#settings').click();await expect(p.locator('#low-quality')).toBeChecked();await expect(p.locator('#resolution-mode')).toHaveValue('economy');await p.locator('#low-quality').uncheck();await p.locator('#resolution-mode').selectOption('auto');await expect(p.locator('#world')).toHaveAttribute('data-pixel-ratio',phone?'2':'1.5');await p.locator('#close-panel').click();
  expect(await missions(p)).toEqual(before);expect(errors).toEqual([]);await context.close();
 });
 test('stage 01 joined ground: real routes, moving camera, one active root, repeatable resource disposal, old progress unchanged',async({page})=>{

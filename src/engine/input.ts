@@ -1,13 +1,19 @@
 import { analogInput } from './movement';
 import type { World } from './world';
 
-export function bindInput(world: World, joystick: HTMLElement, interact: () => void, shortcut: (key: string) => void, tap: (x: number, y: number) => void) {
+export function bindInput(world: World, joystick: HTMLElement, interact: () => void, shortcut: (key: string) => void, tap: (x: number, y: number) => void, zoom:(direction:1|-1)=>void) {
   const keys = new Set<string>();
   const shifts = new Set<string>();
   let stickPointer: number | null = null;
   let cameraPointer: number | null = null;
   let last = { x: 0, y: 0 }, origin = { x: 0, y: 0 }, dragged = false;
   const knob = joystick.querySelector<HTMLElement>('.stick-knob')!;
+  const touches=new Map<number,{x:number;y:number}>();
+  let pinch=0,wheelTime=-Infinity;
+  function span(){
+    const [a,b]=touches.values();
+    return Math.hypot(a.x-b.x,a.y-b.y);
+  }
   let analog = { x: 0, z: 0 };
   const refresh = () => {
     if (world.paused) { world.move = { x: 0, z: 0 }; world.running = false; return; }
@@ -18,7 +24,7 @@ export function bindInput(world: World, joystick: HTMLElement, interact: () => v
     });
   };
   const clear = () => {
-    keys.clear(); shifts.clear(); analog = { x: 0, z: 0 }; stickPointer = cameraPointer = null;
+    touches.clear();pinch=0;keys.clear(); shifts.clear(); analog = { x: 0, z: 0 }; stickPointer = cameraPointer = null;
     knob.style.transform = ''; world.suspendMotion(); refresh();
   };
   const editable = (target: EventTarget | null) => target instanceof HTMLElement && (target.isContentEditable || !!target.closest('input, select, textarea'));
@@ -68,11 +74,31 @@ export function bindInput(world: World, joystick: HTMLElement, interact: () => v
   joystick.addEventListener('pointercancel', releaseStick);
   joystick.addEventListener('lostpointercapture', releaseStick);
   world.canvas.addEventListener('pointerdown', e => {
-    if (world.paused || cameraPointer !== null) return;
+    if(world.paused)return;
+    if(e.pointerType==='touch'&&world.mode==='hp'&&world.canZoom){
+      touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(touches.size>1){
+        world.canvas.setPointerCapture(e.pointerId);
+        // Once a pinch starts neither finger may turn into a tap or an orbit.
+        cameraPointer=null;pinch=touches.size===2?span():0;
+        return;
+      }
+    }
+    if(cameraPointer!==null)return;
     cameraPointer = e.pointerId; last = origin = { x: e.clientX, y: e.clientY }; dragged = false;
     world.canvas.setPointerCapture(e.pointerId);
   });
   world.canvas.addEventListener('pointermove', e => {
+    const finger=touches.get(e.pointerId);
+    if(finger){finger.x=e.clientX;finger.y=e.clientY;}
+    if(finger&&touches.size===2&&!world.paused){
+      const gap=span();
+      if(pinch&&Math.abs(gap-pinch)>=Math.max(23,pinch*.2)){
+        zoom(gap<pinch?1:-1);
+        pinch=gap;
+      }
+      return;
+    }
     if (e.pointerId !== cameraPointer || world.paused) return;
     if (Math.hypot(e.clientX - origin.x, e.clientY - origin.y) > 8) dragged = true;
     if (dragged && world.mode !== 'ifp') {
@@ -81,12 +107,23 @@ export function bindInput(world: World, joystick: HTMLElement, interact: () => v
     }
     last = { x: e.clientX, y: e.clientY };
   });
+  function releaseTouch(e:PointerEvent){
+    if(touches.delete(e.pointerId))pinch=touches.size===2?span():0;
+  }
+  world.canvas.addEventListener('wheel',e=>{
+    if(world.paused||!world.canZoom||world.mode!=='laptop'||e.ctrlKey||e.metaKey||!e.deltaY)return;
+    e.preventDefault();
+    if(e.timeStamp-wheelTime<140)return;
+    wheelTime=e.timeStamp;
+    zoom(e.deltaY>0?1:-1);
+  },{passive:false});
   world.canvas.addEventListener('pointerup', e => {
+    releaseTouch(e);
     if (e.pointerId !== cameraPointer) return;
     cameraPointer = null;
     if (!dragged && !world.paused) tap(e.clientX, e.clientY);
   });
-  world.canvas.addEventListener('pointercancel', e => { if (e.pointerId === cameraPointer) cameraPointer = null; if(world.boat.aboard||world.rov.active||world.expedition.outside||world.dive.active)clear(); });
-  world.canvas.addEventListener('lostpointercapture', e => { if (e.pointerId === cameraPointer) cameraPointer = null; });
+  world.canvas.addEventListener('pointercancel', e => { releaseTouch(e);if (e.pointerId === cameraPointer) cameraPointer = null; if(world.boat.aboard||world.rov.active||world.expedition.outside||world.dive.active)clear(); });
+  world.canvas.addEventListener('lostpointercapture', e => { releaseTouch(e);if (e.pointerId === cameraPointer) cameraPointer = null; });
   return clear;
 }

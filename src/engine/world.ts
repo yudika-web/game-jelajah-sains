@@ -1,3 +1,4 @@
+import {renderRatio,type ResolutionMode} from './screenResolution';
 import {NpcAnimator,greetingRange} from './npcAnimator';
 import {FramePacing, ResolutionSampler} from './framePacing';
 import {buildCliffLift,liftPosition} from './cliffLift';
@@ -40,7 +41,7 @@ import {WardrobePreview} from './wardrobePreview';
 import {appearanceKey,parseAppearance,type Appearance} from '../game/appearance';
 import {disposeRegion as releaseAvatar} from './disposeRegion';
 import {buildTownEnvironment,townBuildings,townLabelRange,townTableCamera} from './townEnvironment';
-import {configureEnvironment,environmentMaterial,environmentStyle,qualityPixelRatio} from './environmentStyle';
+import {configureEnvironment,environmentMaterial,environmentStyle} from './environmentStyle';
 import {buildMarket,createMarketParcel} from './marketWorld';
 import {initialMarket,type MarketProgress} from '../game/marketMission';
 import {marketPlaces,marketObstacles} from '../data/marketRegion';
@@ -381,6 +382,24 @@ export class World {
   private readonly pacing=new FramePacing();
   private readonly sampler=new ResolutionSampler();
   private resolutionScale=1;
+  private resolution:ResolutionMode='auto';
+  private mobileDisplay=false;
+  private syncResolution(){
+    const ratio=renderRatio(this.resolution,devicePixelRatio,innerWidth,innerHeight,this.mobileDisplay,this.lowQuality,this.resolutionScale);
+    if(this.renderer.getPixelRatio()!==ratio)this.renderer.setPixelRatio(ratio);
+    this.canvas.dataset.pixelRatio=String(ratio);
+    this.canvas.dataset.resolution=this.resolution;
+  }
+  setResolution(mode:ResolutionMode,phone=this.mobileDisplay){
+    this.resolution=mode;this.mobileDisplay=phone;
+    this.sampler.reset();
+    if(this.resolutionScale<=.72&&!this.lowQuality)configureFieldShadows(this.renderer,this.scene,this.regionRoot,this.region,false);
+    this.resolutionScale=1;
+    this.syncResolution();this.redraw=true;
+  }
+  get canZoom(){
+    return this.locomotionMode==='land'&&!this.onPatrolFrame&&!this.interacting&&!this.fishingSession?.active;
+  }
   private redraw=true;
   staticMenu=false;
   galleryRender?: ()=>void;
@@ -388,7 +407,7 @@ export class World {
   batterySaver=false;
 
   private sampleResolution(seconds:number,limited:boolean){
-    if(this.paused||this.resetFrameTime){this.sampler.reset();return;}
+    if(this.resolution==='hd'||this.paused||this.resetFrameTime){this.sampler.reset();return;}
     const target=this.sampler.step(seconds,this.resolutionScale,this.lowQuality,limited);
     if(Math.abs(target-this.resolutionScale)<.005)return;
     // Once fill-rate reductions alone are insufficient, drop the shadow pass before reducing further.
@@ -397,8 +416,7 @@ export class World {
       configureFieldShadows(this.renderer,this.scene,this.regionRoot,this.region,this.lowQuality||!shadowDetail);
     }
     this.resolutionScale=target;
-    this.renderer.setPixelRatio(qualityPixelRatio(this.lowQuality,devicePixelRatio)*target);
-    this.canvas.dataset.pixelRatio=String(this.renderer.getPixelRatio());
+    this.syncResolution();
   }
   private facing = 0;
   private interacting: PlaceId | null = null;
@@ -475,9 +493,8 @@ export class World {
       configureFieldShadows(this.renderer,this.scene,this.regionRoot,this.region,low);
     }
     this.lowQuality=low;this.spaceView?.quality(low);
-    this.renderer.setPixelRatio(qualityPixelRatio(low,devicePixelRatio)*this.resolutionScale);
+    this.syncResolution();
     this.canvas.dataset.quality=low?'low':'normal';
-    this.canvas.dataset.pixelRatio=String(this.renderer.getPixelRatio());
   }
   private box(parent: THREE.Group | THREE.Scene, w: number, h: number, d: number, color: string, x: number, y: number, z: number, staticMesh = false) {
     const geometry = new THREE.BoxGeometry(w, h, d);
@@ -521,16 +538,45 @@ export class World {
     sprite.userData.plantLabel = plantLabel; sprite.userData.terminalLabel=terminalLabel; this.regionLabels.push(sprite);
     sprite.userData.place = id; this.regionRoot.add(sprite); return sprite;
   }
+  // Keep a few nearby names legible in CSS pixels even in panorama view.
+  private layoutMobileLabels(nearest:PlaceId|null){
+    this.camera.updateMatrixWorld();
+    const viewport=2*Math.tan(this.camera.fov*Math.PI/360)/innerHeight;
+    const names=this.regionLabels.filter(l=>l.visible&&!l.userData.plantLabel&&!l.userData.terminalLabel&&!l.userData.rimbaTrailSign);
+    const score=(l:THREE.Sprite)=>l.userData.place===nearest?-1:l.position.distanceToSquared(this.position);
+    names.sort((a,b)=>score(a)-score(b));
+    const occupied:{x:number;y:number;w:number}[]=[];
+    for(const name of names){
+      const point=this.projectedLabel.copy(name.position).applyMatrix4(this.camera.matrixWorldInverse);
+      const height=-point.z*viewport*24;
+      point.applyMatrix4(this.camera.projectionMatrix);
+      const x=(1+point.x)*innerWidth/2,y=(1-point.y)*innerHeight/2;
+      const w=Math.min(name.userData.labelWidth/4,innerWidth*.37);
+      if(height<=0||x<w/2||x>innerWidth-w/2||y<12||y>innerHeight-12||
+          occupied.length>=3||occupied.some(other=>Math.abs(other.x-x)<(w+other.w)/2+4&&Math.abs(other.y-y)<27)){
+        name.visible=false;continue;
+      }
+      name.scale.set(height*w/24,height,1);
+      occupied.push({x,y,w});
+    }
+  }
   private ensureLabelTexture(sprite:THREE.Sprite) {
     const {plantLabel, terminalLabel, building, labelText:text}=sprite.userData;
     const smallLabel=plantLabel||terminalLabel;
     const c = document.createElement('canvas'); c.width = smallLabel ? 128 : 512; c.height = smallLabel ? 64 : 96;
     const ctx = c.getContext('2d')!;
-    ctx.fillStyle = building ? '#244b42ee' : '#fffdf3f2';
-    ctx.beginPath(); ctx.roundRect(4, 4, c.width-8, c.height-8, plantLabel?12:24); ctx.fill();
-    ctx.fillStyle = building ? '#fff9e6' : '#244b42';
-    ctx.font = '600 30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const mobile=this.mobileDisplay&&!smallLabel;
+    const font=mobile?'bold 48px sans-serif':'600 30px sans-serif';
+    if(mobile){
+      ctx.font=font;
+      c.width=Math.min(620,Math.ceil(ctx.measureText(text).width)+54);
+    }
+    ctx.fillStyle=building?'#244b42ee':'#fffdf3f2';
+    ctx.beginPath();ctx.roundRect(4,4,c.width-8,c.height-8,plantLabel?12:24);ctx.fill();
+    ctx.fillStyle=building?'#fff9e6':'#193d38';
+    ctx.font=font;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(text, c.width/2, c.height/2+1, c.width-24);
+    sprite.userData.labelWidth=c.width;
     const texture = new THREE.CanvasTexture(c); texture.colorSpace = THREE.SRGBColorSpace;
     sprite.material.map=texture;
     sprite.material.needsUpdate=true;
@@ -822,6 +868,7 @@ export class World {
   }
   private resize() {
     this.followCamera.resize(innerWidth, innerHeight);
+    this.syncResolution();
     this.renderer.setSize(innerWidth, innerHeight);
     this.redraw=true;
   }
@@ -963,6 +1010,9 @@ export class World {
     this.followCamera.inspectionWidth=greenhouseFocus?7.4:this.marketFocus?2.8:this.spaceFocus?(this.spaceFocus==='revolution'?9.8:6.3):this.geoFocus?4.5:this.pontoonFocus?(this.pontoonFocus==='spring'?2.4:4.5):this.solidFocus?4.8:this.hydraulicFocus?3.3:this.coastalFocus?3:this.energyFocus?(this.energyFocus==='service'?5:4):this.electromagnetCamera&&this.region==='workshop'?10:0;
     const conversation=this.conversationPartner && this.followCamera.interactionFraming && !this.reducedMotion;
     this.followCamera.conversation=this.inConversation;
+    this.followCamera.exploration=this.canZoom;
+    this.metric('framing',this.followCamera.framingDistance);
+    this.metric('cameraDistance',this.cameraDistance);
     if(conversation)this.followCamera.distanceScale=innerWidth<innerHeight?.75:.60;
     if(!(this.region==='space'&&(this.expedition.controlledPose&&!this.expedition.outside||this.spaceFocus&&(this.spaceEarthView||this.spaceDetail))))this.followCamera.update(greenhouseFocus?this.greenhouseCameraPoint:this.diveFocus?this.diveCameraPoint:this.marketFocus&&this.region==='town'?this.marketCameraPoint:this.spaceFocus&&this.region==='space'&&this.spaceView?this.spaceView.cameraPoint:this.geoFocus&&this.region==='geopark'?this.geoCameraPoint:this.pontoonFocus&&this.region==='river'?this.pontoonCameraPoint:this.solidFocus&&this.region==='rimba'?this.solidCameraPoint:this.hydraulicFocus&&this.region==='workshop'?this.hydraulicCameraPoint:this.rov.active?this.rovCameraPoint:this.coastalFocus&&this.region==='coast'?this.coastalCameraPoint:this.energyFocus&&this.region==='workshop'?this.energyCameraPoint:this.electromagnetCamera&&this.region==='workshop'?this.electromagnetCameraPoint:conversation?this.conversationPoint:this.position, this.cargo.aboard?cargoDt:dt, this.reducedMotion);
     if(this.region==='space'&&this.expedition.controlledPose&&!this.expedition.outside){
@@ -972,6 +1022,7 @@ export class World {
       this.camera.layers.set(this.spaceEarthView?3:0);
       this.spaceInstrumentCamera.update(this.camera,this.spaceEarthView?this.spaceView.earthObserver:this.spaceView.detailPosition,this.spaceEarthView?this.spaceView.moonTarget:this.spaceView.detailTarget,dt,this.reducedMotion);
     }else{this.camera.layers.set(0);this.spaceInstrumentCamera.reset();}
+    this.metric('viewDistance',this.followCamera.safeDistance.toFixed(2));
     this.metric('spaceCameraReady',String(this.spaceInstrumentCamera.ready));
     this.onPressureFrame(dt,this.region==='coast'&&!document.hidden&&document.hasFocus());
     this.pressureView?.frame(document.hidden||this.paused?0:dt,this.reducedMotion,this.rov);
@@ -998,7 +1049,6 @@ export class World {
       this.metric('stride',this.playerAnimator.stride.toFixed(3));
       this.metric('facing',this.player.rotation.y.toFixed(3));
       this.metric('pose',this.playerAnimator.pose);
-      this.metric('cameraDistance',this.cameraDistance);
       this.metric('cameraYaw',this.yaw.toFixed(3));
       this.metric('reducedMotion',String(this.reducedMotion));
       this.metric('avatarRoots',String(this.scene.children.filter(o=>o.name.startsWith('character-')).length));this.metric('regionRoots',String(this.scene.children.filter(o=>o.name==='active-region').length));this.metric('regionDisposals',String(this.regionDisposals));this.metric('geometries',String(this.renderer.info.memory.geometries));this.metric('textures',String(this.renderer.info.memory.textures));
@@ -1051,8 +1101,14 @@ export class World {
       if(this.onPatrolFrame || label.visible && label.userData.place!==nearest && !label.userData.rimbaTrailSign)label.visible=false;
     }
     for(const label of this.regionLabels) {
-      if(label.visible && !label.material.map) this.ensureLabelTexture(label);
+      if(!label.visible)continue;
+      if(!label.material.map)this.ensureLabelTexture(label);
+      if(this.mobileDisplay&&!label.userData.plantLabel&&!label.userData.terminalLabel){
+        const width=label.userData.labelWidth;
+        label.scale.x=label.scale.y*width/96;
+      }
     }
+    if(this.mobileDisplay&&this.canZoom&&!inspection)this.layoutMobileLabels(nearest);
     if (this.greenhouseView) {
       this.greenhouseView.update(this.greenhouseVisual, this.reducedMotion, dt);
       this.metric('heatFlapAngle',this.greenhouseView.flapAngle.toFixed(2));

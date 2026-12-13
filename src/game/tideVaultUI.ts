@@ -1,3 +1,4 @@
+import {renderRatio,type ResolutionMode} from '../engine/screenResolution';
 import {WebGLRenderer} from 'three';
 import {framing,vaultScene} from '../engine/tideVaultView';
 import type {Appearance} from './appearance';
@@ -13,6 +14,7 @@ interface Options{
   leave:()=>void;
   appearance?:Appearance;
   reduced:boolean;
+  resolution:ResolutionMode;
   bonus:number;
   cue:(success:boolean,note?:number)=>void;
 }
@@ -42,7 +44,6 @@ export function mountVault(root:HTMLElement,c:Options){
   </section>`;
   const canvas=root.querySelector('canvas')!,grid=get('grid'),sheet=get('sheet'),controls=get('controls');
   const renderer=new WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'});
-  renderer.setPixelRatio(Math.min(1.5,devicePixelRatio));
   const view=vaultScene(c.appearance);
   const {width,height,depth,top}=framing;
   Object.assign(grid.style,{left:50-250/width+'%',top:(top-depth*2.5)*100/height+'%',width:500/width+'%',height:500*depth/height+'%'});
@@ -54,7 +55,9 @@ export function mountVault(root:HTMLElement,c:Options){
   let path:number[]=[],fraction=0,clock=0,shot=0,untimed=c.reduced,paused=false,busy=false;
   let frame=0,last=0,dirty=true;
   function resize(){
-    renderer.setSize(Math.max(1,canvas.clientWidth),Math.max(1,canvas.clientHeight),false);
+    const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+    renderer.setPixelRatio(renderRatio(c.resolution,devicePixelRatio,w,h,true,false));
+    renderer.setSize(w,h,false);
     dirty=true;
   }
   const observer=new ResizeObserver(resize);

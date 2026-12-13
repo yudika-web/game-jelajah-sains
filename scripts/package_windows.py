@@ -50,6 +50,8 @@ def package(output):
         'Di Pengaturan, pilih Grafis ringan untuk mengurangi beban tampilan.\r\n'
         'Buka Pusat Misi lalu Galeri alat 3D untuk memutar dan memperbesar model.\r\n'
         'Bukti pengamatan tetap diambil di lokasi misi.\r\n'
+        'Pengaturan > Tampilan dunia 3D > Resolusi. Pilih HD, Otomatis, atau Hemat.\r\n'
+        'Zoom di HP dengan tombol - / + atau dua jari. Di laptop gunakan roda mouse.\r\n'
         'Pusat Misi > A13 Kubah Pasang. Ketuk petak atau gunakan WASD, F untuk Pulsa.\r\n'
         'Kumpulkan dua mutiara dan kalahkan Rajapit untuk membuka misi rahasia A14.\r\n'
         'Pusat Misi > Profil penjelajah menampilkan level, modul, dan kemampuan patroli.\r\n'

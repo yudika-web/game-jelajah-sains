@@ -2,11 +2,22 @@ import * as THREE from 'three';
 import { damp } from './characterAnimator';
 import { characterConfig } from './characterConfig';
 
-export type CameraDistance = 'near' | 'normal' | 'far';
-export const cameraDistances: Record<CameraDistance, number> = { near: 8.5, normal: 10.8, far: 14 };
+export const distances=['near','normal','far','wide','panorama'] as const;
+export type CameraDistance=typeof distances[number];
+export const cameraDistances: Record<CameraDistance, number> = { near: 8.5, normal: 10.8, far: 14, wide:18, panorama:24 };
+export const zoomLabels:Record<CameraDistance,string>={near:'1,25×',normal:'1×',far:'0,8×',wide:'0,6×',panorama:'0,45×'};
+export function stepCamera(distance:CameraDistance,direction:1|-1){
+  return distances[Math.min(distances.length-1,Math.max(0,distances.indexOf(distance)+direction))];
+}
 
 export class FollowCamera {
   distance: CameraDistance = 'normal';
+  exploration=true;
+  get framingDistance(){
+    const extended=this.distance==='wide'||this.distance==='panorama';
+    if(extended&&(!this.exploration||this.interactionFraming||this.conversation||this.inspectionWidth>0))return 'normal';
+    return this.distance;
+  }
   targetHeight:number=characterConfig.cameraTargetHeight;distanceScale=1;
   yaw = .25;
   pitch = .46;
@@ -61,10 +72,13 @@ export class FollowCamera {
     // Follow the stable world root, not the animated torso/head.
     this.target.copy(position); this.target.y += this.targetHeight;
     const angle = this.yaw + this.interactionYaw;
-    this.offset.set(Math.sin(angle) * Math.cos(this.pitch), Math.sin(this.pitch), Math.cos(angle) * Math.cos(this.pitch));
-    const requested = Math.max(cameraDistances[this.distance]*this.distanceScale, this.inspectionWidth / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect) * (wide ? 1.8 : 1.1));
+    // Lift the panorama above nearby roofs without changing the player's orbit.
+    const framing=this.framingDistance;
+    const pitch=Math.min(1.23,this.pitch+(framing==='panorama' ? .32 : framing==='wide' ? .19 : 0));
+    this.offset.set(Math.sin(angle)*Math.cos(pitch),Math.sin(pitch),Math.cos(angle)*Math.cos(pitch));
+    const requested = Math.max(cameraDistances[framing]*this.distanceScale, this.inspectionWidth / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect) * (wide ? 1.8 : 1.1));
     this.safeDistance = this.clearance(this.offset, requested);
-    this.currentDistance = immediate || this.safeDistance < this.currentDistance ? this.safeDistance : damp(this.currentDistance, this.safeDistance, 5, dt);
+    this.currentDistance = immediate || reducedMotion || this.safeDistance < this.currentDistance ? this.safeDistance : damp(this.currentDistance, this.safeDistance, 5, dt);
     this.desired.copy(this.target).addScaledVector(this.offset, this.currentDistance);
     this.camera.position.lerp(this.desired, immediate || reducedMotion ? 1 : 1 - Math.exp(-9 * dt));
     // Smoothing an orbit can sweep across a corner even if the desired ray is clear.
