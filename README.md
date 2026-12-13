@@ -1,6 +1,8 @@
 # Jelajah Sains
 
-**Tahap 34 · Kubah Pasang dan Rajapit** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-34/unduhan/Jelajah-Sains-Tahap-34-Windows.zip) · [Panduan dan hasil uji](docs/tahap-34.md)
+**Tahap 35 · Resolusi HD dan kamera Panorama** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-35/unduhan/Jelajah-Sains-Tahap-35-Windows.zip) · [Panduan dan hasil uji](docs/tahap-35.md)
+
+Di HP, ketuk **−** atau rapatkan dua jari untuk melihat area lebih luas. Ketuk angka untuk kembali ke 1×. Di laptop, putar roda mouse. Untuk ketajaman maksimal, buka **Pengaturan → Tampilan dunia 3D → Resolusi → HD**. Pilih **Otomatis** untuk menyesuaikan beban perangkat.
 
 Pilih **Pusat Misi → A13 · Kubah Pasang** untuk masuk ke reruntuhan Pesisir. Nyalakan segel dan lentera, hadapi Rajapit dalam tiga fase, lalu temukan cara membuka **A14 · Nyanyian Karang**. Gunakan **Menu** untuk mengulang satu ruang.
 
