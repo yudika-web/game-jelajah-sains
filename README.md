@@ -1,6 +1,8 @@
 # Jelajah Sains
 
-**Tahap 35 · Resolusi HD dan kamera Panorama** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-35/unduhan/Jelajah-Sains-Tahap-35-Windows.zip) · [Panduan dan hasil uji](docs/tahap-35.md)
+**Tahap 36 · Duel Drone Patroli di kebun 3D** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-36/unduhan/Jelajah-Sains-Tahap-36-Windows.zip) · [Panduan dan hasil uji](docs/tahap-36.md)
+
+Buka **Pusat Misi → A01 · Penjaga Kebun Siaga**. Gunakan joystick atau WASD untuk mendekati dok bercahaya, lalu aktifkan. Hindari lingkaran merah dan serang dengan Pulsa saat inti terbuka. Di laptop, gunakan Spasi untuk Hindar, F untuk Pulsa atau dok, Q untuk Perisai. Di **Jeda** tersedia waktu reaksi lebih panjang. Pemain yang sudah menyelesaikan A01 bisa memilih **Tinjau A01**.
 
 Di HP, ketuk **−** atau rapatkan dua jari untuk melihat area lebih luas. Ketuk angka untuk kembali ke 1×. Di laptop, putar roda mouse. Untuk ketajaman maksimal, buka **Pengaturan → Tampilan dunia 3D → Resolusi → HD**. Pilih **Otomatis** untuk menyesuaikan beban perangkat.
 
