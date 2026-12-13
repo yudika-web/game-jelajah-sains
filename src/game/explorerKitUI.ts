@@ -53,7 +53,7 @@ export function openExplorerKit(c:Context){
     root.innerHTML=`<div class="kit-banner">
       <div class="kit-badge"><small>LEVEL</small><strong>${p.level}</strong></div>
       <div><b>${names[p.level-1]}</b>
-        <span id="kit-xp">${p.xp} XP Ekspedisi</span>
+        <span id="kit-xp">${p.xp} XP Ekspedisi${p.vault===225?' · ♫ Maestro Karang':p.vault?' · Penjaga Pasang':''}</span>
         <div class="kit-progress"><i style="width:${pct}%"></i></div>
         <small>${p.next?p.next-p.xp+' XP lagi ke level '+(p.level+1):'Level tertinggi'}</small>
       </div></div>
@@ -69,7 +69,7 @@ export function openExplorerKit(c:Context){
       <div class="kit-list">${skillIds.map(id=>ability(id,p)).join('')}</div>
       <p>Mulai level 5, waktu membalas bertambah 0,1 detik per level. ${p.bonuses.extraTime?'Bonus saat ini +'+p.bonuses.extraTime.toLocaleString('id-ID')+' detik.':''}</p>`}
       <details><summary>Sumber XP dan bahan</summary>
-      <p>A00–A12 dan penemuan dermaga memberi ${p.xp-p.wins.length*patrolXP} XP. Patroli memberi ${p.wins.length*patrolXP} XP.</p>
+      <p>A00–A12 dan penemuan dermaga memberi ${p.xp-p.wins.length*patrolXP-p.vault} XP. Kubah Pasang dan misi rahasia memberi ${p.vault} XP. Patroli memberi ${p.wins.length*patrolXP} XP.</p>
       <p>Kemenangan pertama di setiap wilayah memberi ${patrolXP} XP, 2 paduan dan 1 bahan khas. Rakit keempat modul dengan bahan dari tiga wilayah. Kamu bisa mengganti modul dan kemampuan secara gratis sebelum patroli.</p>
       <p>Efek hanya berlaku saat patroli. XP pelajaran dan Koin Sains dihitung terpisah.</p></details>
       <button id="kit-back" class="secondary">Kembali</button>`;

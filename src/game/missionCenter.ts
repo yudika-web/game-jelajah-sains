@@ -1,3 +1,4 @@
+import {secretOpen} from './tideVault';
 import { isOrbitId, orbit, orbitComplete, orbitIds, type OrbitId } from './orbit';
 import { isRidgeId, ridge, ridgeComplete, ridgeIds, type RidgeId } from './resonance';
 import { estuary, estuaryComplete, estuaryIds, isEstuaryId, type EstuaryId } from './estuary';
@@ -21,7 +22,7 @@ const keywords: Partial<Record<MissionId,string>> = {
   'M17-E2':'magnet listrik', 'M17-E3':'energi alternatif', M18:'reaksi kimia', M19:'pewarisan bioteknologi',
   M20:'lingkungan sampah air energi',
 };
-type Entry = { id: MissionId | 'A03' | 'A00' | ChapterMission | EstuaryId | RidgeId | OrbitId; title: string; region: keyof typeof regions; kind: Kind; status: Status };
+type Entry = { id: MissionId | 'A13' | 'A14' | 'A03' | 'A00' | ChapterMission | EstuaryId | RidgeId | OrbitId; title: string; region: keyof typeof regions; kind: Kind; status: Status };
 
 export function openMissionCenter(
   container: HTMLElement,
@@ -34,6 +35,7 @@ export function openMissionCenter(
   coastChapter: (id:EstuaryId) => void,
   ridgeChapter: (id:RidgeId) => void,
   orbitChapter: (id:OrbitId) => void,
+  vault: (secret:boolean) => void,
   launch: (id: MissionId, completed: boolean) => void,
 ) {
   const entries: Entry[] = choices.map(([id, title]) => {
@@ -75,11 +77,17 @@ export function openMissionCenter(
       status:orbitComplete(orbitProgress,id)?'done':orbitProgress?.[id]?'active':'new'});
   }
   const nextOrbit=orbitIds.find(id=>!orbitComplete(orbitProgress,id))??'A12';
+  const visit=game.expedition.vault;
+  if(!inClass){
+    entries.push({id:'A13',title:'Kubah Pasang',region:'coast',kind:'story',status:visit?.stage===5?'done':visit?'active':'new'});
+    if(visit&&secretOpen(visit))entries.push({id:'A14',title:'Nyanyian Karang',region:'coast',kind:'story',status:visit.secret?'done':'new'});
+  }
   entries.sort((a,b)=>a.id.localeCompare(b.id));
   const nextCoast=estuaryIds.find(id=>!estuaryComplete(coastProgress,id))??'A06';
   const next=nextChapterOne(game.expedition.chapterOne);
 
   container.innerHTML = `<section class="mission-center">
+    ${inClass?'':`<button type="button" id="tide-entry">A13 · Kubah Pasang · ${visit?.stage===5?'Pilih ruang':visit?'Lanjutkan':'Masuk dungeon'} ›</button>`}
     ${inClass ? '' : `<div class="mission-result-summary"><strong>Bab I · Suar Rimba</strong><button type="button" id="chapter-next" class="secondary">${game.expedition.canopy?.campaign?.step==='complete' && next==='A03'?'Tinjau':'Mainkan'} ${next}</button></div>`}
     ${inClass ? '' : `<div class="mission-result-summary"><strong>Bab II · Sungai dan Pesisir</strong><button type="button" id="estuary-next" class="secondary">${estuaryComplete(coastProgress,nextCoast)?'Tinjau bab':'Mainkan'} ${nextCoast}</button></div>`}
     ${inClass ? '' : `<div class="mission-result-summary"><strong>Bab III · Bengkel dan Geopark</strong><button type="button" id="ridge-next" class="secondary">${ridgeComplete(ridgeProgress,nextRidge)?'Tinjau bab':'Mainkan'} ${nextRidge}</button></div>`}
@@ -96,6 +104,8 @@ export function openMissionCenter(
     <p id="mission-launch-feedback" role="alert" hidden></p>
     <ul class="mission-results" id="mission-results" aria-label="Daftar misi"></ul>
   </section>`;
+  const gate=container.querySelector<HTMLButtonElement>('#tide-entry');
+  if(gate)gate.onclick=()=>vault(false);
   const chapterButton=container.querySelector<HTMLButtonElement>('#chapter-next');
   if(chapterButton) chapterButton.onclick=()=>next==='A03'?canopy():chapter(next);
   const coastButton=container.querySelector<HTMLButtonElement>('#estuary-next');
@@ -118,7 +128,7 @@ export function openMissionCenter(
   function render() {
     const terms = query.value.toLocaleLowerCase('id-ID').trim().split(/\s+/);
     const matches = entries.filter(entry => {
-      const haystack = `${entry.id} ${entry.title} ${regions[entry.region].name} ${entry.id === 'A00' ? 'drone patroli sulur pelontar perisai pulsa' : entry.id === 'A03' ? 'boss penjaga kanopi jembatan pak damar' : entry.id==='A01' || entry.id==='A02' ? chapterOne[entry.id].keywords : isEstuaryId(entry.id) ? estuary[entry.id].keywords : isRidgeId(entry.id) ? ridge[entry.id].keywords : isOrbitId(entry.id) ? orbit[entry.id].keywords : keywords[entry.id] ?? ''}`.toLocaleLowerCase('id-ID');
+      const haystack = `${entry.id} ${entry.title} ${regions[entry.region].name} ${entry.id==='A13'?'dungeon boss rajapit mutiara rahasia':entry.id==='A14'?'rahasia melodi karang':entry.id === 'A00' ? 'drone patroli sulur pelontar perisai pulsa' : entry.id === 'A03' ? 'boss penjaga kanopi jembatan pak damar' : entry.id==='A01' || entry.id==='A02' ? chapterOne[entry.id].keywords : isEstuaryId(entry.id) ? estuary[entry.id].keywords : isRidgeId(entry.id) ? ridge[entry.id].keywords : isOrbitId(entry.id) ? orbit[entry.id].keywords : keywords[entry.id] ?? ''}`.toLocaleLowerCase('id-ID');
       return (!kind.value || entry.kind === kind.value) && (!region.value || entry.region === region.value)
         && (!status.value || entry.status === status.value) && terms.every(term => haystack.includes(term));
     });
@@ -140,7 +150,7 @@ export function openMissionCenter(
         button.className = 'secondary';
         button.textContent = id === 'A00' && entry.status === 'done' ? 'Latih ulang' : inClass ? 'Pilih' : entry.status === 'active' ? 'Lanjutkan' : entry.status === 'done' ? 'Tinjau' : 'Mulai di pos';
         button.setAttribute('aria-label', `${button.textContent} ${id}`);
-        button.onclick = id === 'A00' ? train : id === 'A03' ? canopy : id==='A01' || id==='A02' ? () => chapter(id) : isEstuaryId(id) ? () => coastChapter(id) : isRidgeId(id) ? () => ridgeChapter(id) : isOrbitId(id) ? () => orbitChapter(id) : () => launch(id, entry.status === 'done');
+        button.onclick = id==='A13'||id==='A14' ? ()=>vault(id==='A14') : id === 'A00' ? train : id === 'A03' ? canopy : id==='A01' || id==='A02' ? () => chapter(id) : isEstuaryId(id) ? () => coastChapter(id) : isRidgeId(id) ? () => ridgeChapter(id) : isOrbitId(id) ? () => orbitChapter(id) : () => launch(id, entry.status === 'done');
         row.append(button);
       }
       return row;

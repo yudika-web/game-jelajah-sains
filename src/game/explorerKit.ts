@@ -1,3 +1,4 @@
+import {vaultXP} from './tideVault';
 import type {PatrolRegion} from './patrol';
 import type {FieldNotes} from './fieldNotes';
 import {explorerStats,levelThresholds,type Expedition} from './trainingArena';
@@ -36,7 +37,7 @@ export function profile(expedition:Expedition,notes:FieldNotes){
   const alloy=2*wins.length-kit.crafted.reduce((spent,id)=>spent+modules[id].cost,0);
   const unused=wins.filter(site=>!kit.crafted.some(id=>modules[id].source===site));
   const bonuses:PatrolBonuses={gear:kit.gear,skill:kit.skill,extraTime:Math.max(0,level-4)/10};
-  return {level,xp,start,next,alloy,wins,unused,kit,bonuses};
+  return {level,xp,start,next,alloy,wins,unused,kit,bonuses,vault:vaultXP(expedition.vault)};
 }
 export type Profile=ReturnType<typeof profile>;
 export function missingSite(id:ModuleId,wins:readonly PatrolRegion[]){

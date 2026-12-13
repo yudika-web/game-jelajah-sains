@@ -1,3 +1,5 @@
+import {mountVault} from './game/tideVaultUI';
+import {mergeVault,newVault} from './game/tideVault';
 import {bindInstrumentGallery} from './game/instrumentGallery';
 import {mergeOrbit,orbit,orbitComplete,type OrbitId} from './game/orbit';
 import {mountOrbit} from './game/orbitUI';
@@ -867,6 +869,7 @@ const patrolUI=createPatrolUI({
   cue:low=>fieldAudio.cue(preferences.effects,low),atlas:()=>fieldUI.atlas(travel.region),
 });
 const fieldUI=createFieldUI({
+  vault:()=>showVault(false,()=>fieldUI.atlas(travel.region)),
   patrol:patrolUI.brief,kit:back=>showKit(back),
   notes:()=>fieldNotes, region:()=>travel.region, owned:()=>economy?.owned??[], go:navigate, open:openPanel,
   save:async()=>{
@@ -1796,6 +1799,22 @@ async function launchCatalogMission(id: MissionId, completed: boolean) {
   }
 }
 
+function showVault(secret=false,leave:()=>void=showMissionCenter){
+  if(!world||classroom||storageBlocked||importBusy||travelling||classBusy||world.onPatrolFrame)return;
+  openPanel(secret?'Nyanyian Karang':'Kubah Pasang','',secret?'A14 · RAHASIA':'A13 · PESISIR');
+  panel.classList.remove('character-interaction','npc-conversation');
+  world.arenaOpen=true;
+  disposeArena=mountVault($('panel-content'),{
+    progress:expedition.vault??newVault(),secret,leave,exitLabel:leave===showMissionCenter?'Pusat Misi':'Kembali ke Atlas',appearance:appearance??undefined,
+    reduced:preferences.reducedMotion,bonus:explorerProfile().bonuses.extraTime,
+    cue:(ok,note)=>fieldAudio.cue(preferences.effects,!ok,note),
+    save:async vault=>{
+      if(classroom||storageBlocked||importBusy)return false;
+      expedition={...expedition,vault:mergeVault(expedition.vault,vault)};
+      return saveExplorer();
+    },
+  });
+}
 function showMissionCenter() {
   if (!world || storageBlocked || importBusy || travelling || classBusy || classPaused()) return;
   const choices = Array.from($<HTMLSelectElement>('active-mission').options, option =>
@@ -1804,7 +1823,7 @@ function showMissionCenter() {
   panel.classList.remove('character-interaction');
   panel.classList.add('mission-center-dialog');
   if(world) world.staticMenu=true;
-  openMissionCenter($('panel-content'),choices,currentGame(),!!classroom, showArena, showCanopy, showChapterMission, showEstuary, showRidge, showOrbit, (id, completed) => void launchCatalogMission(id, completed));
+  openMissionCenter($('panel-content'),choices,currentGame(),!!classroom, showArena, showCanopy, showChapterMission, showEstuary, showRidge, showOrbit, secret=>showVault(secret), (id, completed) => void launchCatalogMission(id, completed));
   kitEntry($('panel-content').querySelector<HTMLElement>('.mission-center')!,showMissionCenter);
 }
 async function enterCanopyWorld() {

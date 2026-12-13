@@ -60,9 +60,14 @@ Buka **Pusat Misi → Profil penjelajah** untuk memeriksa level 1–10, merakit 
 
 Pemain bisa mengganti satu modul dan satu kemampuan sebelum patroli. Mulai level 5, waktu untuk membalas bertambah 0,1 detik per level. Perlengkapan hanya bekerja selama patroli. XP pelajaran serta Koin Sains tetap terpisah.
 
+## Tahap 34 · Kubah Pasang
+
+Buka **Pusat Misi → A13** atau masuk dari Atlas saat berada di Pesisir. Jelajahi Gerbang Kerang dan Lentera Arus. Temukan mutiara ungu di setiap ruang dan kalahkan Rajapit dalam tiga fase untuk membuka **A14 · Nyanyian Karang**.
+
+Pilih **Menu** untuk menjeda atau mengunjungi ulang ruangan. Aktifkan **Tanpa batas waktu** sebelum menghadapi Rajapit untuk berlatih menghindar. A13 memberi 150 XP Ekspedisi dan A14 memberi 75 XP saat pertama kali selesai.
+
 ### Urutan pengembangan yang diusulkan
 
 | Tahap | Fokus |
 | --- | --- |
-| 34 | Dungeon, boss besar, dan misi rahasia |
 | 35 | Penyempurnaan antarmuka, pengujian lintas perangkat, dan rilis |
