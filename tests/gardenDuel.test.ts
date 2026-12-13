@@ -88,3 +88,83 @@ it('restores old checkpoints and keeps a completed replay playable',()=>{
   const replay=new GardenDuel(area,noKit,3,false);
   expect(replay.phase).toBe('dock');expect(replay.cores).toBe(3);
 });
+
+it('keeps separate locks and damage even when switching while a pulse is in flight',()=>{
+  const b=new GardenDuel(area,noKit,2,false),p={x:0,z:0};
+  expect(b.paired).toBe(true);
+  expect(b.selected).toBe('A');
+  until(b,p,'warn');
+  expect(b.select('B')).toBe(true);
+  b.fire(p);
+  expect(b.select('A')).toBe(true);
+  expect(b.pulseTarget).toEqual(b.wing);
+  for(let i=0;i<6;i++)b.step(.1,p);
+  expect(b.wingArmor).toBe(3);
+  expect(b.armor).toBe(4);
+  b.evade(idle,p);
+  until(b,p,'exposed');
+  const survivor={...b.wing};
+  for(let i=0;i<2;i++){
+    b.fire(p);
+    if(i===0)for(let j=0;j<6;j++)b.step(.1,p);
+    else until(b,p,"chase",120);
+  }
+  expect(b.cores).toBe(1);
+  expect(b.selected).toBe('B');
+  expect(b.armor).toBe(3);
+  expect(b.enemy.x).toBeCloseTo(survivor.x,0);
+  expect(b.select('A')).toBe(false);
+});
+it('accepts a flanker first and keeps the lead when the killing shot is retargeted',()=>{
+  const b=new GardenDuel(area,noKit,2,false),p={x:0,z:0};
+  until(b,p,'warn');b.evade(idle,p);until(b,p,'exposed');
+  b.select('B');b.fire(p);
+  for(let i=0;i<6;i++)b.step(.1,p);
+  expect(b.wingArmor).toBe(2);
+  b.fire(p);b.select('A');
+  until(b,p,'chase');
+  expect(b.cores).toBe(1);
+  expect(b.selected).toBe('A');
+  expect(b.armor).toBe(4);
+  expect(b.select('B')).toBe(false);
+});
+for(const fps of [4,30,120])it('resolves a double hit as one heart and one shield charge at '+fps+' fps',()=>{
+  const b=new GardenDuel(area,noKit,2,false),p={x:0,z:0};
+  for(const shield of [false,true]){
+    until(b,p,'warn',fps);
+    if(shield)expect(b.protect()).toBe(true);
+    until(b,p,'chase',fps);
+    expect(b.orb.result).toBe('hit');
+    expect(b.wingOrb.result).toBe('hit');
+    expect(b.health).toBe(2);
+    expect(b.defence).toBe(shield?'shield':'hit');
+  }
+});
+it('does not promise safety when a panel blocks only one of the two lanes',()=>{
+  const b=new GardenDuel(area,noKit,2,true),p={x:2.4,z:1};
+  until(b,p,'warn');
+  expect(b.aimedScreen).toBe(1);
+  expect(b.wingScreen).toBe(-1);
+  expect(b.protectedAim).toBe(false);
+  until(b,p,'strike');
+  b.step(.19,p);
+  expect(b.orb.position).not.toEqual(b.origin);
+  expect(b.wingOrb.position).toEqual(b.wingOrigin);
+  until(b,p,'chase');
+  expect(b.orb.result).toBe('cover');
+  expect(b.wingOrb.result).toBe('hit');
+  expect(b.health).toBe(2);
+  expect(b.coverCount).toBe(1);
+  expect(b.screenActive(1)).toBe(false);
+});
+it('recharges both panels when they intercept opposite sides of a volley',()=>{
+  const b=new GardenDuel(area,noKit,2,false),p={x:0,z:2.5};
+  until(b,p,'warn');
+  expect(b.protectedAim).toBe(true);
+  expect(b.aimedScreen).not.toBe(b.wingScreen);
+  until(b,p,'exposed');
+  expect(b.health).toBe(3);
+  until(b,p,'chase');
+  expect(b.screenActive(0)).toBe(false);
+  expect(b.screenActive(1)).toBe(false);
+});

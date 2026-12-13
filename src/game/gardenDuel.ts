@@ -8,7 +8,8 @@ export const gardenCourt={minX:-3.45,maxX:3.45,minZ:-1,maxZ:2.55};
 // These garden screens stand just beyond the northern edge of the walking area.
 // Coordinates are shared with the 3D frames and the collision test.
 export const screens=[-2.3,2.3].map(x=>({x,z:-1.56,width:1.32,depth:.16}));
-export const coreHP=4;
+export const coreHP=4,wingDelay=.22;
+const flightTime=.66;
 export const dashDelay=1.45, guardDelay=9, pulseDelay=.52;
 type Phase='dock'|'chase'|'warn'|'strike'|'exposed'|'return'|'repair'|'won'|'lost';
 
@@ -21,6 +22,26 @@ export class GardenDuel {
   readonly origin={x:0,z:0};
   readonly shot={x:0,z:0};
   readonly orb=new Orb(this.origin,this.aim,this.site.radius);
+  // Both drones lock the same spot, but fly, collide and take damage separately.
+  readonly wing={x:0,z:-6};
+  readonly wingOrigin={x:0,z:0};
+  readonly wingOrb=new Orb(this.wingOrigin,this.aim,this.site.radius);
+  private readonly priorWing={x:0,z:0};
+  private formation=1;
+  wingArmor=coreHP;
+  wingScreen=-1;
+  lead:'A'|'B'='A';
+  private aimingWing=false;
+  private shotAtWing=false;
+  lastShot:'A'|'B'='A';
+  get paired(){return this.cores===2;}
+  get selected(){return this.aimingWing?'B':this.lead;}
+  get target(){return this.aimingWing?this.wing:this.enemy;}
+  select(id:'A'|'B'){
+    if(!this.paired||!this.combat||this.selected===id)return false;
+    this.aimingWing=id==='B';
+    return true;
+  }
   readonly pulseTarget={x:0,z:0};
   readonly wave={x:0,z:0};
   private readonly previous={x:0,z:0};
@@ -62,8 +83,13 @@ export class GardenDuel {
     this.autoGuard=bonuses.gear==='aurora';
     if(checkpoint===1||checkpoint===2){
       this.phase='chase';
-      if(checkpoint===2)this.cores=2;
+      if(checkpoint===2){this.cores=2;this.deployWing();}
     }
+  }
+  private deployWing(){
+    this.formation=Math.sign(this.enemy.x)||this.flank||1;
+    this.wing.x=-this.formation*3.7;
+    this.wing.z=-6.1;
   }
   get flanking(){return this.phase==='chase'&&this.flank!==0;}
   screenActive(index:number){
@@ -72,8 +98,9 @@ export class GardenDuel {
   private solidScreens(){
     return screens.filter((_,i)=>this.screenActive(i));
   }
+  get attacking(){return this.phase==='warn'||this.phase==='strike';}
   get protectedAim(){
-    return (this.phase==='warn'||this.phase==='strike')&&this.aimedScreen>=0;
+    return this.attacking&&this.aimedScreen>=0&&(!this.paired||this.wingScreen>=0);
   }
   get done(){return this.phase==='won'||this.phase==='lost';}
   get atDock(){return this.phase==='dock'||this.phase==='repair';}
@@ -81,8 +108,8 @@ export class GardenDuel {
   get duration(){
     switch(this.phase){
       case 'chase':return 1.15;
-      case 'warn':return (this.relaxed?3.6:1.85)+(this.bonuses.skill==='alert'?.8:0);
-      case 'strike':return .66;
+      case 'warn':return (this.paired?.45:0)+(this.relaxed?3.6:1.85)+(this.bonuses.skill==='alert'?.8:0);
+      case 'strike':return flightTime+(this.paired?wingDelay:0);
       case 'exposed':return (this.relaxed?4:2.6)+this.bonuses.extraTime+(this.bonuses.gear==='bloom'?1.2:0);
       case 'return':return 1.1;
       default:return 0;
@@ -111,7 +138,10 @@ export class GardenDuel {
   fire(player:Point){
     if(!this.combat||this.pulseCooldown>0)return false;
     this.shot.x=this.wave.x=player.x;this.shot.z=this.wave.z=player.z;
-    this.pulseTarget.x=this.enemy.x;this.pulseTarget.z=this.enemy.z;
+    // Switching lock never redirects a pulse that has already left the player.
+    this.shotAtWing=this.aimingWing;
+    this.lastShot=this.selected;
+    this.pulseTarget.x=this.target.x;this.pulseTarget.z=this.target.z;
     this.pulseResult=null;
     this.waveWall=firstBarrier(this.shot,this.pulseTarget,this.solidScreens(),.16).fraction;
     this.pulse=.46;this.pulseCooldown=pulseDelay;
@@ -126,7 +156,8 @@ export class GardenDuel {
     this.pulse=Math.max(0,this.pulse-dt);
     const end=1-this.pulse/.46;
     along(this.waveEnd,this.shot,this.pulseTarget,end);
-    const t=contact(this.wave,this.waveEnd,this.priorEnemy,this.enemy,.76);
+    const t=this.shotAtWing?contact(this.wave,this.waveEnd,this.priorWing,this.wing,.76)
+      :contact(this.wave,this.waveEnd,this.priorEnemy,this.enemy,.76);
     const target=start+(end-start)*t;
     const wall=this.phase==='exposed'?Infinity:this.waveWall;
     const stop=Math.min(end,wall,target);
@@ -141,10 +172,21 @@ export class GardenDuel {
   private impact(){
     if(this.damage===coreHP)this.echo=true;
     this.hits++;
-    this.armor=Math.max(this.damage===1?1:0,this.armor-this.damage);
-    if(this.armor>0)return;
+    const remaining=Math.max(this.damage===1?1:0,(this.shotAtWing?this.wingArmor:this.armor)-this.damage);
+    if(this.shotAtWing)this.wingArmor=remaining;
+    else this.armor=remaining;
+    if(remaining>0)return;
     this.cores--;
-    this.armor=this.cores?coreHP:0;
+    if(this.cores===2){
+      this.armor=coreHP;
+      this.deployWing();
+    }else if(this.cores===1&&!this.shotAtWing){
+      // Promote the survivor without resetting its position, identity or damage.
+      this.lead='B';
+      Object.assign(this.enemy,this.wing);
+      this.armor=this.wingArmor;
+    }
+    this.aimingWing=false;
     this.origin.x=this.enemy.x;this.origin.z=this.enemy.z;
     this.enter(this.cores?'chase':'return');
   }
@@ -170,9 +212,42 @@ export class GardenDuel {
     const side=this.flank||(!this.turn?0:this.origin.x>0?-1:1);
     const x=this.flank?side*2.28:Math.max(-2.35,Math.min(2.35,player.x*.76+side*1.45));
     const z=Math.max(-5.4,Math.min(-3.6,player.z-4.95));
-    const dx=x-this.enemy.x,dz=z-this.enemy.z;
+    if(this.paired){
+      // Stay in separate lanes. The trailing drone attacks from a deeper angle.
+      const lateral=player.x*.17;
+      this.fly(this.enemy,this.formation*2.48+lateral,z,dt);
+      this.fly(this.wing,-this.formation*2.85+lateral,z-.95,dt);
+    }else this.fly(this.enemy,x,z,dt);
+  }
+  private fly(drone:Point,x:number,z:number,dt:number){
+    const dx=x-drone.x,dz=z-drone.z;
     const amount=Math.min(1,dt*5,dt*4.95/Math.max(.001,Math.hypot(dx,dz)));
-    this.enemy.x+=dx*amount;this.enemy.z+=dz*amount;
+    drone.x+=dx*amount;drone.z+=dz*amount;
+  }
+  private resolveVolley(player:Point){
+    // Offset the launches by 220 ms, but resolve at most one heart per volley.
+    const first=this.orb.advance(Math.min(1,this.elapsed/flightTime),this.previous,player);
+    const second=this.paired&&this.elapsed>wingDelay
+      ?this.wingOrb.advance(Math.min(1,(this.elapsed-wingDelay)/flightTime),this.previous,player):null;
+    if(!first||(this.paired&&!second))return;
+    if(first==='cover'||second==='cover'){
+      const panel=first==='cover'?this.aimedScreen:this.wingScreen;
+      this.flank=-Math.sign(screens[panel].x);
+      if(first==='cover')this.recharge[this.aimedScreen]=this.turn+3;
+      if(second==='cover')this.recharge[this.wingScreen]=this.turn+3;
+      this.coverCount++;
+    }
+    this.turn++;
+    if(first!=='hit'&&second!=='hit'){
+      this.defence='dodge';this.dodged++;
+      if(this.bonuses.skill==='mend'&&!this.healed&&this.health<this.maxHealth){
+        this.health++;this.healed=true;
+      }
+    }else if(this.shield)this.defence='shield';
+    else if(this.autoGuard){this.autoGuard=false;this.defence='aurora';}
+    else {this.defence='hit';this.health--;}
+    this.shield=false;
+    this.enter(!this.health?'lost':this.defence==='dodge'?'exposed':'chase');
   }
   private tick(dt:number,player:Point){
     this.time+=dt;this.elapsed+=dt;
@@ -187,6 +262,7 @@ export class GardenDuel {
     }
     this.pulseFlash=Math.max(0,this.pulseFlash-dt);
     this.priorEnemy.x=this.enemy.x;this.priorEnemy.z=this.enemy.z;
+    this.priorWing.x=this.wing.x;this.priorWing.z=this.wing.z;
     if(this.phase==='chase')this.pursue(player,dt);
     if(this.pulse>0)this.advancePulse(dt);
     const f=this.fraction;
@@ -199,30 +275,16 @@ export class GardenDuel {
           const active=this.solidScreens();
           this.orb.lock(active);
           this.aimedScreen=screens.indexOf(active[this.orb.barrier.index]);
+          if(this.paired){
+            Object.assign(this.wingOrigin,this.wing);
+            this.wingOrb.lock(active);
+            this.wingScreen=screens.indexOf(active[this.wingOrb.barrier.index]);
+          }
           this.enter('warn');
         }
         break;
       case 'warn':if(f===1)this.enter('strike');break;
-      case 'strike':
-        if(this.orb.advance(f,this.previous,player)){
-          if(this.orb.result==='cover'){
-            this.flank=-Math.sign(screens[this.aimedScreen].x);
-            this.recharge[this.aimedScreen]=this.turn+3;
-            this.coverCount++;
-          }
-          this.turn++;
-          if(this.orb.result!=='hit'){
-            this.defence='dodge';this.dodged++;
-            if(this.bonuses.skill==='mend'&&!this.healed&&this.health<this.maxHealth){
-              this.health++;this.healed=true;
-            }
-          }else if(this.shield)this.defence='shield';
-          else if(this.autoGuard){this.autoGuard=false;this.defence='aurora';}
-          else {this.defence='hit';this.health--;}
-          this.shield=false;
-          this.enter(!this.health?'lost':this.defence==='dodge'?'exposed':'chase');
-        }
-        break;
+      case 'strike':this.resolveVolley(player);break;
       case 'exposed':
         if(f===1&&this.pulse===0)this.enter('chase');
         break;

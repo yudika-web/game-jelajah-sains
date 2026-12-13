@@ -204,7 +204,7 @@ export class World {
   readonly climate=new Climate(loadClimate());
   private atmosphere:FieldAtmosphere|null=null;
   fieldMode=false;
-  gardenCombat:{area:NavigationArea;frameCamera:()=>void}|null=null;
+  gardenCombat:{area:NavigationArea;frameCamera:(dt:number)=>void}|null=null;
   setGardenCombat(combat:World['gardenCombat']){
     this.gardenCombat=combat;
     if(this.gardenView)this.gardenView.markers.visible=!combat;
@@ -1020,7 +1020,7 @@ export class World {
     this.metric('framing',this.followCamera.framingDistance);
     this.metric('cameraDistance',this.cameraDistance);
     if(conversation)this.followCamera.distanceScale=innerWidth<innerHeight?.75:.60;
-    if(this.gardenCombat)this.gardenCombat.frameCamera();
+    if(this.gardenCombat)this.gardenCombat.frameCamera(dt);
     else if(!(this.region==='space'&&(this.expedition.controlledPose&&!this.expedition.outside||this.spaceFocus&&(this.spaceEarthView||this.spaceDetail))))this.followCamera.update(greenhouseFocus?this.greenhouseCameraPoint:this.diveFocus?this.diveCameraPoint:this.marketFocus&&this.region==='town'?this.marketCameraPoint:this.spaceFocus&&this.region==='space'&&this.spaceView?this.spaceView.cameraPoint:this.geoFocus&&this.region==='geopark'?this.geoCameraPoint:this.pontoonFocus&&this.region==='river'?this.pontoonCameraPoint:this.solidFocus&&this.region==='rimba'?this.solidCameraPoint:this.hydraulicFocus&&this.region==='workshop'?this.hydraulicCameraPoint:this.rov.active?this.rovCameraPoint:this.coastalFocus&&this.region==='coast'?this.coastalCameraPoint:this.energyFocus&&this.region==='workshop'?this.energyCameraPoint:this.electromagnetCamera&&this.region==='workshop'?this.electromagnetCameraPoint:conversation?this.conversationPoint:this.position, this.cargo.aboard?cargoDt:dt, this.reducedMotion);
     if(this.region==='space'&&this.expedition.controlledPose&&!this.expedition.outside){
       if(this.expedition.inVehicle){const ship=this.expedition.shipPosition();this.expeditionTarget.set(ship.x,ship.y+1.15,ship.z);this.expeditionCamera.set(ship.x+5,ship.y+2.8,ship.z+5.5);}else{this.expeditionTarget.set(14,1.2,21);this.expeditionCamera.set(18.6,3.5,25.6);}

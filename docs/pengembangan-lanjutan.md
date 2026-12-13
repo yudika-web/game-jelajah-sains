@@ -84,11 +84,16 @@ Di A01, hindari jalur merah sepanjang lintasan bola energi. Cobalah berdiri di b
 
 Di Atlas, Drone Prisma dan Kumbang Kristal dapat memutari penghalang setelah melihat penjelajah. Sulur Spora tetap berakar dan melontarkan spora dengan lintasan tinggi. Menjauh dari tempat jatuhnya tetap penting.
 
+## Tahap 38 · Serangan silang di kebun
+
+Dalam duel A01, drone B bergabung setelah inti pertama padam. Pilih A atau B dengan mengetuk drone atau penandanya, tombol Target, atau T di laptop. Dua arah serangan perlu dihindari. Jika satu jalur masih merah, panel belum sepenuhnya melindungimu. Satu rentetan mengurangi maksimal satu hati.
+
+Kamera secara otomatis mencakup pemain dan kedua drone. Buka Jeda dan pilih **Dekatkan kamera ke target pilihan** untuk memusatkan pandangan. Ketuk penanda di tepi layar untuk beralih ke drone di luar pandangan. Patroli Atlas masih menampilkan satu musuh per wilayah.
+
 ## Rencana tahap berikutnya
 
 | Tahap | Fokus | Cara mengujinya |
 | --- | --- | --- |
-| 38 | Kamera dan kontrol untuk beberapa lawan | Coba perpindahan target, arah bahaya dari luar layar, serta kenyamanan kedua ibu jari di iPhone dan Android. |
 | 39 | Animasi dan tampilan | Uji apakah sikap siap menyerang, terkena, pulih dan kalah dapat dibedakan tanpa teks. |
 | 40 | Ekspedisi di dunia 3D | Sambungkan lebih banyak misi ke lokasi fisik, pertahankan titik simpan dan akses Mode Kelas. |
 | 41 | Bos bertahap | Sediakan pola yang berbeda, jeda pemulihan dan titik ulang per fase. |

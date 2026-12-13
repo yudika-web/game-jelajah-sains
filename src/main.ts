@@ -2250,6 +2250,7 @@ async function initialize() {
       if (key === 'j') journal(); if (key === 'i') inventory(); if (key === 'm') map(); if (key === 'r') world?.resetCamera();
     }, (x, y) => {
       if(world?.cargo.aboard||classPaused()||classBusy)return;
+      if(world?.gardenCombat){gardenDuel.tap(x,y);return;}
       const hit = world!.pick(x, y);
       if(hit.divePoint){clearInput();world!.dive.navigatePoint(hit.divePoint);return;}
       if(hit.place&&world!.dive.active){if(world!.dive.nearby()===hit.place)divingUI.interact(hit.place);else if(hit.place in divePoints)divingUI.go(hit.place as DivePointId);return;}

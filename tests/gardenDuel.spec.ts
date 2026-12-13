@@ -41,9 +41,23 @@ test('A01 supports two thumbs, pause, defeat, retry and exit to exploration',asy
   await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await expect(hud).toHaveAttribute('data-phase','exposed',{timeout:30000});
   await expect(hud).toHaveAttribute('data-state',/^exposed-3-3-/);
+  await page.locator('#duel-fire').tap();
+  await expect(page.locator('#duel-fire')).toBeEnabled();
+  await page.locator('#duel-fire').tap();
+  await expect(hud).toHaveAttribute('data-cores','2');
+  await expect(hud).toHaveAttribute('data-phase','warn');
+  await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick]});
+  await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[stick,await point('#duel-switch',2)]});
+  await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await expect(hud).toHaveAttribute('data-target','B');
+  await page.locator('#duel-A').tap();
+  await expect(hud).toHaveAttribute('data-target','A');
+  await page.locator('#duel-pause').tap();
+  await page.locator('#duel-focus').check();
+  await page.locator('#duel-resume').tap();
   for(const size of [{width:320,height:568},{width:844,height:390},{width:390,height:700}]){
     await page.setViewportSize(size);
-    for(const id of ['duel-guard','duel-fire','duel-dash','joystick','duel-pause'])
+    for(const id of ['duel-A','duel-B','duel-switch','duel-guard','duel-fire','duel-dash','joystick','duel-pause'])
       await expect(page.locator('#'+id)).toBeInViewport({ratio:1});
     const box=(await page.locator('#joystick').boundingBox())!;
     expect(box.x+box.width).toBeLessThan((await page.locator('#duel-dash').boundingBox())!.x);
@@ -54,6 +68,8 @@ test('A01 supports two thumbs, pause, defeat, retry and exit to exploration',asy
   await expect(page.locator('#panel-title')).toHaveText('Energi habis',{timeout:80000});
   await page.locator('#duel-retry').tap();
   await expect(hud).toHaveAttribute('data-hp','3');
+  await expect(hud).toHaveAttribute('data-cores','2');
+  await expect(hud).toHaveAttribute('data-target','A');
   await page.locator('#duel-pause').tap();
   await page.locator('#duel-exit').tap();
   await expect(hud).toHaveCount(0);
