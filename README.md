@@ -1,6 +1,12 @@
 # Jelajah Sains
 
-**Tahap 43 · Tempo pertarungan dan kinerja perangkat** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=43) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-43/unduhan/Jelajah-Sains-Tahap-43-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-43.md)
+**Big Update 2.0 · Tahap 44 · Rimba Liar** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=44) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-44/unduhan/Jelajah-Sains-Tahap-44-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-44.md)
+
+Pilih **Rimba Liar** di layar awal atau Pusat Misi. Buka **Peta** untuk pindah ke pos aman, lalu berjalan atau tekan **Lacak**. Pulihkan tiga suar dalam urutan bebas dan hadapi Ratu Geoda di Reruntuhan Gema.
+
+Ketika musuh mendekat, gerakkan pemain dengan joystick atau WASD. Hindari tanda merah dengan **Hindar** (Spasi), gunakan **Perisai** (Q) dan balas dengan **Pulsa** (F) saat inti terbuka. Di HP, pilih **Jeda → Perluas pandangan** untuk memperlebar area yang terlihat.
+
+[Panduan tempo dan kinerja Tahap 43](docs/tahap-43.md)
 
 Buka **Pengaturan → Tempo pertarungan 3D**. Pilih **Santai** untuk berlatih, **Standar** untuk bermain seperti biasa, atau **Tantangan** untuk memperpendek waktu peringatan dan balasan. Hadiah tetap sama.
 
