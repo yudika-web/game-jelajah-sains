@@ -96,11 +96,18 @@ Di A01, amati sudut motor drone dan cincin di sekitar intinya. Saat motor terang
 
 Dalam patroli Atlas, amati perubahan langkah Kumbang Kristal dan gerak kelopak Sulur Spora sebelum menyerang. Untuk mengurangi gerakan, buka **Pengaturan → Kurangi gerakan kamera & animasi**. Petunjuk warna, jalur serangan, dan kontrol tetap tersedia.
 
+## Tahap 40 · Ekspedisi di Rimba 3D
+
+Di **Pusat Misi → A02**, datangi tiga relai. Bandingkan balasan ping dari pos dan titian sebelum menyelaraskan antena. Bergerak dengan joystick atau WASD. Gunakan **Lacak** atau **R** untuk mengikuti rute hingga dekat objek. Gerakan manual membatalkan pelacakan. Buka **Info** untuk menjeda dan membaca kembali pengukuran.
+
+Di **A03 → Ikuti cerita**, pilih jalur tanah atau kanopi. Cari radio atau jejak roda, hindari bola drone lalu balas dengan Pulsa. Setelah menemukan penjaga, perhatikan kedua pita angin dan posisi penjaga. Uji kipas dan amati arah kapsul. Sesudah tiga fase bos di arena, datangi konsol fisik untuk menurunkan jembatan.
+
+Setiap langkah yang selesai menjadi titik simpan. Jika sudah tamat, pilih **Tinjau A02** atau **A03 → Lihat hasil · cerita → Ulangi cerita 3D**. Tinjauan tidak mengubah hasil pertama. Mode mandiri dan latihan bos tetap di arena. Mode Kelas tetap dapat membuka misi IPA langsung.
+
 ## Rencana tahap berikutnya
 
 | Tahap | Fokus | Cara mengujinya |
 | --- | --- | --- |
-| 40 | Ekspedisi di dunia 3D | Sambungkan lebih banyak misi ke lokasi fisik, pertahankan titik simpan dan akses Mode Kelas. |
 | 41 | Bos bertahap | Sediakan pola yang berbeda, jeda pemulihan dan titik ulang per fase. |
 | 42 | Kemampuan dan perlengkapan | Uji pilihan gaya bermain serta hadiah tanpa duplikasi saat misi diulang. |
 | 43 | Penyeimbangan dan pengujian perangkat | Ukur kelancaran, suhu, waktu muat dan tingkat kesulitan di HP fisik serta laptop. |

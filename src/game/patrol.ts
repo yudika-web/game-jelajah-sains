@@ -65,10 +65,10 @@ export class Patrol {
   inRange=false;
   private contact=false;
   constructor(public readonly region:PatrolRegion,private area:NavigationArea,private relaxed=false,
-    readonly bonuses:PatrolBonuses={gear:null,skill:null,extraTime:0}){
+    readonly bonuses:PatrolBonuses={gear:null,skill:null,extraTime:0},origin?:Point){
     this.health=this.maxHealth=bonuses.gear==='crystal'?4:3;
     this.autoGuard=bonuses.gear==='aurora';
-    this.site=patrols[region];
+    this.site=origin?{...patrols[region],x:origin.x,z:origin.z}:patrols[region];
     this.enemy={x:this.site.x,z:this.site.z};
     this.orb=new Orb(this.origin,this.aim,this.site.radius,this.site.kind==='vine');
     const {x,z}=this.site,limits=area.bounds;

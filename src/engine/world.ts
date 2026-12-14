@@ -210,6 +210,7 @@ export class World {
     if(this.gardenView)this.gardenView.markers.visible=!combat;
     this.refreshView();
   }
+  rimbaQuestArea:NavigationArea|null=null;
   onPatrolFrame:((seconds:number)=>void)|null=null;
   private regionRoot = Object.assign(new THREE.Group(),{name:'active-region'});private regionDisposals=0;
   swimming=false;private swimDistance=0;
@@ -365,7 +366,7 @@ export class World {
     if (!walkable(this.position, this.navigation)) this.resetPosition();
   }
   get places() {return this.region==='coast'&&this.dive.active?divePointPlaces:this.region==='space'&&this.expedition.phase==='preparation'?preparationPlaces:this.region==='space'&&this.expedition.outside?evaPlaceList:regions[this.region].places;}
-  get navigation() {if(this.gardenCombat)return this.gardenCombat.area; if(this.region==='space'&&this.expedition.phase==='preparation')return preparationNavigation; if(this.region==='geopark')return geoNavigation(this.geoProgress.exercise || this.geoSideExercise);if(this.boat.aboard)return this.region==='coast'?coastalBoatNavigation:boatNavigation;if(this.swimming)return poolSwimmingNavigation;return this.region==='rimba'?rimbaNavigation(this.rimbaProgress.cOpen,this.pushing,this.canopyRestored):regions[this.region].navigation; }
+  get navigation() {if(this.rimbaQuestArea)return this.rimbaQuestArea; if(this.gardenCombat)return this.gardenCombat.area; if(this.region==='space'&&this.expedition.phase==='preparation')return preparationNavigation; if(this.region==='geopark')return geoNavigation(this.geoProgress.exercise || this.geoSideExercise);if(this.boat.aboard)return this.region==='coast'?coastalBoatNavigation:boatNavigation;if(this.swimming)return poolSwimmingNavigation;return this.region==='rimba'?rimbaNavigation(this.rimbaProgress.cOpen,this.pushing,this.canopyRestored):regions[this.region].navigation; }
   get interactionRadius() {return this.pushing?rimbaCartConfig.interaction:characterConfig.interactionRadius;}
   approach(id:PlaceId) {
     if (id === 'cargoParcel' || id === 'cargoUnload') return .65;
@@ -404,7 +405,7 @@ export class World {
     this.syncResolution();this.redraw=true;
   }
   get canZoom(){
-    return this.locomotionMode==='land'&&!this.onPatrolFrame&&!this.interacting&&!this.fishingSession?.active;
+    return this.locomotionMode==='land'&&(!this.onPatrolFrame||!!this.rimbaQuestArea)&&!this.interacting&&!this.fishingSession?.active;
   }
   private redraw=true;
   staticMenu=false;
@@ -1105,7 +1106,7 @@ export class World {
     this.metric('weather',this.climate.weather);
     this.metric('period',this.climate.period);
     this.metric('rain',String(!!rain));
-    if(this.fieldMode||this.gardenCombat)for(const label of this.regionLabels){
+    if(this.fieldMode||this.gardenCombat||this.rimbaQuestArea)for(const label of this.regionLabels){
       if(this.onPatrolFrame || label.visible && label.userData.place!==nearest && !label.userData.rimbaTrailSign)label.visible=false;
     }
     for(const label of this.regionLabels) {

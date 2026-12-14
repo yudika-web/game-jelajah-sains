@@ -1,4 +1,5 @@
 import './canopy.css';
+import {fieldStep} from './rimbaQuest';
 import heroArt from '../assets/arena/penjelajah.webp';
 import rangerArt from '../assets/canopy/petugas.webp';
 import droneArt from '../assets/arena/drone.webp';
@@ -16,7 +17,8 @@ interface Options {
   leave(): void;
   cross(): void;
   walk(mode: StoryMode, route: Route): void;
-  resume?: StoryMode;
+  explore(run:CanopyRun):void;
+  resume?: StoryMode|CanopyRun;
   cue(low: boolean): void;
   reduced: boolean;
 }
@@ -97,7 +99,7 @@ export function mountCanopy(root: HTMLElement, options: Options) {
       },actions,key==='campaign');
     }
     button('Latih Penjaga Kanopi',practiceMenu);
-    message.textContent+=' Cerita memulihkan jembatan di dunia Rimba dan memberi 100 XP. Mode mandiri menyimpan hasil latihan tersendiri.';
+    message.textContent+=' Cerita 3D memulihkan jembatan di dunia Rimba dan memberi 100 XP. Mode mandiri menyimpan hasil latihan tersendiri.';
   }
   function practiceMenu() {
     practiceOnly=true;
@@ -108,7 +110,7 @@ export function mountCanopy(root: HTMLElement, options: Options) {
     button('Kembali ke pilihan mode',lobby);
   }
   function chooseRoute() {
-    panel('Pilih jalan ke suar','Di kanopi, jejak roda mengarah ke titian dengan pandangan terbuka. Di tanah, ikuti radio melewati ceruk akar yang melindungi dari drone.');
+    panel('Pilih jalan ke suar','Di kanopi, jejak roda mengarah ke titian dengan pandangan terbuka. Di tanah, cari radio di dekat ceruk akar. Waspadai drone di kedua jalur.');
     caption.textContent='Pos awal · Pilih salah satu rute'; moveTo(50,83);
     for(const [route,label,x,y] of [['kanopi','Jalur kanopi',26,40],['tanah','Jalur tanah',74,67]] as const) {
       marker(label,x,y,()=>void commit(startCanopy(route)));
@@ -237,6 +239,7 @@ export function mountCanopy(root: HTMLElement, options: Options) {
   }
   function draw() {
     const r=run!;
+    if(mode==='campaign'&&fieldStep(r)){options.explore(r);return;}
     switch(r.step) {
       case 'trail': trail();break;
       case 'drone': case 'sweep': case 'fans': case 'storm': briefing(r.step);break;
@@ -250,7 +253,10 @@ export function mountCanopy(root: HTMLElement, options: Options) {
         panel('Penjaga kembali ke pos',mode==='campaign'?'Suar menyala dan titian barat terhubung ke jalan timur. Hadiah cerita pertama tercatat · 100 XP Ekspedisi.':'Penyelamatan mandiri selesai. Ikuti cerita untuk membuka jembatan di Rimba.');
         const stats=options.stats();status.textContent+=' · Lv. '+stats.level+' · '+stats.xp+' XP';
         caption.textContent='Jurnal penyelamatan · Jalur '+r.route;moveTo(66,68);
-        if(mode==='campaign') button('Seberangi jembatan di Rimba',options.cross,actions,true);
+        if(mode==='campaign'){
+          button('Seberangi jembatan di Rimba',options.cross,actions,true);
+          button('Ulangi cerita 3D',()=>{run=undefined;chooseRoute();});
+        }
         else button('Ikuti cerita',()=>{mode='campaign';soloReplay=false;run=options.progress().canopy?.campaign;if(run) draw();else chooseRoute();},actions,true);
         const solo=options.progress().canopy?.solo;
         button(solo && solo.step!=='complete'?'Lanjutkan latihan mandiri':'Ulangi secara mandiri',()=>{
@@ -274,7 +280,9 @@ export function mountCanopy(root: HTMLElement, options: Options) {
     else if(key==='f') act(fight.step==='fans'?'fan':'pulse');
     else shift(Math.max(0,Math.min(2,lane+(['a','arrowleft'].includes(key)?-1:1))) as Lane);
   },{capture:true,signal:events.signal});
-  if(options.resume && options.progress().canopy?.[options.resume]) {
+  if(typeof options.resume==='object'){
+    run=options.resume;draw();
+  }else if(options.resume && options.progress().canopy?.[options.resume]) {
     mode=options.resume;run=options.progress().canopy![mode];draw();
   } else lobby();
   return ()=>{disposed=true;events.abort();cancelAnimationFrame(raf);};

@@ -9,6 +9,12 @@ async function enter(page:Page) {
   await expect(page.locator('#panel-title')).toHaveText('Suar Padam di Rimba');
 }
 const btn=(p:Page,n:string)=>p.getByRole('button',{name:n,exact:true});
+async function reach(page:Page,step:string) {
+  const trail=page.locator('#trail');
+  await expect(trail).toHaveAttribute('data-step',step);
+  await page.locator('#trail-track').click();
+  await expect(trail).toHaveAttribute('data-near','true',{timeout:45000});
+}
 async function fight(page:Page,kind:'drone'|'boss'|'fan',touch=false) {
   const press=async(name:string)=>{if(touch) await btn(page,name).tap();else await btn(page,name).click();};
   await press(kind==='drone'?'Mulai pertemuan':'Mulai fase');
@@ -22,12 +28,15 @@ async function fight(page:Page,kind:'drone'|'boss'|'fan',touch=false) {
   }
 }
 test('campaign restores the actual W03 crossing and resumes boss checkpoints',async({page},info)=>{
-  test.setTimeout(125_000);
+  test.setTimeout(200_000);
   await page.setViewportSize({width:940,height:510});
   await enter(page);
   await btn(page,'Ikuti cerita').click();await btn(page,'Jalur kanopi').click();
-  await btn(page,'Periksa jejak roda').click();await btn(page,'Susuri titian').click();
-  await fight(page,'drone');await btn(page,'Hampiri lentera radio').click();
+  await reach(page,'trail');await btn(page,'Periksa jejak roda').click();
+  await page.locator('#trail-guard:visible:enabled').click();
+  await page.locator('#trail-act:visible:enabled').click();
+  await reach(page,'ranger');await btn(page,'Hampiri lentera radio').click();
+  await reach(page,'wind');await btn(page,'Amati pita').click();
   await btn(page,'Prediksi ke timur').click();await btn(page,'Putar kipas ke timur').click();
   await expect(btn(page,'Dampingi penjaga menyeberang')).toHaveCount(0);
   await btn(page,'Putar kipas ke barat').click();await btn(page,'Dampingi penjaga menyeberang').click();
@@ -36,7 +45,7 @@ test('campaign restores the actual W03 crossing and resumes boss checkpoints',as
   await expect(page.locator('.canopy-summary')).toContainText('Fase 1');
   await page.locator('#panel').screenshot({path:info.outputPath('penjaga-kanopi.png')});
   await fight(page,'boss');await fight(page,'fan');await fight(page,'boss');
-  await btn(page,'Dekati konsol').click();await btn(page,'Turunkan jembatan').click();
+  await reach(page,'console');await btn(page,'Turunkan jembatan').click();
   await expect(page.locator('.canopy-side h3')).toHaveText('Penjaga kembali ke pos');
   await expect(page.locator('.canopy-summary')).toContainText('100 XP');
   await enter(page);await btn(page,'Lihat hasil · cerita').click();
@@ -58,6 +67,12 @@ test('campaign restores the actual W03 crossing and resumes boss checkpoints',as
   await expect(page.locator('#settings-feedback')).toContainText('Cadangan valid');
   await enter(page);await btn(page,'Lihat hasil · cerita').click();
   await expect(page.locator('.canopy-summary')).toContainText('100 XP');
+  await btn(page,'Ulangi cerita 3D').click();await btn(page,'Jalur tanah').click();
+  await expect(page.locator('#trail')).toHaveAttribute('data-step','trail');
+  await page.locator('#trail-info').click();
+  await expect(page.locator('#panel-content')).toContainText('tidak mengubah progres atau XP');
+  await enter(page);await btn(page,'Lihat hasil · cerita').click();
+  await expect(page.locator('.canopy-summary')).toContainText('Jalur kanopi');
 });
 test.describe('mode mandiri sentuh',()=>{
  test.use({viewport:{width:390,height:650},hasTouch:true,deviceScaleFactor:.8});
@@ -90,11 +105,14 @@ test('Pak Damar offers A03 alongside logistics and the 3D trail leads into the d
  await expect(page.locator('#rimba-accept')).toBeVisible();
  await btn(page,'A03 · Suar Padam di Rimba').click();
  await btn(page,'Ikuti cerita').click();await btn(page,'Jalur kanopi').click();
- await btn(page,'Telusuri jalur di Rimba 3D').click();
+ await reach(page,'trail');
  await expect(page.locator('#world')).toHaveAttribute('data-region','rimba');
  await expect(page.locator('#panel')).not.toBeVisible();
- await expect(page.locator('.canopy-summary')).toContainText('Drone di jalur',{timeout:135_000});
- await expect(btn(page,'Mulai pertemuan')).toBeVisible();
+ await page.keyboard.press('f');
+ await expect(page.locator('#trail')).toHaveAttribute('data-step','drone');
+ await expect(page.locator('#trail-guard')).toBeEnabled();
+ await page.keyboard.press('q');
+ await expect(page.locator('#trail-note')).toContainText('Perisai aktif');
 });
 
 

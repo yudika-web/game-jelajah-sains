@@ -1,6 +1,6 @@
 import {createServer} from 'node:http';
 import {expect,test, type FrameLocator, type Page} from '@playwright/test';
-test.setTimeout(180000);
+test.setTimeout(210000);
 const button=(view:Page|FrameLocator,name:string)=>view.getByRole('button',{name,exact:true});
 async function fromCenter(view:Page|FrameLocator,name:string) {
   await expect(view.locator('#world')).toHaveAttribute('data-ready','true');
@@ -8,7 +8,13 @@ async function fromCenter(view:Page|FrameLocator,name:string) {
   await button(view,name).click();
 }
 async function choose(view:Page|FrameLocator,name:string) {
-  await button(view,'Dekati penanda').click();
+  await view.locator('#trail-track').click();
+  await expect(view.locator('#trail')).toHaveAttribute('data-near','true',{timeout:45000});
+  if(name.startsWith('Ke arah')){
+    await button(view,'Atur antena').click();
+    await button(view,'Ke arah Pos Rimba').click();
+    await expect(view.locator('#trail-note')).toContainText('Pos sudah menjawab');
+  }
   await button(view,name).click();
 }
 test('Bab I resumes inside an iframe and leads from the nursery to A03',async({page,baseURL})=>{
