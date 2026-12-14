@@ -73,7 +73,7 @@ export function createPatrolUI(c:Context){
     const {kit,level}=c.profile();
     const equipped=[kit.gear&&modules[kit.gear].name,kit.skill&&skills[kit.skill].name].filter(Boolean);
     c.open(site.name,`<p>${site.hint}</p>${steps}
-      <label class="check-label"><input type="checkbox" id="patrol-relaxed" ${w.reducedMotion?'checked':''}> Waktu reaksi lebih panjang</label>
+      <label class="check-label"><input type="checkbox" id="patrol-relaxed" ${w.combatTempo==='relaxed'?'checked':''}> Waktu reaksi lebih panjang</label>
       <p>Ikuti jalur otomatis atau bergerak sendiri. Lacak untuk kembali. Kalah atau keluar tidak mengurangi koin maupun progres misi.</p>
       <button id="patrol-start" class="primary">Hadapi ${site.name}</button> <button id="patrol-back" class="secondary">Atlas</button>
       <button class="kit-entry" id="patrol-kit">Lv. ${level} · ${equipped.join(' + ')||'Pilih perlengkapan'} ›</button>
@@ -140,7 +140,7 @@ export function createPatrolUI(c:Context){
   function start(relaxed:boolean){
     const w=c.world();
     if(!w||!hasPatrol(w.region)||!c.available()||active)return;
-    const b=new Patrol(w.region,w.navigation,relaxed,c.profile().bonuses),view=patrolView(w.scene,b);
+    const b=new Patrol(w.region,w.navigation,relaxed,c.profile().bonuses,undefined,w.combatTempo==='challenge'),view=patrolView(w.scene,b);
     let outro=0;
     const previous={yaw:w.yaw,pitch:w.pitch};
     c.close();c.clear();active=b;

@@ -126,8 +126,12 @@ Tekan tombol teknik di layar atau **T** ketika lawan bersiap menyerang atau seda
 
 Menyelesaikan cerita A03 membuka Pusaran, termasuk bagi pemain yang sudah menurunkan jembatan pada versi terdahulu. Mengulang cerita atau mengimpor cadangan profil yang sama mempertahankan satu hadiah dan 100 XP cerita. Latihan dan mode mandiri tidak membuka hadiah cerita.
 
+## Tahap 43 · Penyeimbangan dan pengujian perangkat
+
+Buka **Pengaturan → Tempo pertarungan 3D** untuk mengubah waktu peringatan dan balasan di patroli, A01 dan A03. Pilih Santai, Standar atau Tantangan. Tantangan mempersingkat waktu dasar sebesar 20%. Kecepatan pemain, bonus perlengkapan dan hadiah tetap sama. Sesudah kalah di A01 atau saat melawan Penjaga Kanopi, pemain bisa mengulang dengan tempo Santai tanpa mengganti preferensi utama.
+
+**Pengaturan → Kinerja perangkat** menampilkan FPS, jeda P95, dan waktu muat awal. Laporan juga tersedia lewat Jeda di A01 dan saat melawan Penjaga Kanopi. Buka **Catatan uji & unduhan** untuk menyimpan JSON di perangkat. Suhu dan baterai diisi dari pengukuran terpisah jika tersedia.
+
 ## Rencana tahap berikutnya
 
-| Tahap | Fokus | Cara mengujinya |
-| --- | --- | --- |
-| 43 | Penyeimbangan dan pengujian perangkat | Ukur kelancaran, suhu, waktu muat dan tingkat kesulitan di HP fisik serta laptop. |
+Implementasi Tahap 21–43 telah tersedia. Verifikasi lapangan Tahap 43 masih terbuka. Jalankan skenario yang sama di Safari pada iPhone 13, Android dan laptop fisik. Bandingkan resolusi Otomatis dan HD selama 10 menit, catat FPS, suhu, baterai, waktu muat, dan penilaian kesulitan. [Panduan pengujian](https://github.com/yudika-web/game-jelajah-sains/blob/tahap-43/docs/tahap-43.md)

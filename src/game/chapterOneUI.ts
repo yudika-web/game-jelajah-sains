@@ -92,7 +92,7 @@ export function createRimbaQuest(c:Context){
     }
     function drone(){
       const site=sites[0];
-      fight=new Patrol('town',w.navigation,w.reducedMotion,c.bonuses(),{x:site.x,z:site.z-4});
+      fight=new Patrol('town',w.navigation,w.combatTempo==='relaxed',c.bonuses(),{x:site.x,z:site.z-4},w.combatTempo==='challenge');
       fight.cores=1;
       opponent=patrolView(w.scene,fight);outro=0;w.yaw=0;w.pitch=.53;
       w.facePoint(fight.enemy);

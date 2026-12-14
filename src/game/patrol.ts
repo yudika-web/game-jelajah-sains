@@ -1,3 +1,4 @@
+import {combatWindow} from './combatTempo';
 import type {PatrolBonuses} from './explorerKit';
 import type {RegionId} from './gameState';
 import {characterConfig} from '../engine/characterConfig';
@@ -65,7 +66,7 @@ export class Patrol {
   inRange=false;
   private contact=false;
   constructor(public readonly region:PatrolRegion,private area:NavigationArea,private relaxed=false,
-    readonly bonuses:PatrolBonuses={gear:null,skill:null,extraTime:0},origin?:Point){
+    readonly bonuses:PatrolBonuses={gear:null,skill:null,extraTime:0},origin?:Point,readonly challenge=false){
     this.health=this.maxHealth=bonuses.gear==='crystal'?4:3;
     this.autoGuard=bonuses.gear==='aurora';
     this.site=origin?{...patrols[region],x:origin.x,z:origin.z}:patrols[region];
@@ -81,9 +82,9 @@ export class Patrol {
   get done(){return this.phase==='won'||this.phase==='lost';}
   get duration(){
     switch(this.phase){
-      case 'warn':return (this.relaxed?3.6:2.1)+(this.bonuses.skill==='alert' ? .8 : 0);
+      case 'warn':return combatWindow(2.1,3.6,this.relaxed,this.challenge)+(this.bonuses.skill==='alert' ? .8 : 0);
       case 'strike':return this.site.kind==='beetle'?.62:.78;
-      case 'exposed':return (this.relaxed?4:2.45)+this.bonuses.extraTime+(this.bonuses.gear==='bloom'?1.2:0);
+      case 'exposed':return combatWindow(2.45,4,this.relaxed,this.challenge)+this.bonuses.extraTime+(this.bonuses.gear==='bloom'?1.2:0);
       default:return 0;
     }
   }

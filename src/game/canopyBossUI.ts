@@ -1,3 +1,4 @@
+import {performancePanel} from './performanceUI';
 import {Plane,Raycaster,Vector2,Vector3} from 'three';
 import type {World} from '../engine/world';
 import {canopyBossView} from '../engine/canopyBossView';
@@ -55,7 +56,7 @@ export function createCanopyBoss(c:Context){
     w.playerRig.tools.bucket.visible=false;
     const view=canopyBossView(w.scene);
     let loadout=c.profile().loadout;
-    let fight=new CanopyBoss(encounter.step,w.reducedMotion,loadout);
+    let fight=new CanopyBoss(encounter.step,w.combatTempo==='relaxed',loadout,w.combatTempo==='challenge');
     let pending=false,closed=false,failed=false;
     const hud=document.createElement('section');hud.id='guardian';
     hud.innerHTML=`<header>
@@ -66,7 +67,7 @@ export function createCanopyBoss(c:Context){
     <div class="boss-buttons">
       <button id="boss-kit-open">Bekal</button>
       <button id="boss-tech"></button><button id="boss-guard">Perisai</button><button id="boss-act"></button>
-      <button id="boss-start"></button><button id="boss-back">Kembali ke pilihan mode</button>
+      <button id="boss-assist">Ulangi · Santai</button><button id="boss-start"></button><button id="boss-back">Kembali ke pilihan mode</button>
     </div>`;
     document.body.classList.add('boss-fight');
     document.querySelector('.hud')!.append(hud);document.getElementById('toast')!.hidden=true;
@@ -120,6 +121,9 @@ export function createCanopyBoss(c:Context){
         <button class="primary" id="boss-resume">Lanjutkan pertarungan</button>
         <button class="secondary" id="boss-reset">Ulangi fase</button>
         <button class="secondary" id="boss-exit">${encounter.mode==='practice'?'Kembali ke pilihan mode':'Ke Pusat Misi'}</button>`,stepNames[fight.step]);
+      const {step,dodged,damageTaken,counters,missed}=fight;
+      document.getElementById('boss-resume')!.before(performancePanel(w,
+        fight.slow?'relaxed':fight.challenge?'challenge':'normal',{phase:step,dodged,damageTaken,counters,missed}));
       const slow=document.querySelector<HTMLInputElement>('#boss-slow')!;
       slow.onchange=()=>{
         const fraction=fight.progress;fight.slow=slow.checked;
@@ -132,7 +136,7 @@ export function createCanopyBoss(c:Context){
     function visibility(){if(document.hidden)pause();}
     window.addEventListener('blur',pause);document.addEventListener('visibilitychange',visibility);
     function restart(){
-      fight=new CanopyBoss(encounter.step,fight.slow,loadout);failed=false;spawn();render(0);
+      fight=new CanopyBoss(encounter.step,fight.slow,loadout,w.combatTempo==='challenge');failed=false;spawn();render(0);
     }
     async function won(){
       if(encounter.mode==='practice'||pending||closed)return;
@@ -161,7 +165,7 @@ export function createCanopyBoss(c:Context){
       if(!['e','f','space'].includes(key))return;
       if(fight.phase==='lost'||fight.phase==='won'){
         if(failed)void won();else restart();
-      }else if(fight.phase==='ready'){fight.begin(w.position);c.cue(true);}
+      }else if(fight.phase==='ready'){w.frames.reset();fight.begin(w.position);c.cue(true);}
       else if(fight.counter(w.position))c.cue(false);
     };
     const ray=new Raycaster(),ground=new Plane(new Vector3(0,1,0),0),point=new Vector3();
@@ -187,6 +191,11 @@ export function createCanopyBoss(c:Context){
         if(root.isConnected)c.close();
         restart();return true;
       });
+    };
+    const assist=button('assist');
+    assist.onclick=()=>{
+      if(fight.phase!=='lost'||pending||closed)return;
+      fight.slow=true;restart();
     };
     begin.onclick=()=>handle?.('f');
     pauseButton.onclick=pause;
@@ -214,6 +223,9 @@ export function createCanopyBoss(c:Context){
       guard.disabled=!b.canShield;act.disabled=!b.canCounter(w.position);
       write(act,b.step==='fans'?'Aktifkan kipas':'Pulsa');
       write(guard,b.shield?'Aktif':'Perisai');
+      assist.hidden=!lost||fight.slow;
+      const tempo=b.slow?'relaxed':b.challenge?'challenge':'normal';
+      if(hud.dataset.tempo!==tempo)hud.dataset.tempo=tempo;
       begin.hidden=pending||!(ready||lost||done);
       write(begin,failed?'Coba simpan':lost?'Ulangi checkpoint':done?'Ulangi fase':'Mulai fase');
       back.hidden=encounter.mode!=='practice'||(!done&&!lost);

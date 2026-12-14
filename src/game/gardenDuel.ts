@@ -1,3 +1,4 @@
+import {combatWindow} from './combatTempo';
 import {sweepAxis, type NavigationArea, type Point} from '../engine/navigation';
 import {along,contact,firstBarrier,Orb} from './flight';
 import {distance, type Defence} from './patrol';
@@ -81,7 +82,7 @@ export class GardenDuel {
   private damage=0;
   private healed=false;
   private echo=false;
-  constructor(readonly area:NavigationArea,readonly bonuses:PatrolBonuses,checkpoint:number,public relaxed:boolean){
+  constructor(readonly area:NavigationArea,readonly bonuses:PatrolBonuses,checkpoint:number,public relaxed:boolean,readonly challenge=false){
     this.maxHealth=this.health=bonuses.gear==='crystal'?4:3;
     this.autoGuard=bonuses.gear==='aurora';
     if(checkpoint===1||checkpoint===2){
@@ -111,9 +112,9 @@ export class GardenDuel {
   get duration(){
     switch(this.phase){
       case 'chase':return 1.15;
-      case 'warn':return (this.paired?.45:0)+(this.relaxed?3.6:1.85)+(this.bonuses.skill==='alert'?.8:0);
+      case 'warn':return (this.paired?.45:0)+combatWindow(1.85,3.6,this.relaxed,this.challenge)+(this.bonuses.skill==='alert'?.8:0);
       case 'strike':return flightTime+(this.paired?wingDelay:0);
-      case 'exposed':return (this.relaxed?4:2.6)+this.bonuses.extraTime+(this.bonuses.gear==='bloom'?1.2:0);
+      case 'exposed':return combatWindow(2.6,4,this.relaxed,this.challenge)+this.bonuses.extraTime+(this.bonuses.gear==='bloom'?1.2:0);
       case 'return':return 1.1;
       default:return 0;
     }

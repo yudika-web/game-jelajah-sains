@@ -1,6 +1,7 @@
 import {renderRatio,type ResolutionMode} from './screenResolution';
 import {NpcAnimator,greetingRange} from './npcAnimator';
-import {FramePacing, ResolutionSampler} from './framePacing';
+import {SessionFrames} from './sessionFrames';
+import {CombatClock, FramePacing, ResolutionSampler} from './framePacing';
 import {buildCliffLift,liftPosition} from './cliffLift';
 import {buildPassengerFerry} from './passengerFerry';
 import {FieldAtmosphere} from './fieldAtmosphere';
@@ -172,7 +173,7 @@ export class World {
   private movement = new MovementController();
   private resetFrameTime = false;
   private cargoFrameActive = false;
-  suspendMotion() { this.stop(); this.resetFrameTime = true; }
+  suspendMotion() { this.stop(); this.frames.pause(); this.resetFrameTime = true; }
   readonly followCamera: FollowCamera;
   get yaw() { return this.followCamera.yaw; }
   set yaw(value: number) { this.followCamera.yaw = value; }
@@ -387,6 +388,8 @@ export class World {
   private conversationPartner:CharacterRig|null=null;
   private lastNear: PlaceId | null | undefined;
   private elapsed = 0;
+  readonly frames=new SessionFrames();
+  private readonly combatClock=new CombatClock();
   private readonly pacing=new FramePacing();
   private readonly sampler=new ResolutionSampler();
   private resolutionScale=1;
@@ -399,6 +402,7 @@ export class World {
     this.canvas.dataset.resolution=this.resolution;
   }
   setResolution(mode:ResolutionMode,phone=this.mobileDisplay){
+    this.frames.reset();
     this.resolution=mode;this.mobileDisplay=phone;
     this.sampler.reset();
     if(this.resolutionScale<=.72&&!this.lowQuality)configureFieldShadows(this.renderer,this.scene,this.regionRoot,this.region,false);
@@ -413,6 +417,7 @@ export class World {
   galleryRender?: ()=>void;
   refreshView(){this.redraw=true;}
   batterySaver=false;
+  combatTempo:import('../game/combatTempo').CombatTempo='normal';
 
   private sampleResolution(seconds:number,limited:boolean){
     if(this.resolution==='hd'||this.paused||this.resetFrameTime){this.sampler.reset();return;}
@@ -497,6 +502,7 @@ export class World {
     this.sampler.reset();
     this.redraw=true;
     if(low!==this.lowQuality){
+      this.frames.reset();
       this.resolutionScale=1;
       configureFieldShadows(this.renderer,this.scene,this.regionRoot,this.region,low);
     }
@@ -884,6 +890,7 @@ export class World {
     if(this.canvas.dataset[key]!==value) this.canvas.dataset[key]=value;
   }
   private frame(time:number) {
+    if(this.paused||this.galleryRender||this.arenaOpen||document.hidden||!document.hasFocus())this.frames.pause();
     if(this.galleryRender){
       this.clock.getDelta();
       this.sampler.reset();this.resetFrameTime=true;
@@ -903,7 +910,8 @@ export class World {
     this.redraw=false;
     const elapsed=this.clock.getDelta();
     this.sampleResolution(elapsed,limited);
-    const dt = this.resetFrameTime ? 0 : movementDelta(elapsed);
+    const combatActive=!!this.onPatrolFrame&&!this.resetFrameTime&&!this.paused&&document.hasFocus();
+    const dt=this.combatClock.step(elapsed,combatActive,this.resetFrameTime?0:movementDelta(elapsed));
     const cargoActive = this.cargo.aboard && !this.paused && !document.hidden && document.hasFocus();
     const cargoDt = cargoActive && this.cargoFrameActive && !this.resetFrameTime ? cargoFrameDelta(elapsed) : 0;
     this.cargoFrameActive = cargoActive;
@@ -1052,7 +1060,7 @@ export class World {
     this.metric('locomotion',this.playerAnimator.state);
     this.metric('near',nearest ?? ''); this.metric('moving',String(this.path.length > 0));
     // Throttled diagnostics make motion/collision assertions possible without a production debug API.
-    this.metricsTimer += dt;
+    this.metricsTimer += Math.min(elapsed,.11);
     if (this.metricsTimer > .10) {
       this.metricsTimer = 0;
       this.metric('speed',this.playerAnimator.speed.toFixed(3));
@@ -1141,5 +1149,7 @@ export class World {
     this.metric('playerScale',this.playerRig.visual.scale.y.toFixed(6));
     this.metric('avatar',this.playerRig.kind);
     if(this.wardrobePreview&&this.wardrobeStage)this.wardrobePreview.render(this.renderer,this.wardrobeStage.getBoundingClientRect());else this.renderer.render(this.scene, this.camera);
+    this.frames.drawn(performance.now(),this.arenaCombat?.kind==='canopy'?'A03':this.arenaCombat?'A01':this.region,
+      this.canvas.width,this.canvas.height,!this.paused&&document.hasFocus()&&!this.resetFrameTime);
   }
 }

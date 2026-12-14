@@ -61,3 +61,7 @@ body.boss-fight:is([data-mode=hp],[data-mode=ifp]) .hud #joystick{left:max(10px,
   #guardian header{grid-template-columns:48% 1fr}
   #guardian #boss-title{font-size:12px}
 }
+#guardian #boss-assist{background:#185953;color:#fff7db}
+@media(max-width:650px),(max-height:500px),(pointer:coarse){
+  #guardian[data-phase=lost] .boss-buttons button{min-height:46px;padding:7px 10px;font-size:13px}
+}

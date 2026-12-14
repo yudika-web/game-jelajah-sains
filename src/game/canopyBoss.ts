@@ -1,3 +1,4 @@
+import {combatWindow} from './combatTempo';
 import type {BossLoadout} from './explorerKit';
 import type {Point} from '../engine/navigation';
 import type {CanopyRun,StoryMode} from './canopyMission';
@@ -30,6 +31,9 @@ export class CanopyBoss{
   dashOrigin={...startPoint};
   dashDirection={x:0,z:0};
   counters=0;
+  dodged=0;
+  damageTaken=0;
+  missed=0;
   turn=0;
   elapsed=0;
   side=-1;
@@ -39,7 +43,7 @@ export class CanopyBoss{
   shot={...startPoint};
   pods:Point[]=[];
   constructor(readonly step:BossStep,public slow=false,
-    readonly loadout:BossLoadout={gear:null,skill:null,technique:'dash',extraTime:0}){
+    readonly loadout:BossLoadout={gear:null,skill:null,technique:'dash',extraTime:0},readonly challenge=false){
     this.health=this.maxHealth=loadout.gear==='crystal'?4:3;
     this.autoGuard=loadout.gear==='aurora';
   }
@@ -94,9 +98,12 @@ export class CanopyBoss{
   get fan(){return pad(this.side);}
   get duration(){
     switch(this.phase){
-      case 'warning':return (this.slow?1.55:1)*(this.step==='fans'?2.95:this.step==='storm'?1.85:2.4)+(this.loadout.skill==='alert'?.8:0);
+      case 'warning':{
+        const base=this.step==='fans'?2.95:this.step==='storm'?1.85:2.4;
+        return combatWindow(base,base*1.55,this.slow,this.challenge)+(this.loadout.skill==='alert'?.8:0);
+      }
       case 'strike':return .45;
-      case 'opening':return (this.slow?4.5:2.9)+this.loadout.extraTime+(this.loadout.gear==='bloom'?1.2:0)+(this.result==='gust'?1:0);
+      case 'opening':return combatWindow(2.9,4.5,this.slow,this.challenge)+this.loadout.extraTime+(this.loadout.gear==='bloom'?1.2:0)+(this.result==='gust'?1:0);
       case 'hit':return .85;
       case 'recover':return 1.05;
       default:return Infinity;
@@ -130,7 +137,7 @@ export class CanopyBoss{
   begin(p:Point){if(this.phase==='ready')this.warn(p);}
   tick(dt:number,p:Point){
     if(!Number.isFinite(dt)||dt<=0||!Number.isFinite(this.duration))return;
-    this.elapsed+=this.advanceTechnique(Math.min(dt,.2),p);
+    this.elapsed+=this.advanceTechnique(Math.min(dt,.25),p);
     if(this.elapsed<this.duration)return;
     switch(this.phase){
       case 'warning':this.change('strike');break;
@@ -141,10 +148,11 @@ export class CanopyBoss{
           this.health++;this.justHealed=this.healed=true;
         }
         this.shield=false;
-        if(this.result==='hurt')this.health--;
+        if(this.result==='safe')this.dodged++;
+        if(this.result==='hurt'){this.health--;this.damageTaken++;}
         this.change(!this.health?'lost':this.result==='hurt'?'recover':'opening');break;
       case 'hit':this.change(this.counters===2?'won':'recover');break;
-      case 'opening':this.change('recover');break;
+      case 'opening':this.missed++;this.change('recover');break;
       case 'recover':this.turn++;this.warn(p);break;
     }
   }

@@ -1,3 +1,4 @@
+import {performancePanel} from './performanceUI';
 import type {World} from '../engine/world';
 import {DuelCamera} from '../engine/duelCamera';
 import {patrolView} from '../engine/patrolView';
@@ -48,10 +49,10 @@ function action(id:keyof typeof symbols,label:string,key:string){
 export function createGardenDuel(c:Context){
   let tapTarget:((x:number,y:number)=>void)|undefined;
   let handle:((key:string)=>void)|undefined;
-  function start(w:World,bonuses:PatrolBonuses,relaxed=w.reducedMotion,focused=false){
+  function start(w:World,bonuses:PatrolBonuses,relaxed=w.combatTempo==='relaxed',focused=false){
     if(w.onPatrolFrame||w.region!=='garden')return;
     const checkpoint=c.checkpoint(),area={...w.navigation,bounds:gardenCourt};
-    const b=new GardenDuel(area,bonuses,checkpoint,relaxed);
+    const b=new GardenDuel(area,bonuses,checkpoint,relaxed,w.combatTempo==='challenge');
     const view=patrolView(w.scene,b);
     let outro=0;
     const framing=new DuelCamera(w.camera);
@@ -115,6 +116,7 @@ export function createGardenDuel(c:Context){
         <p>${won?'Sensor kini mengikuti sinyal dok. Drone mengirim koordinat tiga relai di Rimba.':'Saat lingkaran merah muncul, geser joystick atau tekan Hindar. Balas dengan Pulsa saat inti berwarna hijau.'}</p>
         ${won?'<p id="duel-reward" role="status">Menyimpan progres…</p><button class="primary" id="duel-next">Lanjut ke A02</button>':''}
         <button class="${won?'secondary':'primary'}" id="duel-retry">${won?'Main lagi':'Coba lagi'}</button>
+        ${!won&&!b.relaxed?'<button class="secondary" id="duel-assist">Coba dengan tempo Santai</button>':''}
         <button class="secondary" id="duel-exit">Ke Pusat Misi</button>`,'A01 · PENJAGA KEBUN SIAGA');
       if(won){
         const reward=get('duel-reward');
@@ -123,6 +125,7 @@ export function createGardenDuel(c:Context){
           if(reward.isConnected)reward.textContent=!ok?'Progres belum tersimpan.':checkpoint===3?'Hadiah 100 XP sudah tercatat.':'+100 XP Ekspedisi';
         });
       }
+      if(!won&&!b.relaxed)get('duel-assist').onclick=()=>start(w,bonuses,true,framing.focused);
       get('duel-retry').onclick=()=>start(w,bonuses,b.relaxed,framing.focused);
       get('duel-exit').onclick=c.center;
     }
@@ -139,6 +142,7 @@ export function createGardenDuel(c:Context){
         <label class="check-label"><input id="duel-relaxed" type="checkbox" ${b.relaxed?'checked':''}> Waktu reaksi lebih panjang</label>
         <button class="primary" id="duel-resume">Lanjutkan</button>
         <button class="secondary" id="duel-exit">Ke Pusat Misi</button>`,'A01 · JEDA');
+      get('duel-resume').before(performancePanel(w,b.relaxed?'relaxed':b.challenge?'challenge':'normal'));
       const focus=get('duel-focus') as HTMLInputElement;
       focus.onchange=()=>{framing.focused=focus.checked;};
       const option=get('duel-relaxed') as HTMLInputElement;

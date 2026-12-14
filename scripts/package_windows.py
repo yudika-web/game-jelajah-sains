@@ -46,6 +46,8 @@ def package(output):
         'Tekan T saat diserang untuk Melesat, Fokus atau Pusaran. Selesaikan cerita A03\r\n'
         'untuk membuka Pusaran di profil. Rakit modul di Pusat Misi > Profil penjelajah.\r\n'
         'Gerak dengan WASD atau ketuk lantai. F untuk Pulsa atau kipas, Q untuk Perisai.\r\n'
+        'Pengaturan > Tempo pertarungan 3D: Santai, Standar atau Tantangan.\r\n'
+        'Pengaturan > Kinerja perangkat: lihat FPS dan unduh laporan uji lokal.\r\n'
         'P untuk Jeda dan pengaturan waktu reaksi. Progres cerita disimpan per fase.\r\n'
         'A03 Suar Padam di Rimba tersedia dari Pusat Misi atau Pak Damar. Pilih\r\n'
         'Ikuti cerita untuk menyelamatkan penjaga dan membuka Jembatan Kanopi.\r\n\r\n'

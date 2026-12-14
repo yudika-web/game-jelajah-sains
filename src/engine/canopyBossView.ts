@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {buildCompanion} from './patrolView';
 import {buildSlipstream} from './combatEffects';
 import {EnvironmentKit} from './environmentKit';
@@ -15,7 +16,10 @@ function effect(parent:T.Object3D,geometry:T.BufferGeometry,color:string,opacity
   parent.add(mesh);return mesh;
 }
 function ground(parent:T.Object3D,geometry:T.BufferGeometry,color:string,opacity=1){
-  const m=effect(parent,geometry,color,opacity);m.rotation.x=-Math.PI/2;m.position.y=.12;return m;
+  const m=effect(parent,geometry,color,opacity);m.rotation.x=-Math.PI/2;m.position.y=.12;
+  // All floor markers face the overhead camera. Avoid the second
+  // transparent pass for coplanar back faces.
+  m.material.side=T.FrontSide;return m;
 }
 function oval(k:EnvironmentKit,c:string,x:number,y:number,z:number,w:number,h:number,d:number,tilt=0){
   k.shape(new T.SphereGeometry(1,16,10),c,x,y,z,w,h,d,0,0,tilt);
@@ -151,7 +155,9 @@ export function canopyBossView(scene:T.Scene){
   const shadow=ground(root,new T.CircleGeometry(2.4,40),ink,.35);
   shadow.position.set(guardian.x,.08,guardian.z);shadow.scale.y=.68;
   const zone=ground(root,new T.PlaneGeometry(1,7.5),red,.48);
-  const stripes=Array.from({length:9},()=>ground(root,new T.PlaneGeometry(.088,7.4),red,.52));
+  const lines=Array.from({length:9},(_,i)=>new T.PlaneGeometry(.088/6.8,7.4).translate((i-4)/9,0,0));
+  const stripes=ground(root,mergeGeometries(lines),red,.52);
+  lines.forEach(g=>g.dispose());
   const edge=ground(root,new T.PlaneGeometry(.14,7.5),bone);
   const safeZone=ground(root,new T.PlaneGeometry(1,7.5),safe,.33);
   const pods=Array.from({length:3},()=>{
@@ -235,10 +241,9 @@ export function canopyBossView(scene:T.Scene){
       zone.scale.x=swing?5.5+b.edge:11;
       zone.position.set(guardian.x-(swing?b.side*(5.5-b.edge)/2:0),.105,mid);
       zone.material.opacity=strike?.72:.45+.19*t;
-      stripes.forEach((line,i)=>{
-        line.visible=swing;
-        line.position.set(zone.position.x+(i-4)*zone.scale.x/9,.13,mid);
-      });
+      stripes.visible=swing;
+      stripes.scale.x=zone.scale.x;
+      stripes.position.set(zone.position.x,.13,mid);
       edge.visible=safeZone.visible=swing;
       edge.position.set(guardian.x+b.side*b.edge,.14,mid);
       safeZone.scale.x=5.5-b.edge;
