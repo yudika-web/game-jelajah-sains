@@ -1,6 +1,10 @@
 # Jelajah Sains
 
-**Tahap 42 · Bekal dan teknik Penjaga Kanopi** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=42) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-42/unduhan/Jelajah-Sains-Tahap-42-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-42.md)
+**Tahap 43 · Tempo pertarungan dan kinerja perangkat** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=43) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-43/unduhan/Jelajah-Sains-Tahap-43-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-43.md)
+
+Buka **Pengaturan → Tempo pertarungan 3D**. Pilih **Santai** untuk berlatih, **Standar** untuk bermain seperti biasa, atau **Tantangan** untuk memperpendek waktu peringatan dan balasan. Hadiah tetap sama.
+
+Untuk mengecek kelancaran, bermainlah selama 10 detik lalu buka **Pengaturan → Kinerja perangkat**. Saat menghadapi bos A03 atau drone A01, laporan juga bisa dibuka melalui **Jeda**.
 
 Buka **Pusat Misi → A03 → Latih Penjaga Kanopi**. Pilih fase lalu tekan **Bekal** untuk mencoba semua teknik, modul dan kemampuan tanpa mengubah profil. Tekan **Coba di latihan → Mulai fase**. Sentuh tombol teknik atau tekan **T** saat diserang. **Melesat** dan **Fokus** tersedia sejak awal. Tamatkan cerita A03 untuk membuka **Pusaran** di luar latihan.
 

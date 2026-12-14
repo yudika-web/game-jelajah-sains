@@ -1,0 +1,142 @@
+{
+  "chromium": "156.0.8078.79",
+  "renderer": "SwiftShader",
+  "results": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 3,
+      "firstClearMs": 1268,
+      "town": {
+        "ms": 6505,
+        "frames": 30,
+        "fps": 4.6,
+        "p95ms": 250,
+        "buffer": [
+          585,
+          1266
+        ],
+        "drawCalls": 129,
+        "triangles": 13324
+      },
+      "settings": {
+        "ms": 3500,
+        "frames": 0,
+        "fps": 0,
+        "p95ms": null,
+        "buffer": [
+          585,
+          1266
+        ],
+        "drawCalls": 129,
+        "triangles": 13324
+      },
+      "arena": {
+        "ms": 5500,
+        "frames": 33,
+        "fps": 6,
+        "p95ms": 338,
+        "buffer": [
+          585,
+          1266
+        ],
+        "drawCalls": 63,
+        "triangles": 60718
+      },
+      "warning": {
+        "ms": 1251,
+        "frames": 5,
+        "fps": 4,
+        "p95ms": 381,
+        "buffer": [
+          585,
+          1266
+        ],
+        "drawCalls": 67,
+        "triangles": 60742
+      },
+      "pause": {
+        "ms": 3500,
+        "frames": 0,
+        "fps": 0,
+        "p95ms": null,
+        "buffer": [
+          585,
+          1266
+        ],
+        "drawCalls": 67,
+        "triangles": 60742
+      }
+    },
+    {
+      "viewport": {
+        "width": 940,
+        "height": 510
+      },
+      "deviceScaleFactor": 1,
+      "firstClearMs": 889,
+      "town": {
+        "ms": 6500,
+        "frames": 66,
+        "fps": 10.2,
+        "p95ms": 155,
+        "buffer": [
+          517,
+          280
+        ],
+        "drawCalls": 413,
+        "triangles": 25526
+      },
+      "settings": {
+        "ms": 3500,
+        "frames": 0,
+        "fps": 0,
+        "p95ms": null,
+        "buffer": [
+          517,
+          280
+        ],
+        "drawCalls": 413,
+        "triangles": 25526
+      },
+      "arena": {
+        "ms": 5500,
+        "frames": 61,
+        "fps": 11.1,
+        "p95ms": 149,
+        "buffer": [
+          517,
+          280
+        ],
+        "drawCalls": 73,
+        "triangles": 67738
+      },
+      "warning": {
+        "ms": 1250,
+        "frames": 13,
+        "fps": 10.4,
+        "p95ms": 186,
+        "buffer": [
+          517,
+          280
+        ],
+        "drawCalls": 77,
+        "triangles": 67762
+      },
+      "pause": {
+        "ms": 3500,
+        "frames": 0,
+        "fps": 0,
+        "p95ms": null,
+        "buffer": [
+          517,
+          280
+        ],
+        "drawCalls": 77,
+        "triangles": 67762
+      }
+    }
+  ]
+}
