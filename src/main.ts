@@ -10,6 +10,8 @@ import {mountEstuary} from './game/estuaryUI';
 import ferryArt from './assets/estuary/kapal.webp';
 import {coastalDocks} from './data/coastalRegion';
 import {type ChapterMission} from './game/chapterOne';
+import {createCanopyBoss} from './game/canopyBossUI';
+import type {Encounter} from './game/canopyBoss';
 import {createRimbaQuest} from './game/chapterOneUI';
 import { mountCanopy, windJournal } from './game/canopyUI';
 import { mergeCanopy, nextCanopy, type CanopyRun, type Route, type StoryMode } from './game/canopyMission';
@@ -1777,7 +1779,7 @@ async function fullscreen() {
     else await document.exitFullscreen();
   } catch { toast('Layar penuh tidak tersedia. Kamu tetap dapat bermain di tampilan ini.'); }
 }
-function interaction() { if(world?.onPatrolFrame){if(world.rimbaQuestArea)rimbaQuest.key('e');else gardenDuel.key('e');return;} if(classPaused()||classBusy)return; if(world?.cargo.aboard){cargoUI.exit();return;} const near = world?.nearest(); if (near) interactAt(near); else world?.waveToNeighbour(); }
+function interaction() { if(world?.onPatrolFrame){if(world.arenaCombat?.kind==='canopy')canopyBoss.key('e');else if(world.rimbaQuestArea)rimbaQuest.key('e');else gardenDuel.key('e');return;} if(classPaused()||classBusy)return; if(world?.cargo.aboard){cargoUI.exit();return;} const near = world?.nearest(); if (near) interactAt(near); else world?.waveToNeighbour(); }
 
 function startPlaying() {
   if (!world||storageBlocked||classBusy) return;
@@ -1908,19 +1910,25 @@ async function saveCanopy(mode:StoryMode,run:CanopyRun) {
   }
   return !storageBlocked;
 }
-function showCanopy(resume?:StoryMode|CanopyRun) {
+function showCanopy(resume?:StoryMode|CanopyRun,solo=false) {
   if (classroom || storageBlocked || importBusy || travelling || !world) return;
   openPanel('Suar Padam di Rimba','','A03 · EKSPEDISI');
   panel.classList.remove('character-interaction');panel.classList.add('arena-dialog');
   world.arenaOpen=true;
   disposeArena=mountCanopy($('panel-content'),{
     progress:()=>expedition, stats:()=>explorerStats(expedition,fieldNotes.patrols), leave:showMissionCenter, cross:()=>void crossCanopyBridge(),
-    walk:(mode,route)=>void walkCanopyTrail(mode,route), resume,
+    walk:(mode,route)=>void walkCanopyTrail(mode,route), resume,solo,
+    boss:encounter=>queueMicrotask(()=>void enterRimbaQuest(encounter)),
     explore:run=>queueMicrotask(()=>void enterRimbaQuest(run)),
     cue:low=>fieldAudio.cue(preferences.effects,low), reduced:preferences.reducedMotion,
     save:saveCanopy,
   });
 }
+const canopyBoss=createCanopyBoss({
+  open:openPanel,close:closePanel,clear:()=>clearInput(),exit:showMissionCenter,lobby:()=>showCanopy(),
+  save:saveCanopy,cue:low=>fieldAudio.cue(preferences.effects,low),
+  finish:(mode,run)=>showCanopy(run,mode==='solo'),
+});
 const gardenDuel=createGardenDuel({
   checkpoint:()=>expedition.chapterOne?.A01??0,
   save:step=>{
@@ -1958,7 +1966,7 @@ const rimbaQuest=createRimbaQuest({
     return saveExplorer();
   },
 });
-async function enterRimbaQuest(progress:number|CanopyRun){
+async function enterRimbaQuest(progress:number|CanopyRun|Encounter){
   if(!world||world.onPatrolFrame||classBusy||classroom||storageBlocked||importBusy||travelling)return;
   if(world.locomotionMode!=='land'||world.pushing){
     const warning=document.createElement('p');warning.setAttribute('role','alert');
@@ -1966,7 +1974,9 @@ async function enterRimbaQuest(progress:number|CanopyRun){
     $('panel-content').prepend(warning);return;
   }
   setFieldMode(false);
-  if(await enterCanopyWorld()&&!classroom&&!storageBlocked)rimbaQuest.start(world,progress);
+  if(!await enterCanopyWorld()||classroom||storageBlocked)return;
+  if(typeof progress==='object'&&'mode' in progress)canopyBoss.start(world,progress);
+  else rimbaQuest.start(world,progress);
 }
 function showChapterMission(id:ChapterMission) {
   if (classroom || storageBlocked || importBusy || travelling || !world) return;
@@ -2256,7 +2266,7 @@ async function initialize() {
       $<HTMLButtonElement>('interact').disabled = !place && !neighbour;
     };
     clearInput = bindInput(world, $('joystick'), interaction, key => {
-      if(world?.onPatrolFrame&&!panel.open){if(world.rimbaQuestArea)rimbaQuest.key(key);else if(world.gardenCombat)gardenDuel.key(key);else patrolUI.key(key);return;}
+      if(world?.onPatrolFrame&&!panel.open){if(world.arenaCombat?.kind==='canopy')canopyBoss.key(key);else if(world.rimbaQuestArea)rimbaQuest.key(key);else if(world.arenaCombat)gardenDuel.key(key);else patrolUI.key(key);return;}
       if(shopUI.isOpen()){if(key==='escape')shopUI.cancel();return;}
       if(wardrobeUI.isOpen()){if(key==='escape')wardrobeUI.cancel();return;}
       if (key === 'escape') { if(buoyancyUI.trial.phase!=='idle'){buoyancyUI.cancel();return;} if(irrigationUI.sampling.phase!=='idle'){irrigationUI.cancel();return;} if(riverUI.session.active){riverUI.cancel();return;} if (panel.open) closePanel(); else if (started) settings(); return; }
@@ -2264,7 +2274,7 @@ async function initialize() {
       if (key === 'j') journal(); if (key === 'i') inventory(); if (key === 'm') map(); if (key === 'r') world?.resetCamera();
     }, (x, y) => {
       if(world?.cargo.aboard||classPaused()||classBusy)return;
-      if(world?.gardenCombat){gardenDuel.tap(x,y);return;}
+      if(world?.arenaCombat){if(world.arenaCombat.kind==='canopy')canopyBoss.tap(x,y);else gardenDuel.tap(x,y);return;}
       const hit = world!.pick(x, y);
       if(hit.divePoint){clearInput();world!.dive.navigatePoint(hit.divePoint);return;}
       if(hit.place&&world!.dive.active){if(world!.dive.nearby()===hit.place)divingUI.interact(hit.place);else if(hit.place in divePoints)divingUI.go(hit.place as DivePointId);return;}

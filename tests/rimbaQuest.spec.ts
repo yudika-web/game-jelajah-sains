@@ -80,5 +80,5 @@ test('A03 ground route restores the drone in 3D and uses the opposite side of th
   await expect.poll(()=>page.locator('#trail-note').evaluate(el=>el.getBoundingClientRect().top)).toBeGreaterThan(195);
   await tap('Prediksi ke timur');await tap('Putar kipas ke timur');
   await tap('Dampingi penjaga menyeberang');
-  await expect(page.locator('.canopy-summary')).toContainText('Fase 1');
+  await expect(page.locator('#boss-title')).toContainText('Fase 1');
 });

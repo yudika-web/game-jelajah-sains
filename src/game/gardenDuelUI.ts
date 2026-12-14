@@ -100,10 +100,10 @@ export function createGardenDuel(c:Context){
       const id=framing.pick(b,x,y,innerWidth,innerHeight);
       if(id)handle?.(id);
     };
-    w.setGardenCombat({area,frameCamera});
+    w.setArenaCombat({kind:'garden',area,frameCamera});
     function stop(){
       observer.disconnect();tapTarget=undefined;
-      c.clear();w.onPatrolFrame=null;w.setGardenCombat(null);w.yaw=yaw;
+      c.clear();w.onPatrolFrame=null;w.setArenaCombat(null);w.yaw=yaw;
       w.playerAnimator.combatPose=null;view.dispose();hud.remove();handle=undefined;
       document.body.classList.remove('duelling');
     }

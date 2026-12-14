@@ -1,0 +1,40 @@
+body.boss-fight .topbar,body.boss-fight .hud > :not(#guardian,#joystick),body.boss-fight #coin-notice{display:none!important}
+#guardian{position:fixed;inset:0;color:#fff9e6;pointer-events:none;--tone:#ffda88}
+#guardian [hidden]{display:none!important}
+#guardian button{pointer-events:auto;touch-action:manipulation;color:#143e39;background:var(--tone);border:1px solid #fff9d7;box-shadow:0 3px 0 #122f39b8,0 6px 15px #17353842;font-size:15px;font-weight:750;min-height:50px;padding:8px 16px;border-radius:18px}
+#guardian button:focus-visible{outline:3px solid #ffbf4b}
+#guardian button:active:enabled{transform:translateY(2px)}
+#guardian header{position:absolute;top:max(7px,env(safe-area-inset-top));width:min(94vw,450px);left:50%;transform:translateX(-50%);background:#102e35f5;border:1px solid #99ceb4aa;border-radius:19px;overflow:hidden;padding:0 13px 10px;box-shadow:0 6px 16px #12273442}
+#guardian header>div:first-child{display:flex;align-items:center;gap:10px}
+#guardian #boss-pause{background:none;color:#fff5da;min-height:44px;padding:6px 5px;border:0;box-shadow:none}
+#boss-pause:before{content:'';display:inline-block;width:8px;height:11px;border-inline:3px solid;margin-right:5px}
+#boss-title{font-size:16px}
+#boss-health{margin-left:auto;color:#ff9e89;letter-spacing:2px;font-size:19px}
+#boss-meter{display:flex;gap:5px}
+#boss-meter i{background:linear-gradient(90deg,#ffa34e,#ffe59a);height:6px;flex:1;border-radius:8px}
+#boss-meter i.spent{background:#467275}
+#boss-hint{display:block;color:var(--tone);text-align:center;margin-top:6px;font-size:14px;line-height:1.18}
+#boss-timer{position:absolute;bottom:0;left:0;width:100%;height:3px;background:var(--tone);transform-origin:left}
+#guardian:is([data-phase=warning],[data-phase=strike]){--tone:#ff9e86}
+#guardian:is([data-safe=true],[data-phase=opening],[data-phase=won]){--tone:#7cfada}
+.boss-buttons{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));display:flex;align-items:end;gap:10px}
+#guardian #boss-guard{background:#ffdc88}
+#guardian #boss-act,#guardian #boss-start{background:#75f3d0}
+#guardian #boss-guard,#guardian #boss-act{min-height:76px;width:98px;border-radius:26px;padding:8px}
+#guardian #boss-guard:disabled,#guardian #boss-act:disabled{background:#1b414af7;border-color:#80b3ad;color:#c3d8d4;opacity:1}
+body.boss-fight:is([data-mode=hp],[data-mode=ifp]) .hud #joystick{left:max(10px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:clamp(86px,25vw,114px);height:clamp(86px,25vw,114px)}
+@media(max-width:650px),(max-height:500px),(pointer:coarse){
+  #guardian button,#boss-title{font-size:14px}
+  #boss-hint{font-size:13px}
+  .boss-buttons{right:max(10px,env(safe-area-inset-right));bottom:max(15px,env(safe-area-inset-bottom));gap:7px}
+  #guardian #boss-guard,#guardian #boss-act{width:78px;min-height:67px;padding:5px;border-radius:22px}
+  #guardian:is([data-phase=won],[data-phase=lost]) .boss-buttons{flex-direction:column;max-width:55vw}
+}
+@media(max-height:500px) and (min-width:530px){
+  #guardian header{top:4px;display:grid;grid-template-columns:44% 1fr;gap:0 12px;width:min(92vw,620px);padding:0 12px 7px}
+  #boss-hint{grid-column:2;grid-row:1/3;align-self:center;margin:0}
+  #guardian header>div:first-child{gap:6px}
+  #guardian #boss-pause{font-size:13px}
+  #boss-health{font-size:15px}
+  #guardian #boss-guard,#guardian #boss-act{width:71px;font-size:13px}
+}

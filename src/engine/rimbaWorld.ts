@@ -14,6 +14,7 @@ interface Builder {
   npc(x:number,z:number):void;
 }
 export interface RimbaView {
+  markers:THREE.Group;
   setCanopy(restored:boolean):void;
   update(p:RimbaProgress):void;
   frame(position:THREE.Vector3,yaw:number,distance:number,pushing:boolean,reducedMotion:boolean):void;
@@ -123,20 +124,21 @@ export function buildRimba({root,box:b,label,npc}:Builder):RimbaView {
   const broken=box(.45,.12,.28,'#bc965b',-.64,.18,1.13,cart);broken.rotation.z=.3;
   const damar = rimbaPlace('damar'), gate = rimbaPlace('forestTownGate');
   npc(damar.x, damar.z);
+  const markers=new THREE.Group();root.add(markers);
   for (const p of rimbaPlaces.filter(p => !p.id.startsWith('solid'))) {
     const zone = rimbaZones.find(zone => zone.id === p.id);
     if (p.id !== 'damar' && p.id !== 'forestTownGate') {
       const sign = label(p.short, p.x, zone ? (p.id === 'forestTower' ? 5.5 : 3.6) : p.id === 'forestSource' ? 2.9 : 2.5, p.z, p.id, !!zone);
       if (sign && zone) sign.userData.rimbaTrailSign = true;
     }
-    const ring = mesh(new THREE.RingGeometry(.62,.72,20),p.color,p.x,.11,p.z);
+    const ring = mesh(new THREE.RingGeometry(.62,.72,20),p.color,p.x,.11,p.z,markers);
     ring.rotation.x=-Math.PI/2;ring.userData.place=p.id;
   }
   for (const post of rimbaGatePosts) b(post.width,3.3,post.depth,'#816b47',post.x,1.65,post.z);
   b(5.5,.4,.4,'#5e7957',gate.x,3.35,gate.z);
   label(gate.short,gate.x,4.1,gate.z,gate.id,true);
   let repaired=false;
-  return {cart,wheelAngle:()=>wheels[1].rotation.x,
+  return {cart,markers,wheelAngle:()=>wheels[1].rotation.x,
     setCanopy(restored) {
       setDeck(restored); ranger.visible=beacon.visible=restored;
       if(openSign) {openSign.visible=restored;openSign.userData.regionHidden=!restored;}

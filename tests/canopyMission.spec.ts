@@ -15,20 +15,37 @@ async function reach(page:Page,step:string) {
   await page.locator('#trail-track').click();
   await expect(trail).toHaveAttribute('data-near','true',{timeout:45000});
 }
-async function fight(page:Page,kind:'drone'|'boss'|'fan',touch=false) {
-  const press=async(name:string)=>{if(touch) await btn(page,name).tap();else await btn(page,name).click();};
-  await press(kind==='drone'?'Mulai pertemuan':'Mulai fase');
+async function drone(page:Page) {
+  await btn(page,'Mulai pertemuan').tap();
   const field=page.locator('.canopy-field');
-  for(let turn=0;turn<(kind==='drone'?1:2);turn++) {
-    await expect(field).toHaveAttribute('data-phase','warning',{timeout:9_000});
-    const safe=await field.locator('.canopy-lanes i').evaluateAll(items=>items.findIndex(i=>!i.classList.contains('danger')));
-    await press(['Barat','Tengah','Timur'][safe]);
-    await expect(field).toHaveAttribute('data-phase','opening',{timeout:10_000});
-    await press(kind==='fan'?'Aktifkan kipas':'Pulsa · F');
+  await expect(field).toHaveAttribute('data-phase','warning',{timeout:9_000});
+  const safe=await field.locator('.canopy-lanes i').evaluateAll(items=>items.findIndex(i=>!i.classList.contains('danger')));
+  await btn(page,['Barat','Tengah','Timur'][safe]).tap();
+  await expect(field).toHaveAttribute('data-phase','opening',{timeout:10_000});
+  await btn(page,'Pulsa · F').tap();
+}
+async function boss(page:Page,step:string){
+  const hud=page.locator('#guardian');
+  await expect(hud).toHaveAttribute('data-step',step);
+  await expect(hud).toHaveAttribute('data-phase','ready');
+  await page.locator('#boss-start').click();
+  for(let i=0;i<2;i++){
+    await expect(hud).toHaveAttribute('data-phase','warning',{timeout:20000});
+    await expect(page.locator('#boss-act')).toBeDisabled();
+    const pods=await hud.getAttribute('data-pattern')==='pods';
+    expect(pods).toBe(step==='storm'&&i===1);
+    const key=pods?'w':await hud.getAttribute('data-side')==='left'?'a':'d';
+    await page.keyboard.down(key);
+    await page.locator('#guardian[data-safe=true]').waitFor({timeout:10000});
+    await page.keyboard.up(key);
+    await expect(hud).toHaveAttribute('data-phase','opening',{timeout:20000});
+    await expect(hud).toHaveAttribute('data-hp','3');
+    await page.keyboard.press('f');
+    await expect(hud).toHaveAttribute('data-hits',String(i+1));
   }
 }
 test('campaign restores the actual W03 crossing and resumes boss checkpoints',async({page},info)=>{
-  test.setTimeout(200_000);
+  test.setTimeout(265_000);
   await page.setViewportSize({width:940,height:510});
   await enter(page);
   await btn(page,'Ikuti cerita').click();await btn(page,'Jalur kanopi').click();
@@ -40,11 +57,14 @@ test('campaign restores the actual W03 crossing and resumes boss checkpoints',as
   await btn(page,'Prediksi ke timur').click();await btn(page,'Putar kipas ke timur').click();
   await expect(btn(page,'Dampingi penjaga menyeberang')).toHaveCount(0);
   await btn(page,'Putar kipas ke barat').click();await btn(page,'Dampingi penjaga menyeberang').click();
-  await expect(page.locator('.canopy-summary')).toContainText('Fase 1');
+  await expect(page.locator('#boss-title')).toContainText('Fase 1');
   await enter(page);await btn(page,'Lanjutkan · cerita').click();
-  await expect(page.locator('.canopy-summary')).toContainText('Fase 1');
-  await page.locator('#panel').screenshot({path:info.outputPath('penjaga-kanopi.png')});
-  await fight(page,'boss');await fight(page,'fan');await fight(page,'boss');
+  await expect(page.locator('#boss-title')).toContainText('Fase 1');
+  await page.screenshot({path:info.outputPath('penjaga-kanopi.png')});
+  await boss(page,'sweep');
+  await expect(page.locator('#guardian')).toHaveAttribute('data-step','fans');
+  await enter(page);await btn(page,'Lanjutkan · cerita').click();
+  await boss(page,'fans');await boss(page,'storm');
   await reach(page,'console');await btn(page,'Turunkan jembatan').click();
   await expect(page.locator('.canopy-side h3')).toHaveText('Penjaga kembali ke pos');
   await expect(page.locator('.canopy-summary')).toContainText('100 XP');
@@ -84,14 +104,14 @@ test.describe('mode mandiri sentuh',()=>{
   await btn(page,'Jeda · P').tap();await expect(page.locator('.canopy-message')).toContainText('Waktu berhenti');
   await btn(page,'Lanjutkan pertarungan').tap();
   await expect(page.locator('.canopy-side h3')).toHaveText('Perisai habis',{timeout:35_000});
-  await btn(page,'Ulangi checkpoint').tap();await fight(page,'drone',true);
+  await btn(page,'Ulangi checkpoint').tap();await drone(page);
   await btn(page,'Hampiri lentera radio').tap();
   await btn(page,'Prediksi ke timur').tap();await btn(page,'Putar kipas ke timur').tap();
   await btn(page,'Dampingi penjaga menyeberang').tap();
-  await expect(page.locator('.canopy-summary')).toContainText('Fase 1');
+  await expect(page.locator('#boss-title')).toContainText('Fase 1');
   await enter(page);await expect(btn(page,'Ikuti cerita')).toBeVisible();
   await btn(page,'Lanjutkan · mandiri').tap();
-  await expect(page.locator('.canopy-summary')).toContainText('Jalur tanah');
+  await expect(page.locator('#guardian')).toHaveAttribute('data-step','sweep');
   await expect(page.locator('#world')).toHaveAttribute('data-canopy-bridge','raised');
  });
 });
@@ -118,8 +138,8 @@ test('Pak Damar offers A03 alongside logistics and the 3D trail leads into the d
 
 test('latihan boss langsung tersedia pada profil kosong tanpa hadiah cerita',async({page})=>{
   await enter(page);await btn(page,'Latih Penjaga Kanopi').click();
-  await btn(page,'Fase 3 · Inti kanopi').click();await fight(page,'boss');
-  await expect(page.locator('.canopy-message')).toContainText('Pola berhasil dilatih');
+  await btn(page,'Fase 3 · Inti kanopi').click();await boss(page,'storm');
+  await expect(page.locator('#boss-hint')).toContainText('Pola berhasil dilatih');
   await btn(page,'Kembali ke pilihan mode').click();await expect(btn(page,'Ikuti cerita')).toBeVisible();
   await btn(page,'Ke Pusat Misi').click();
   await expect(btn(page,'Mulai di pos A03')).toBeVisible();

@@ -102,12 +102,21 @@ Di **Pusat Misi → A02**, datangi tiga relai. Bandingkan balasan ping dari pos 
 
 Di **A03 → Ikuti cerita**, pilih jalur tanah atau kanopi. Cari radio atau jejak roda, hindari bola drone lalu balas dengan Pulsa. Setelah menemukan penjaga, perhatikan kedua pita angin dan posisi penjaga. Uji kipas dan amati arah kapsul. Sesudah tiga fase bos di arena, datangi konsol fisik untuk menurunkan jembatan.
 
-Setiap langkah yang selesai menjadi titik simpan. Jika sudah tamat, pilih **Tinjau A02** atau **A03 → Lihat hasil · cerita → Ulangi cerita 3D**. Tinjauan tidak mengubah hasil pertama. Mode mandiri dan latihan bos tetap di arena. Mode Kelas tetap dapat membuka misi IPA langsung.
+Setiap langkah yang selesai menjadi titik simpan. Jika sudah tamat, pilih **Tinjau A02** atau **A03 → Lihat hasil · cerita → Ulangi cerita 3D**. Tinjauan tidak mengubah hasil pertama. Mode Kelas tetap dapat membuka misi IPA langsung.
+
+## Tahap 41 · Penjaga Kanopi di titian Rimba
+
+Untuk langsung berlatih, buka **Pusat Misi → A03 → Latih Penjaga Kanopi** dan pilih satu fase. Di jalur cerita dan mandiri, selesaikan percobaan angin untuk masuk arena. Gunakan joystick, WASD, panah, atau ketuk lantai titian. Saat butuh waktu lebih lama, buka **Jeda → Perpanjang waktu reaksi**.
+
+1. **Lengan penyapu**. Tinggalkan bidang merah bergaris. Saat inti berubah hijau, gunakan Pulsa.
+2. **Sulur dan kipas**. Masuk ke lingkaran kipas bercahaya dan aktifkan kipas saat sulur mereda. Kipas aktif berpindah ke sisi lain setiap putaran.
+3. **Inti kanopi**. Hindari sapuan dan kapsul yang bergantian. Maju atau mundur setelah lingkaran muncul. Balas dengan Pulsa.
+
+Tekan F untuk membalas, Q untuk Perisai dan P atau Esc untuk Jeda. Perisai menahan satu serangan lalu perlu satu putaran untuk terisi. Selesaikan dua balasan per fase. Jika tiga hati habis, ulangi fase tersebut. Dalam cerita dan mode mandiri, progres disimpan di awal setiap fase baru. Latihan terpisah dari progres dan hadiah. Setelah memenangkan fase terakhir dalam cerita, datangi konsol untuk menurunkan jembatan.
 
 ## Rencana tahap berikutnya
 
 | Tahap | Fokus | Cara mengujinya |
 | --- | --- | --- |
-| 41 | Bos bertahap | Sediakan pola yang berbeda, jeda pemulihan dan titik ulang per fase. |
 | 42 | Kemampuan dan perlengkapan | Uji pilihan gaya bermain serta hadiah tanpa duplikasi saat misi diulang. |
 | 43 | Penyeimbangan dan pengujian perangkat | Ukur kelancaran, suhu, waktu muat dan tingkat kesulitan di HP fisik serta laptop. |

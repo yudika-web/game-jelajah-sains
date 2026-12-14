@@ -37,7 +37,7 @@ export function bindInput(world: World, joystick: HTMLElement, interact: () => v
     const key = e.key.toLowerCase();
     // The same keydown that opens the patrol pause dialog must not dismiss it.
     if(world.onPatrolFrame&&key==='escape')e.preventDefault();
-    if(world.gardenCombat&&e.code==='Space'&&!world.paused){
+    if(world.arenaCombat&&e.code==='Space'&&!world.paused){
       e.preventDefault();if(!e.repeat)shortcut('space');return;
     }
     if(world.cargo.aboard&&e.code==='Space'&&!world.paused){e.preventDefault();world.cargo.brake();return;}
@@ -104,7 +104,7 @@ export function bindInput(world: World, joystick: HTMLElement, interact: () => v
     }
     if (e.pointerId !== cameraPointer || world.paused) return;
     if (Math.hypot(e.clientX - origin.x, e.clientY - origin.y) > 8) dragged = true;
-    if (dragged && !world.gardenCombat && world.mode !== 'ifp') {
+    if (dragged && !world.arenaCombat && world.mode !== 'ifp') {
       world.yaw -= (e.clientX - last.x) * 0.006;
       world.pitch = Math.max(0.2, Math.min(1.1, world.pitch + (e.clientY - last.y) * 0.004));
     }

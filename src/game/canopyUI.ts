@@ -1,12 +1,13 @@
 import './canopy.css';
+import {bossSteps,type Encounter} from './canopyBoss';
 import {fieldStep} from './rimbaQuest';
 import heroArt from '../assets/arena/penjelajah.webp';
 import rangerArt from '../assets/canopy/petugas.webp';
 import droneArt from '../assets/arena/drone.webp';
 import guardianArt from '../assets/canopy/penjaga.webp';
 import {
-  counter, danger, defend, fanLane, goal, lanes, newFight, nextCanopy, pattern, safeWind, startCanopy, stepNames, tickFight,
-  type CanopyFight, type CanopyRun, type Direction, type FightStep, type Lane, type Route, type StoryMode,
+  counter, danger, defend, goal, lanes, newFight, nextCanopy, pattern, safeWind, startCanopy, stepNames, tickFight,
+  type CanopyFight, type CanopyRun, type Direction, type Lane, type Route, type StoryMode,
 } from './canopyMission';
 import { explorerStats, type Expedition } from './trainingArena';
 
@@ -19,6 +20,8 @@ interface Options {
   walk(mode: StoryMode, route: Route): void;
   explore(run:CanopyRun):void;
   resume?: StoryMode|CanopyRun;
+  solo:boolean;
+  boss(encounter:Encounter):void;
   cue(low: boolean): void;
   reduced: boolean;
 }
@@ -40,7 +43,7 @@ export function mountCanopy(root: HTMLElement, options: Options) {
       <div class="canopy-flare" aria-hidden="true"></div><div class="canopy-markers"></div><div class="canopy-caption"></div>
     </div><div class="canopy-side"><h3></h3><p class="canopy-message" role="status"></p><div class="canopy-actions"></div></div></div>
     <footer><button type="button" class="secondary canopy-exit">Ke Pusat Misi</button>
-    <details><summary>Jurnal &amp; kendali</summary><p class="canopy-log"></p><p>Pilih ceruk dengan A/D atau panah. F mengirim pulsa dan G mengaktifkan perisai. Ketuk ceruk atau tombol aksi bila memakai layar sentuh. P menjeda pertarungan.</p></details></footer></section>`;
+    <details><summary>Jurnal &amp; kendali</summary><p class="canopy-log"></p><p>Saat melawan Penjaga Kanopi, bergerak dengan joystick atau WASD. Tekan Q untuk Perisai dan F untuk membalas. Di arena drone mandiri, pilih ceruk dengan A/D atau panah. F mengirim pulsa dan G mengaktifkan perisai. Ketuk ceruk atau tombol aksi bila memakai layar sentuh. P menjeda pertarungan.</p></details></footer></section>`;
   const get=<T extends HTMLElement=HTMLElement>(selector:string)=>root.querySelector<T>(selector)!;
   const field=get('.canopy-field'), hero=get('.canopy-hero'), foe=get<HTMLImageElement>('.canopy-foe');
   const markers=get('.canopy-markers'), caption=get('.canopy-caption'), ribbons=get('.canopy-ribbons'), capsule=get('.canopy-capsule');
@@ -50,7 +53,7 @@ export function mountCanopy(root: HTMLElement, options: Options) {
   const strips=Array.from(field.querySelectorAll<HTMLElement>('.canopy-lanes i'));
   const events=new AbortController();
   let mode:StoryMode='campaign', run:CanopyRun | undefined, fight:CanopyFight | undefined;
-  let slow=false, paused=false, practice=false, practiceOnly=false, soloReplay=false, busy=false, disposed=false;
+  let slow=false, paused=false, practice=false, soloReplay=false, busy=false, disposed=false;
   let losses=0, raf=0, stamp=0, lane:Lane=1;
   const setText=(el:HTMLElement,s:string)=>{if(el.textContent!==s) el.textContent=s;};
   function button(label:string,fn:()=>void,parent=actions,primary=false) {
@@ -66,7 +69,7 @@ export function mountCanopy(root: HTMLElement, options: Options) {
     heading.textContent=name; message.textContent=desc; actions.replaceChildren(); markers.replaceChildren();
     rangerSprite.hidden=!run || !['ranger','wind','complete'].includes(run.step);
     rangerSprite.style.left=run?.step==='wind' && run.route==='tanah'?'22%':'73%';
-    get('.canopy-fans').hidden=run?.step!=='wind' && run?.step!=='fans';
+    get('.canopy-fans').hidden=run?.step!=='wind';
     foe.hidden=true; hero.hidden=false; ribbons.hidden=true; capsule.hidden=true;
     field.classList.remove('countered');field.dataset.pattern=''; field.dataset.phase=''; field.classList.toggle('still',options.reduced);
     strips.forEach(el=>el.className=''); hero.classList.remove('protected');
@@ -88,7 +91,7 @@ export function mountCanopy(root: HTMLElement, options: Options) {
     } finally { busy=false; }
   }
   function lobby() {
-    run=undefined; soloReplay=false;practice=false;practiceOnly=false;
+    run=undefined; soloReplay=false;practice=false;
     panel('Pesan Pak Damar','“Radio di balik titian masih berbunyi. Temukan pos penjaga dan turunkan jembatan.”');
     caption.textContent='Pos perbatasan Kebun–Rimba';
     moveTo(26,75);
@@ -102,11 +105,10 @@ export function mountCanopy(root: HTMLElement, options: Options) {
     message.textContent+=' Cerita 3D memulihkan jembatan di dunia Rimba dan memberi 100 XP. Mode mandiri menyimpan hasil latihan tersendiri.';
   }
   function practiceMenu() {
-    practiceOnly=true;
-    panel('Latihan Penjaga Kanopi','Pilih satu pola untuk dicoba dengan tiga sel perisai. Kamu dapat mengulang setiap fase.');
+    panel('Latihan Penjaga Kanopi','Pilih fase untuk berlatih di titian 3D dengan tiga hati. Kamu dapat mengulang setiap fase.');
     caption.textContent='Arena latihan · Penjaga Kanopi';status.textContent='Latihan pola';
     foe.src=guardianArt;foe.hidden=false;foe.alt='Penjaga Kanopi';moveTo(50,80);
-    for(const step of ['sweep','fans','storm'] as const) button(stepNames[step],()=>briefing(step));
+    for(const step of bossSteps) button(stepNames[step],()=>options.boss({mode:'practice',step}));
     button('Kembali ke pilihan mode',lobby);
   }
   function chooseRoute() {
@@ -158,40 +160,33 @@ export function mountCanopy(root: HTMLElement, options: Options) {
     });
   }
 
-  function briefing(step:FightStep) {
-    const instructions = {drone:'Drone mengunci satu titik. Tinggalkan garis bidik, kemudian kirim pulsa saat inti terbuka.',
-      sweep:'Dua lengan menyapu petak yang diarsir. Pindah ke ceruk aman lalu kirim satu pulsa. Balas pada dua bukaan.',
-      fans:'Pita menunjukkan panel kipas yang bebas dari sulur. Pindah ke sana, lalu aktifkan kipas saat sulur mengendur. Dua panel bergantian.',
-      storm:'Sapuan lengan dan lontaran kapsul bergantian. Hindari tanda di tanah. Balas pada dua bukaan inti untuk mencapai konsol.'};
-    panel(step==='drone'?'Drone Patroli':'Penjaga Kanopi',instructions[step]);
-    foe.hidden=false; foe.src=step==='drone'?droneArt:guardianArt; foe.alt=step==='drone'?'Drone Patroli':'Penjaga Kanopi';
+  // Only the solo drone uses the three-lane panel. All guardian encounters
+  // share the physical court and the same controls, including practice.
+  function briefing() {
+    panel('Drone Patroli','Drone mengunci satu titik. Tinggalkan garis bidik, kemudian kirim pulsa saat inti terbuka.');
+    foe.hidden=false;foe.src=droneArt;foe.alt='Drone Patroli';
     moveTo(50,82);
-    button('Mulai '+(step==='drone'?'pertemuan':'fase'),()=>{practice=practiceOnly;startFight(step);},actions,true);
-    button(slow?'Peringatan lambat ✓':'Perlambat serangan',()=>{slow=!slow;briefing(step);});
-    if(practiceOnly) button('Pilih fase lain',practiceMenu);
-    else if(step!=='drone') button('Latih pola fase ini',()=>{practice=true;startFight(step);});
+    button('Mulai pertemuan',()=>{practice=false;startFight();},actions,true);
+    button(slow?'Peringatan lambat ✓':'Perlambat serangan',()=>{slow=!slow;briefing();});
   }
-  function startFight(step:FightStep) {
+  function startFight() {
     cancelAnimationFrame(raf); actions.replaceChildren();markers.replaceChildren();details.open=false;
-    get('.canopy-fans').hidden=step!=='fans';
-    fight=newFight(step,slow);if(step==='drone' && run?.route==='tanah') fight.lane=0;
+    fight=newFight('drone',slow);if(run?.route==='tanah')fight.lane=0;
     lane=fight.lane;paused=false;
     for(const [i,name] of lanes.entries()) marker(name[0].toUpperCase()+name.slice(1),[18,50,82][i],90,()=>shift(i as Lane));
-    const action=step==='fans'?'fan':'pulse';
-    button(action==='fan'?'Aktifkan kipas':'Pulsa · F',()=>act(action),actions,true);
+    button('Pulsa · F',act,actions,true);
     button('Perisai · G',()=>{if(fight && !paused) defend(fight);});
     button('Jeda · P',pause);
     options.cue(false); paint(); stamp=performance.now(); raf=requestAnimationFrame(frame);
   }
   function shift(next:Lane) {if(fight && !paused) {lane=next;fight.lane=next;paint();}}
-  function act(action:'fan'|'pulse') {
-    const f=fight;if(!f || paused || !counter(f,action)) return;
+  function act() {
+    const f=fight;if(!f || paused || !counter(f,'pulse')) return;
     if(f.counters===goal(f.step)) {
       cancelAnimationFrame(raf);fight=undefined;
       if(practice){
         practice=false;
-        if(practiceOnly) {practiceMenu();message.textContent='Pola berhasil dilatih. Pilih pola berikutnya.';}
-        else {briefing(f.step);message.textContent='Pola berhasil dilatih. Mulai fase untuk melanjutkan cerita.';}
+        briefing();message.textContent='Pola berhasil dilatih. Mulai fase untuk melanjutkan cerita.';
       }
       else void commit(nextCanopy(run!));
     } else paint();
@@ -200,16 +195,12 @@ export function mountCanopy(root: HTMLElement, options: Options) {
     const f=fight;if(!f) return;
     const p=pattern(f);
     const safe=lanes.filter((_,i)=>!danger(f,i as Lane)).join(' atau ');
-    const warning=p==='sulur'?'Pita menunjuk '+lanes[fanLane(f)]+'. Dekati panel itu.':p==='kapsul'?'Kapsul jatuh di '+lanes[f.target]+'.':'Pindah ke '+safe+'.';
     field.dataset.pattern=p;field.dataset.phase=f.phase;
-    ribbons.hidden=f.step!=='fans';
-    if(f.step==='fans') ribbons.dataset.dir=lanes[fanLane(f)];
     moveTo([18,50,82][lane],78);hero.classList.toggle('protected',f.shield>0);
     strips.forEach((el,i)=>el.classList.toggle('danger',f.phase!=='opening' && danger(f,i as Lane)));
     setText(caption,(practice?'Latih pola · ':'')+'Sel '+f.cells+'/3 · Balasan '+f.counters+'/'+goal(f.step));
-    setText(message,paused?'Waktu berhenti. Lanjutkan saat siap.':f.phase==='warning' ? (p==='sapuan'?'Sapuan lengan. ':'')+warning :
-      f.phase==='strike' ? (p==='sulur'?'Sulur menutup jalur.':'Lintasan terkena serangan.') :
-      f.countered?'Balasan berhasil. Bersiap untuk pola berikutnya.':p==='sulur'?'Sulur mengendur. Aktifkan kipas di '+lanes[fanLane(f)]+'.':'Inti terbuka! Kirim pulsa.');
+    setText(message,paused?'Waktu berhenti. Lanjutkan saat siap.':f.phase==='warning'?'Pindah ke '+safe+'.':
+      f.phase==='strike'?'Lintasan terkena serangan.':'Inti terbuka! Kirim pulsa.');
     field.style.setProperty('--shot-x',[18,50,82][f.target]+'%');
     field.style.setProperty('--hero-x',[18,50,82][lane]+'%');
     field.classList.toggle('countered',f.phase==='opening' && f.countered);
@@ -221,9 +212,9 @@ export function mountCanopy(root: HTMLElement, options: Options) {
     if(!f.cells) {
       cancelAnimationFrame(raf);fight=undefined;losses++;practice=false;
       panel('Perisai habis',losses>1?'Coba latihan pola atau perlambat peringatan. Checkpoint ada di awal fase ini.':'Kembali ke awal pertemuan ini dengan tiga sel penuh.');
-      button('Ulangi checkpoint',()=>briefing(f.step),actions,true);
-      button('Latih pola',()=>{briefing(f.step);practice=true;startFight(f.step);});
-      button('Perlambat serangan',()=>{slow=true;briefing(f.step);});
+      button('Ulangi checkpoint',()=>briefing(),actions,true);
+      button('Latih pola',()=>{briefing();practice=true;startFight();});
+      button('Perlambat serangan',()=>{slow=true;briefing();});
       return;
     }
     if(previous!==f.phase && f.phase==='warning') options.cue(pattern(f)==='kapsul');
@@ -242,7 +233,9 @@ export function mountCanopy(root: HTMLElement, options: Options) {
     if(mode==='campaign'&&fieldStep(r)){options.explore(r);return;}
     switch(r.step) {
       case 'trail': trail();break;
-      case 'drone': case 'sweep': case 'fans': case 'storm': briefing(r.step);break;
+      case 'drone':briefing();break;
+      case 'sweep':case 'fans':case 'storm':
+        options.boss({step:r.step,mode,run:r,replay:soloReplay||options.progress().canopy?.[mode]?.step==='complete'});break;
       case 'ranger':ranger();break;
       case 'wind':wind();break;
       case 'console':
@@ -277,11 +270,13 @@ export function mountCanopy(root: HTMLElement, options: Options) {
     ev.preventDefault();ev.stopPropagation();if(ev.repeat) return;
     if(key==='p'||key==='escape') pause();
     else if(key==='g') defend(fight);
-    else if(key==='f') act(fight.step==='fans'?'fan':'pulse');
+    else if(key==='f') act();
     else shift(Math.max(0,Math.min(2,lane+(['a','arrowleft'].includes(key)?-1:1))) as Lane);
   },{capture:true,signal:events.signal});
   if(typeof options.resume==='object'){
-    run=options.resume;draw();
+    run=options.resume;
+    if(options.solo){mode='solo';soloReplay=options.progress().canopy?.solo?.step==='complete';}
+    draw();
   }else if(options.resume && options.progress().canopy?.[options.resume]) {
     mode=options.resume;run=options.progress().canopy![mode];draw();
   } else lobby();
