@@ -133,7 +133,7 @@ export class Patrol {
     }
     this.move(this.route[0],amount);
   }
-  step(dt:number,player:Point){
+  step(dt:number,player:Point,engage=true){
     if(!Number.isFinite(dt)||dt<=0||dt>.25)return;
     // Substeps keep the charging beetle from skipping the player at low frame rates.
     const count=Math.ceil(dt*60);
@@ -141,11 +141,11 @@ export class Patrol {
     copy(this.probe,last);
     for(let i=1;i<=count;i++){
       copy(this.previous,this.probe);
-      this.tick(dt/count,along(this.probe,last,player,i/count));
+      this.tick(dt/count,along(this.probe,last,player,i/count),engage);
     }
     copy(last,player);
   }
-  private tick(dt:number,player:Point){
+  private tick(dt:number,player:Point,engage:boolean){
     this.pulse=Math.max(0,this.pulse-dt);
     if(this.done)return;
     this.time+=dt;this.elapsed+=dt;
@@ -158,7 +158,7 @@ export class Patrol {
           if(distance(enemy,this.waypoint)<.08)this.waypoint.x=2*site.x-this.waypoint.x;
           this.move(this.waypoint,dt*1.25);
         }
-        if(near&&d<=(mobile?7.4:site.range)&&clear(enemy,player,this.area))this.change('chase');
+        if(engage&&near&&d<=(mobile?7.4:site.range)&&clear(enemy,player,this.area))this.change('chase');
         break;
       case 'chase':
         if(!near||this.elapsed>7){this.change('return');break;}

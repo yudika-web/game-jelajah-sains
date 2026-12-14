@@ -135,3 +135,23 @@ Buka **Pengaturan → Tempo pertarungan 3D** untuk mengubah waktu peringatan dan
 ## Rencana tahap berikutnya
 
 Implementasi Tahap 21–43 telah tersedia. Verifikasi lapangan Tahap 43 masih terbuka. Jalankan skenario yang sama di Safari pada iPhone 13, Android dan laptop fisik. Bandingkan resolusi Otomatis dan HD selama 10 menit, catat FPS, suhu, baterai, waktu muat, dan penilaian kesulitan. [Panduan pengujian](https://github.com/yudika-web/game-jelajah-sains/blob/tahap-43/docs/tahap-43.md)
+
+## Big Update 2.0 · Tahap 44 · Rimba Liar
+
+Di layar awal atau Pusat Misi, pilih **Rimba Liar**. Ketuk **Peta** untuk pindah ke pos aman mana pun yang sudah terbuka. Kamu juga dapat berjalan menyusuri jalur W03. **Lacak** mengikuti jalur hingga musuh mendekat. Saat bertarung, gerakkan pemain dengan joystick, WASD atau ketuk tanah. Menjauhlah lebih dari 10 meter dari pusat wilayah musuh untuk mengakhiri pertempuran.
+
+- **Lembah Kabut** dihuni Drone Prisma. Hindari garis bidik. Suarnya mempercepat pemulihan Hindar.
+- **Ceruk Akar** dihuni Sulur Spora. Keluar dari lingkaran merah. Suarnya memperpanjang kesempatan membalas selama 0,6 detik.
+- **Titian Batu** dihuni Kumbang Kristal. Hindari lintasan terjangan. Suarnya mempercepat pemulihan Perisai.
+- **Reruntuhan Gema** dijaga Ratu Geoda setelah ketiga suar menyala. Balas dengan Pulsa ketika inti terbuka. Segera keluar dari lingkaran ungu karena Perisai tidak dapat menahan gema.
+
+Setiap suar memberi 25 XP dan kemenangan atas Ratu Geoda memberi 75 XP pada penyelesaian pertama. Progres suar disimpan di profil. Mengulang setelah menang memulai perjalanan baru tanpa menghapus XP. Mode Kelas dan eksperimen tetap dapat diakses terpisah.
+
+## Usulan lanjutan 2.0
+
+| Tahap | Pengembangan | Sasaran uji |
+| --- | --- | --- |
+| 45 | Gua bercabang dengan teka-teki cahaya dan titik simpan | Tiap rute bisa diselesaikan dan dilanjutkan setelah keluar |
+| 46 | Bos wilayah dengan pola gerak dan fase berbeda | Semua serangan dapat dihindari dengan kontrol sentuh |
+| 47 | Pohon kemampuan dan pilihan gaya bermain | Pilihan bisa diubah tanpa menggandakan hadiah |
+| 48 | Detail lingkungan serta optimasi HP dan laptop | Uji 10 menit di Safari iPhone 13, Android dan laptop, termasuk rotasi layar |

@@ -246,12 +246,26 @@ function buildDock(root:THREE.Group){
   };
 }
 
-function buildAttacker(parent:THREE.Group,b:Patrol|GardenDuel,id:'A'|'B'){
+function buildAttacker(parent:THREE.Group,b:Patrol|GardenDuel,id:'A'|'B',queen=false){
   const duel=b instanceof GardenDuel?b:null;
   const root=new THREE.Group(),actor=new THREE.Group();
   parent.add(root);root.add(actor);
   const kind=b.site.kind;
   const {body,spinners,joints}=buildOpponent(actor,kind,id==='B');
+  if(queen){
+    const crown=new EnvironmentKit(body);
+    crown.root.name='geode-crown';
+    for(const s of [-1,1]){
+      for(let j=0;j<4;j++){
+        const x=s*(.62+j*.24),z=.4-j*.32;
+        crown.shape(new THREE.OctahedronGeometry(1),j%2?'#f489ef':'#aa72ff',x,1.5+j*.1,z,.29,.92,.26,-.34,0,-s*(.15+j*.19));
+        crown.shape(new THREE.TorusGeometry(.28,.046,5,12),gold,x,1.5+j*.1,z,1,1,1,1.25,0,-s*.2);
+      }
+      crown.shape(curve([[s*.46,.62,1],[s*.88,.87,1.38],[s*1.01,1.4,1.44],[s*.73,1.72,1.39]],.106),gold,0,0,0);
+    }
+    crown.shape(new THREE.OctahedronGeometry(.62),'#ffd381',0,1.9,.03,.65,1.6,.65,-.18);
+    crown.finish();
+  }
   const core=fx(body,new THREE.IcosahedronGeometry(.19,1),gold);
   if(kind==='drone')core.position.set(0,.04,.69);
   else if(kind==='vine')core.position.set(0,1.67,.59);
@@ -310,7 +324,7 @@ function buildAttacker(parent:THREE.Group,b:Patrol|GardenDuel,id:'A'|'B'){
     shadow.scale.setScalar(retired?1-fall:1);
     body.position.y=kind==='drone'?1.97-1.05*landing:0;
     body.rotation.set(0,0,0);
-    body.scale.setScalar(retired?1-ease((age-.39)/.4):1);
+    body.scale.setScalar(queen?1.28:retired?1-ease((age-.39)/.4):1);
     // Motor pods bank in opposite directions, petals close around the seed,
     // and the beetle walks in alternating tripods before bracing for a charge.
     if(!reduced){
@@ -390,13 +404,13 @@ function buildAttacker(parent:THREE.Group,b:Patrol|GardenDuel,id:'A'|'B'){
   };
 }
 
-export function patrolView(scene:THREE.Scene,b:Patrol|GardenDuel){
+export function patrolView(scene:THREE.Scene,b:Patrol|GardenDuel,queen=false){
   const root=new THREE.Group(),target=new THREE.Group();
   root.name='field-patrol';root.add(target);scene.add(root);
   const duel=b instanceof GardenDuel?b:null;
   const drawDock=duel?buildDock(root):null;
   const companion=b.bonuses.gear?buildCompanion(root,b.bonuses.gear):null;
-  const drawLead=buildAttacker(root,b,'A');
+  const drawLead=buildAttacker(root,b,'A',queen);
   const drawWing=duel?buildAttacker(root,duel,'B'):null;
   const radius=b.site.radius;
   const edge=ring(target,radius,coral,.099);
@@ -415,6 +429,10 @@ export function patrolView(scene:THREE.Scene,b:Patrol|GardenDuel){
   const spark=fx(root,new THREE.TorusGeometry(.38,.064,6,24),gold);
   root.traverse(n=>n.raycast=()=>{});
   return {
+    setNearby(visible:boolean,active:boolean){
+      root.visible=visible;
+      if(companion)companion.body.visible=active;
+    },
     dispose(){scene.remove(root);disposeRegion(root);},
     draw(player:Point,reduced:boolean,outro=0){
       const p=b.enemy,a=b.aim,t=b.time,phase=b.phase,f=b.fraction;

@@ -1,3 +1,4 @@
+import {createWildUI} from './game/wildUI';
 import {performancePanel} from './game/performanceUI';
 import {mountVault} from './game/tideVaultUI';
 import {mergeVault,newVault} from './game/tideVault';
@@ -242,6 +243,7 @@ app.innerHTML = `
       <label class="mode-label" for="input-mode">Saya bermain dengan</label>
       <select id="input-mode"><option value="laptop">Laptop · keyboard & mouse</option><option value="hp">HP · analog & sentuh</option><option value="ifp">IFP · satu sentuhan & tombol besar</option></select>
       <button class="primary start-button" id="start">Mulai menjelajah ${icon('arrow')}</button>
+      <button id="welcome-wild" class="wild-entry" type="button"><small>2.0</small> Rimba Liar <span>Petualangan 3D ›</span></button>
       <button type="button" class="secondary" id="welcome-missions">Pusat Misi</button>
       <button type="button" class="secondary" id="welcome-class">Mode Kelas</button>
       <label class="check-label"><input type="checkbox" id="fullscreen"> Gunakan layar penuh</label>
@@ -1802,7 +1804,7 @@ async function fullscreen() {
     else await document.exitFullscreen();
   } catch { toast('Layar penuh tidak tersedia. Kamu tetap dapat bermain di tampilan ini.'); }
 }
-function interaction() { if(world?.onPatrolFrame){if(world.arenaCombat?.kind==='canopy')canopyBoss.key('e');else if(world.rimbaQuestArea)rimbaQuest.key('e');else gardenDuel.key('e');return;} if(classPaused()||classBusy)return; if(world?.cargo.aboard){cargoUI.exit();return;} const near = world?.nearest(); if (near) interactAt(near); else world?.waveToNeighbour(); }
+function interaction() { if(world?.onPatrolFrame){if(world.arenaCombat?.kind==='wild')wildUI.key('e');else if(world.arenaCombat?.kind==='canopy')canopyBoss.key('e');else if(world.rimbaQuestArea)rimbaQuest.key('e');else gardenDuel.key('e');return;} if(classPaused()||classBusy)return; if(world?.cargo.aboard){cargoUI.exit();return;} const near = world?.nearest(); if (near) interactAt(near); else world?.waveToNeighbour(); }
 
 function startPlaying() {
   if (!world||storageBlocked||classBusy) return;
@@ -1897,7 +1899,37 @@ function showMissionCenter() {
   if(world) world.staticMenu=true;
   openMissionCenter($('panel-content'),choices,currentGame(),!!classroom, showArena, ()=>showCanopy(), showChapterMission, showEstuary, showRidge, showOrbit, secret=>showVault(secret), (id, completed) => void launchCatalogMission(id, completed));
   kitEntry($('panel-content').querySelector<HTMLElement>('.mission-center')!,showMissionCenter);
+  if(!classroom){
+    const entry=document.createElement('button');
+    entry.id='center-wild';entry.className='wild-entry';
+    entry.innerHTML='<small>2.0</small> Rimba Liar <span>'+wildLabel()+' ›</span>';
+    entry.onclick=enterWild;
+    $('open-kit').after(entry);
+  }
 }
+const wildUI=createWildUI({
+  open:openPanel,close:closePanel,center:showMissionCenter,clear:()=>clearInput(),
+  cue:low=>fieldAudio.cue(preferences.effects,low),
+  save:async id=>{
+    if(storageBlocked||classroom||importBusy)return false;
+    if(expedition.wild?.includes(id))return true;
+    expedition={...expedition,wild:[...(expedition.wild??[]),id]};
+    return saveExplorer();
+  },
+});
+function wildLabel(){
+  const count=expedition.wild?.length??0;
+  return count===4?'Main lagi':count?'Lanjut · '+count+'/3 suar':'Petualangan 3D';
+}
+async function enterWild(){
+  if(!world||world.onPatrolFrame||classBusy||classroom||storageBlocked||importBusy||travelling)return;
+  if(world.locomotionMode!=='land'||world.pushing){
+    const msg=$('mission-launch-feedback');msg.hidden=false;msg.textContent='Kembali ke darat tanpa kendaraan atau gerobak untuk masuk Rimba.';return;
+  }
+  setFieldMode(false);
+  if(await enterCanopyWorld()&&!classroom&&!storageBlocked)wildUI.start(world,expedition.wild??[],explorerProfile().bonuses);
+}
+$('welcome-wild').onclick=enterWild;
 async function enterCanopyWorld() {
   if (!world || storageBlocked || classroom || travelling) return false;
   if (world.cargo.aboard || world.dive.controlled || world.rov.active || world.boat.aboard ||
@@ -2258,6 +2290,8 @@ async function initialize() {
     economy = saved.economy; saveRevision = saved.saveRevision; walletUI.commit(economy,saved.coinGrants,true);
     const settled = settleGameForLoad(saved);
     applyRuntimeGame(settled);
+    $('welcome-wild').querySelector('span')!.textContent=wildLabel()+' ›';
+    $('welcome-wild').hidden=!!classroom;
     if (settled !== saved) persist();
     if (classRun) modeSelect.value = classRun.controller;
     if (classroom) $('start').firstChild!.textContent = 'Lanjutkan sesi kelas ';
@@ -2292,7 +2326,7 @@ async function initialize() {
       $<HTMLButtonElement>('interact').disabled = !place && !neighbour;
     };
     clearInput = bindInput(world, $('joystick'), interaction, key => {
-      if(world?.onPatrolFrame&&!panel.open){if(world.arenaCombat?.kind==='canopy')canopyBoss.key(key);else if(world.rimbaQuestArea)rimbaQuest.key(key);else if(world.arenaCombat)gardenDuel.key(key);else patrolUI.key(key);return;}
+      if(world?.onPatrolFrame&&!panel.open){if(world.arenaCombat?.kind==='wild')wildUI.key(key);else if(world.arenaCombat?.kind==='canopy')canopyBoss.key(key);else if(world.rimbaQuestArea)rimbaQuest.key(key);else if(world.arenaCombat)gardenDuel.key(key);else patrolUI.key(key);return;}
       if(shopUI.isOpen()){if(key==='escape')shopUI.cancel();return;}
       if(wardrobeUI.isOpen()){if(key==='escape')wardrobeUI.cancel();return;}
       if (key === 'escape') { if(buoyancyUI.trial.phase!=='idle'){buoyancyUI.cancel();return;} if(irrigationUI.sampling.phase!=='idle'){irrigationUI.cancel();return;} if(riverUI.session.active){riverUI.cancel();return;} if (panel.open) closePanel(); else if (started) settings(); return; }
@@ -2300,7 +2334,7 @@ async function initialize() {
       if (key === 'j') journal(); if (key === 'i') inventory(); if (key === 'm') map(); if (key === 'r') world?.resetCamera();
     }, (x, y) => {
       if(world?.cargo.aboard||classPaused()||classBusy)return;
-      if(world?.arenaCombat){if(world.arenaCombat.kind==='canopy')canopyBoss.tap(x,y);else gardenDuel.tap(x,y);return;}
+      if(world?.arenaCombat){if(world.arenaCombat.kind==='wild')wildUI.tap(x,y);else if(world.arenaCombat.kind==='canopy')canopyBoss.tap(x,y);else gardenDuel.tap(x,y);return;}
       const hit = world!.pick(x, y);
       if(hit.divePoint){clearInput();world!.dive.navigatePoint(hit.divePoint);return;}
       if(hit.place&&world!.dive.active){if(world!.dive.nearby()===hit.place)divingUI.interact(hit.place);else if(hit.place in divePoints)divingUI.go(hit.place as DivePointId);return;}

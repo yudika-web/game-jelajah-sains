@@ -205,7 +205,7 @@ export class World {
   readonly climate=new Climate(loadClimate());
   private atmosphere:FieldAtmosphere|null=null;
   fieldMode=false;
-  arenaCombat:{kind:'garden'|'canopy';area:NavigationArea;frameCamera:(dt:number)=>void}|null=null;
+  arenaCombat:{kind:'garden'|'canopy'|'wild';area:NavigationArea;frameCamera:(dt:number)=>void}|null=null;
   setArenaCombat(combat:World['arenaCombat']){
     this.arenaCombat=combat;
     if(this.gardenView)this.gardenView.markers.visible=!combat;
@@ -1149,7 +1149,7 @@ export class World {
     this.metric('playerScale',this.playerRig.visual.scale.y.toFixed(6));
     this.metric('avatar',this.playerRig.kind);
     if(this.wardrobePreview&&this.wardrobeStage)this.wardrobePreview.render(this.renderer,this.wardrobeStage.getBoundingClientRect());else this.renderer.render(this.scene, this.camera);
-    this.frames.drawn(performance.now(),this.arenaCombat?.kind==='canopy'?'A03':this.arenaCombat?'A01':this.region,
+    this.frames.drawn(performance.now(),this.arenaCombat?.kind==='wild'?'Rimba Liar':this.arenaCombat?.kind==='canopy'?'A03':this.arenaCombat?'A01':this.region,
       this.canvas.width,this.canvas.height,!this.paused&&document.hasFocus()&&!this.resetFrameTime);
   }
 }
