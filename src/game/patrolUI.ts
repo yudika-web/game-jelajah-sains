@@ -30,7 +30,8 @@ const symbols={
 };
 function icon(id:keyof typeof symbols){return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${symbols[id]}</svg>`;}
 function prompt(b:Patrol){
-  if(b.pulse>0)return 'Inti pecah!';
+  if(b.phase==='lost')return 'Energi habis';
+  if(b.phase==='won'||b.pulse>0)return 'Inti pecah!';
   if(b.phase==='strike'&&!b.canShield&&!b.shield)return 'Terkena terjangan';
   if(b.phase==='warn'||b.phase==='strike')return b.shield?'Perisai aktif':b.site.kind==='beetle'?'Menyamping atau perisai!':'Hindar atau perisai!';
   if(b.phase==='exposed'){
@@ -140,6 +141,7 @@ export function createPatrolUI(c:Context){
     const w=c.world();
     if(!w||!hasPatrol(w.region)||!c.available()||active)return;
     const b=new Patrol(w.region,w.navigation,relaxed,c.profile().bonuses),view=patrolView(w.scene,b);
+    let outro=0;
     const previous={yaw:w.yaw,pitch:w.pitch};
     c.close();c.clear();active=b;
     get('toast').hidden=true;
@@ -149,7 +151,7 @@ export function createPatrolUI(c:Context){
     get('patrol-enemy').textContent=b.site.name;
     track(w,b.region);update(b);
     cleanup=()=>{
-      c.clear();w.playerAnimator.patrolAction=null;w.onPatrolFrame=null;w.yaw=previous.yaw;w.pitch=previous.pitch;
+      c.clear();w.playerAnimator.combatPose=null;w.onPatrolFrame=null;w.yaw=previous.yaw;w.pitch=previous.pitch;
       view.dispose();w.refreshView();
     };
     w.onPatrolFrame=dt=>{
@@ -157,10 +159,13 @@ export function createPatrolUI(c:Context){
       const phase=b.phase;
       b.step(dt,w.position);
       if(phase!==b.phase&&(b.phase==='warn'||b.phase==='exposed'))c.cue(b.phase==='warn'||b.defence==='hit');
-      if(b.done&&b.pulse===0){result(b,relaxed);return;}
-      w.playerAnimator.patrolAction=b.shield?'guard':b.pulse>0?'pulse':null;
+      if(b.done&&b.pulse===0){
+        if(w.reducedMotion||outro>=.74){result(b,relaxed);return;}
+        if(outro===0)c.clear();
+        outro+=dt;
+      }
       if(b.phase!=='patrol'&&b.phase!=='return')w.facePoint(b.enemy);
-      view.draw(w.position,w.reducedMotion);update(b);
+      w.playerAnimator.combatPose=view.draw(w.position,w.reducedMotion,outro);update(b);
     };
   }
   function key(key:string){

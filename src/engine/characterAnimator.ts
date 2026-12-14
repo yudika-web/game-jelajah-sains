@@ -1,3 +1,4 @@
+import {poseExplorer,type CombatPose} from './combatMotion';
 import { movementConfig } from './movement';
 import type { CharacterRig } from './character';
 
@@ -11,7 +12,7 @@ export function turnToward(current: number, target: number, dt: number, response
 }
 export class CharacterAnimator {
   pose: InteractionPose = 'none';
-  patrolAction:'guard'|'pulse'|'dash'|null=null;
+  combatPose:CombatPose|null=null;
   pushing = false;
   swimming=false;
   boating = false;
@@ -172,17 +173,7 @@ export class CharacterAnimator {
       r.leftArm.shoulder.rotation.z=-.025;r.rightArm.shoulder.rotation.z=.025;
       r.torso.rotation.x=reducedMotion?0:.06;
     }
-    if(this.patrolAction==='dash'&&!reducedMotion){
-      r.visual.position.y-=.18;
-      r.torso.rotation.x=.36;
-      r.leftArm.shoulder.rotation.x=.85;
-      r.rightArm.shoulder.rotation.x=.85;
-    }else if(this.patrolAction){
-      const guard=this.patrolAction==='guard';
-      r.leftArm.shoulder.rotation.set(guard?-1.1:-.65,0,guard?.26:-.12);
-      r.rightArm.shoulder.rotation.set(guard?-1.1:-1.52,0,guard?-.26:.06);
-      if(!reducedMotion)r.torso.rotation.y+=guard?0:.16;
-    }
+    if(this.combatPose)poseExplorer(r,this.combatPose,reducedMotion);
     if(this.swimming){r.visual.position.y=r.dimensions.visualY-.90;r.torso.rotation.x=.85;for(let i=0;i<2;i++){this.arms[i].shoulder.rotation.x=-1.2+(reducedMotion?0:Math.sin(this.time*4+i*Math.PI)*.35*Math.min(1,this.speed));this.legs[i].hip.rotation.x=.5+(reducedMotion?0:Math.sin(this.time*4+i*Math.PI)*.16*Math.min(1,this.speed));}}
     if(this.diving){r.torso.rotation.set(.78,0,0);r.head.rotation.x=-.35;for(let i=0;i<2;i++){this.arms[i].shoulder.rotation.x=-1.05+(reducedMotion?0:Math.sin(this.time*4+i*Math.PI)*.22*Math.min(1,this.speed));this.arms[i].shoulder.rotation.z=i===0?-.12:.12;this.legs[i].hip.rotation.x=.55+(reducedMotion?0:Math.sin(this.time*4+i*Math.PI)*.25*Math.min(1,this.speed));}}
     if(this.floating){r.torso.rotation.set(.035,0,0);for(const arm of this.arms){arm.shoulder.rotation.x=-.35;arm.shoulder.rotation.z=arm===this.arms[0]?-.18:.18;}for(const leg of this.legs){leg.hip.rotation.x=.12;leg.hip.position.y=1.35;}}

@@ -930,7 +930,7 @@ export class World {
       const shadow=this.player.getObjectByName('contact-shadow');if(shadow)shadow.visible=!this.playerAnimator.floating;
     }
     if(!this.paused&&this.rov.active)this.rov.step(this.move,this.yaw+pressureConfig.cameraYawOffset,dt);
-    if (!this.paused&&!this.cargo.aboard&&!this.dive.controlled&&!this.rov.active&&!(this.region==='space'&&!this.expedition.landControls)) {
+    if (!this.paused&&this.playerAnimator.combatPose?.action!=='spent'&&!this.cargo.aboard&&!this.dive.controlled&&!this.rov.active&&!(this.region==='space'&&!this.expedition.landControls)) {
       if (Math.hypot(this.move.x, this.move.z) > 0) {
         this.path.length = 0; this.onArrive = null; this.marker.visible = false;
       }
@@ -962,7 +962,8 @@ export class World {
     }
     if(this.swimming)this.playerAnimator.setPose('none');
     if(this.boat.aboard)this.boat.yaw=this.player.rotation.y;
-    this.playerAnimator.update(this.cargo.aboard ? cargoDt : dt, travelled, this.reducedMotion);
+    if(!this.onPatrolFrame||(!this.paused&&document.hasFocus()))
+      this.playerAnimator.update(this.cargo.aboard ? cargoDt : dt, travelled, this.reducedMotion);
     this.iceParcel.visible=this.region==='town'&&this.marketProgress.parcel.state==='carried'&&!['measure','sample','water','ruler','plant','fishCast','fishWait','fishPull'].includes(this.playerAnimator.pose);if(this.iceParcel.visible){this.playerRig.rightArm.shoulder.rotation.x=-.45;for(const key of ['meter','sample','wateringCan','ruler','rod'] as const)this.playerRig.tools[key].visible=false;}this.metric('marketParcelVisible',String(this.iceParcel.visible));
     this.onMarketFrame(dt,this.region==='town'&&!document.hidden&&document.hasFocus());this.metric('marketFraction',this.marketFraction.toFixed(3));this.marketView?.frame(this.marketProgress,this.marketFraction,document.hidden||!document.hasFocus()||this.paused&&!this.marketFocus?0:dt,this.reducedMotion);
     this.townView?.frame(dt,!this.paused&&!document.hidden&&document.hasFocus(),this.reducedMotion,this.lowQuality,this.position);

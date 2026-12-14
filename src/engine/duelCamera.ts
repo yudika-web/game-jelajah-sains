@@ -12,7 +12,8 @@ export class DuelCamera {
   constructor(private camera:PerspectiveCamera){}
   frame(b:GardenDuel,player:Point,width:number,height:number,header:number,dt:number,still:boolean){
     const camera=this.camera;
-    const other=b.paired&&!this.focused?(b.selected==='A'?b.wing:b.enemy):b.target;
+    const fading=!still&&b.lastImpact?.retired&&b.time-b.lastImpact.time<.74?b.lastImpact:null;
+    const other=this.focused?b.target:b.paired?(b.selected==='A'?b.wing:b.enemy):fading??b.target;
     const low=Math.min(player.x-.72,b.target.x-1.72,other.x-1.72);
     const high=Math.max(player.x+.72,b.target.x+1.72,other.x+1.72);
     const targetX=(low+high)/2,targetZ=(player.z+Math.min(b.target.z,other.z))/2;

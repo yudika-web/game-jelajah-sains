@@ -56,7 +56,10 @@ export class GardenDuel {
   coverCount=0;
   pulseResult:'blocked'|'miss'|'hit'|null=null;
   pulseFlash=0;
+  readonly dashOrigin={x:0,z:0};
   private dash={x:0,z:0};
+  get dashDirection():Readonly<Point>{return this.dash;}
+  lastImpact:(Point&{id:'A'|'B';time:number;retired:boolean})|null=null;
   private turn=0;
   phase:Phase='dock';
   elapsed=0;
@@ -132,6 +135,7 @@ export class GardenDuel {
     if(!this.combat||this.dashCooldown>0)return false;
     const length=Math.hypot(input.x,input.z);
     this.dash=length ? {x:input.x/length,z:input.z/length} : {x:player.x>1e-6?-1:1,z:0};
+    this.dashOrigin.x=player.x;this.dashOrigin.z=player.z;
     this.dashTime=.2;this.dashCooldown=dashDelay;
     return true;
   }
@@ -175,6 +179,9 @@ export class GardenDuel {
     const remaining=Math.max(this.damage===1?1:0,(this.shotAtWing?this.wingArmor:this.armor)-this.damage);
     if(this.shotAtWing)this.wingArmor=remaining;
     else this.armor=remaining;
+    // Keep the actual hit location through the wing-to-lead handover.
+    const victim=this.shotAtWing?this.wing:this.enemy;
+    this.lastImpact={x:victim.x,z:victim.z,id:this.lastShot,time:this.time,retired:remaining===0&&this.paired};
     if(remaining>0)return;
     this.cores--;
     if(this.cores===2){

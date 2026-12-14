@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import {GardenDuel,dock,gardenCourt,screens,wingDelay} from '../game/gardenDuel';
+import {buildIris,buildSlipstream,buildSparks} from './combatEffects';
+import {ease,kick,playerPose} from './combatMotion';
 import {EnvironmentKit} from './environmentKit';
 import {disposeRegion} from './disposeRegion';
 import {dangerRadius,orbRadius} from '../game/flight';
@@ -17,6 +19,7 @@ function curve(points:number[][],thickness:number){
 function buildOpponent(root:THREE.Group,kind:Patrol['site']['kind'],wing=false){
   const k=new EnvironmentKit(root),spinners:THREE.Group[]=[];
   const body=k.root;
+  const joints=[new EnvironmentKit(body),new EnvironmentKit(body)];
   body.name='patrol-'+kind;
   if(kind==='drone'){
     const plating=wing?'#8885ff':gold;
@@ -34,16 +37,25 @@ function buildOpponent(root:THREE.Group,kind:Patrol['site']['kind'],wing=false){
       }
       k.box(.62,.17,.23,ink,s*.77,.07,0,0,0,s*.23);
       k.cylinder(.21,.64,coral,s*.69,.18,0);
-      k.shape(new THREE.TorusGeometry(.47,.102,8,20),plating,s*1.19,.28,0,1,1,1,Math.PI/2);
-      k.shape(new THREE.TorusGeometry(.47,.037,6,20),trim,s*1.19,.37,0,1,1,1,Math.PI/2);
-      k.cylinder(.115,.2,ink,s*1.19,.29,0);
-      const rotor=new EnvironmentKit(body);
-      rotor.root.position.set(s*1.19,.3,0);
+      const pod=joints[s<0?0:1];
+      pod.root.position.set(s*1.19,.28,0);
+      pod.shape(new THREE.TorusGeometry(.47,.102,8,24),plating,0,0,0,1,1,1,Math.PI/2);
+      pod.shape(new THREE.TorusGeometry(.47,.037,6,24),trim,0,.09,0,1,1,1,Math.PI/2);
+      pod.shape(new THREE.TorusGeometry(.46,.05,6,24),ink,0,-.07,0,1,1,1,Math.PI/2);
+      for(let i=0;i<6;i++){
+        const a=i*Math.PI/3;
+        pod.box(.1,.045,.11,ink,.47*Math.sin(a),.116,.47*Math.cos(a),0,a);
+      }
+      pod.cylinder(.115,.2,ink,0,.01,0);
+      pod.cylinder(.075,.05,trim,0,.13,0);
+      const rotor=new EnvironmentKit(pod.root);
       for(let j=0;j<3;j++){
         const a=2*Math.PI*j/3;
-        rotor.shape(ball(),ink,Math.sin(a)*.22,0,Math.cos(a)*.22,.064,.032,.19,0,a);
+        rotor.shape(ball(),ink,Math.sin(a)*.22,.025,Math.cos(a)*.22,.064,.032,.19,0,a);
       }
       rotor.finish();spinners.push(rotor.root);
+      k.shape(curve([[s*.09,.57,.15],[s*.26,.51,.22],[s*.49,.38,.29]],.032),trim,0,0,0);
+      for(let j=0;j<3;j++)k.box(.05,.035,.16,ink,s*(.17+.08*j),.603-.029*j,-.07,0,0,-s*.36);
       k.shape(curve([[s*.37,-.28,0],[s*.56,-.58,0],[s*.61,-.64,.28]],.054),ink,0,0,0);
       for(let j=0;j<3;j++)k.box(.054,.14,.038,ivory,s*(.36+j*.075),-.03,.64-j*.035,0,s*.45,-s*.26);
     }
@@ -62,8 +74,10 @@ function buildOpponent(root:THREE.Group,kind:Patrol['site']['kind'],wing=false){
     k.shape(ball(),'#702c5f',0,1.67,0,.58,.53,.62);
     for(let i=0;i<10;i++){
       const a=i*Math.PI/5,x=Math.sin(a),y=Math.cos(a);
-      k.shape(ball(),i%2?'#ed495d':'#ff9353',x*.61,1.67+y*.61,.18,.26,.51,.19,.22,0,-a);
-      k.shape(ball(),gold,x*.84,1.67+y*.84,.41,.059,.088,.046,0,0,-a);
+      const petals=joints[Number(x>0)];
+      petals.root.position.y=1.67;
+      petals.shape(ball(),i%2?'#ed495d':'#ff9353',x*.61,y*.61,.18,.26,.51,.19,.22,0,-a);
+      petals.shape(ball(),gold,x*.84,y*.84,.41,.059,.088,.046,0,0,-a);
       k.shape(new THREE.ConeGeometry(.074,.22,6),ivory,x*.32,1.67+y*.32,.56,1,1,1,0,0,Math.PI-a);
     }
   }else{
@@ -73,8 +87,9 @@ function buildOpponent(root:THREE.Group,kind:Patrol['site']['kind'],wing=false){
       k.shape(ball(),'#5e57bd',s*.4,.92,-.17,.5,.57,.96,.15,0,s*.16);
       for(let j=0;j<3;j++){
         const z=.63-j*.61;
-        k.shape(curve([[s*.47,.55,z],[s*1.02,.79,z],[s*1.29,.13,z+.14]],.084),ink,0,0,0);
-        k.shape(ball(),gold,s*1.02,.79,z,.125,.125,.125);
+        const leg=joints[(j+Number(s>0))%2];
+        leg.shape(curve([[s*.47,.55,z],[s*1.02,.79,z],[s*1.29,.13,z+.14]],.084),ink,0,0,0);
+        leg.shape(ball(),gold,s*1.02,.79,z,.125,.125,.125);
         k.shape(new THREE.OctahedronGeometry(.34),j%2?'#98f9fc':'#36c8de',s*.63,1.34,z-.29,.66,1.35,.62,.18,0,-s*.48);
       }
       k.shape(curve([[s*.35,.53,1],[s*.61,.58,1.32],[s*.36,.69,1.55]],.091),ivory,0,0,0);
@@ -83,7 +98,8 @@ function buildOpponent(root:THREE.Group,kind:Patrol['site']['kind'],wing=false){
     k.shape(new THREE.OctahedronGeometry(.42),'#45dde9',0,1.44,-.26,.6,1.5,.66,.3);
   }
   k.finish();
-  return {body,spinners};
+  for(const joint of joints)joint.finish();
+  return {body,spinners,joints:joints.map(kit=>kit.root)};
 }
 
 function fx<G extends THREE.BufferGeometry>(root:THREE.Object3D,g:G,color:string,opacity=1){
@@ -216,12 +232,14 @@ function buildDock(root:THREE.Group){
   for(const z of [minZ,maxZ])for(let x=minX;x<=maxX;x+=.51)
     border.box(.3,.03,.055,ivory,x,.125,z);
   border.finish();
+  const drawTrail=buildSlipstream(root);
   const streak=ring(root,.78,mint,.12);
   return (b:GardenDuel,player:Point,reduced:boolean)=>{
     drawScreens(b,reduced);
     beacon.visible=b.atDock;
     beacon.scale.setScalar(reduced?1:1+.08*Math.sin(b.time*4));
     arrows.root.visible=b.atDock&&distance(player,dock)>1.55;
+    drawTrail(b,player,reduced);
     streak.visible=!reduced&&b.dashTime>0;
     streak.position.set(player.x,.26,player.z);
     streak.scale.setScalar(1.3-b.dashTime*3);
@@ -233,13 +251,15 @@ function buildAttacker(parent:THREE.Group,b:Patrol|GardenDuel,id:'A'|'B'){
   const root=new THREE.Group(),actor=new THREE.Group();
   parent.add(root);root.add(actor);
   const kind=b.site.kind;
-  const {body,spinners}=buildOpponent(actor,kind,id==='B');
+  const {body,spinners,joints}=buildOpponent(actor,kind,id==='B');
   const core=fx(body,new THREE.IcosahedronGeometry(.19,1),gold);
   if(kind==='drone')core.position.set(0,.04,.69);
   else if(kind==='vine')core.position.set(0,1.67,.59);
   else core.position.set(0,.67,1.22);
-  const charging=duel?fx(body,new THREE.TorusGeometry(.38,.028,6,32),ivory):null;
-  if(charging)charging.position.set(0,.04,.82);
+  const drawIris=buildIris(body,core);
+  const drawSparks=buildSparks(root);
+  const coreHeight=kind==='drone'?1.97:core.position.y;
+  root.name='opponent-'+id;
   const radius=b.site.radius;
   const base=ring(actor,1.04,gold);
   const shadow=fx(actor,new THREE.CircleGeometry(.92,24),ink,.23);
@@ -262,37 +282,72 @@ function buildAttacker(parent:THREE.Group,b:Patrol|GardenDuel,id:'A'|'B'){
   const burst=fx(root,new THREE.TorusGeometry(.44,.064,6,24),mint);
   const tail=fx(root,new THREE.IcosahedronGeometry(.17,1),ivory,.8);
   const trail=fx(root,new THREE.IcosahedronGeometry(.12,1),gold,.65);
-  return (player:Point,reduced:boolean)=>{
+  return (player:Point,reduced:boolean,outro:number)=>{
     const secondary=duel?.paired&&id==='B';
-    root.visible=!duel||id===duel.lead||!!secondary;
+    const impact=duel?.lastImpact;
+    const last=impact?.id===id?impact:null;
+    // A patrol can also return because the player simply stepped away.
+    const arrival='lastPulseAt' in b&&b.lastPulseAt!==null?b.lastPulseAt+.46:Infinity;
+    const age=last?b.time-last.time:b.phase==='won'&&b.pulse===0?outro:b.time-arrival;
+    const retired=last?.retired&&age<.8&&!reduced;
+    root.visible=!duel||id===duel.lead||!!secondary||!!retired;
     if(!root.visible)return;
-    const p=secondary?duel.wing:b.enemy,o=secondary?duel.wingOrigin:b.origin;
+    const p=retired?last:secondary?duel.wing:b.enemy,o=secondary?duel.wingOrigin:b.origin;
     const projectile=secondary?duel.wingOrb:b.orb;
     const a=b.aim,t=b.time,phase=b.phase,f=b.fraction;
     const attacking=phase==='warn'||phase==='strike';
-    const color=phase==='exposed'||phase==='repair'||(!duel&&b.pulse>0)?mint:attacking?'#ff4124':gold;
-    actor.position.set(p.x,0,p.z);
+    const open=phase==='exposed'||phase==='repair';
+    const down=retired||phase==='won'&&b.pulse===0;
+    const fall=down?ease(age/.62):0;
+    const launch=phase==='strike'?b.elapsed-(secondary?wingDelay:0):Infinity;
+    const wind=phase==='warn'?ease(f):1-ease(launch/.13);
+    const release=launch<0?0:kick(launch,.09,.45);
+    const recoil=age<0?0:kick(age,.09,.41);
+    const docking=!!duel&&(phase==='return'||phase==='repair');
+    const landing=docking?(phase==='repair'?1:ease(f)):fall;
+    actor.position.set(p.x+(retired?Math.sign(p.x)*fall*.82:0),0,p.z);
     actor.rotation.y=attacking?Math.atan2(a.x-o.x,a.z-o.z):Math.atan2(player.x-p.x,player.z-p.z);
-    body.position.y=kind==='drone'?1.97+(reduced?0:.105*Math.sin(3*t)):0;
-    if(duel&&charging){
-      charging.visible=phase==='warn'||phase==='exposed';
-      charging.scale.setScalar(phase==='warn'&&!reduced?1.7-f:.99);
-      charging.material.color.set(phase==='warn'?coral:mint);
-      if(phase==='return')body.position.y=1.97-f*1.05;
-      if(phase==='repair')body.position.y=.92;
-      if(!reduced&&duel.pulseResult==='hit'&&duel.lastShot===id&&duel.pulseFlash>.12)body.scale.setScalar(.92);
-      else body.scale.setScalar(1);
-      base.visible=phase!=='repair';
+    shadow.scale.setScalar(retired?1-fall:1);
+    body.position.y=kind==='drone'?1.97-1.05*landing:0;
+    body.rotation.set(0,0,0);
+    body.scale.setScalar(retired?1-ease((age-.39)/.4):1);
+    // Motor pods bank in opposite directions, petals close around the seed,
+    // and the beetle walks in alternating tripods before bracing for a charge.
+    if(!reduced){
+      if(kind==='drone'){
+        const bank=phase==='chase'?(id==='A'?1:-1)*kick(b.elapsed,.27,1.1):0;
+        body.position.y+=(1-landing)*(.095*Math.sin(t*3)+.18*wind-.12*release);
+        body.rotation.x=.24*wind-.35*release-.38*recoil+.13*landing;
+        body.rotation.z=.22*bank+(id==='A'?.31:-.31)*recoil+.24*fall;
+      }else if(kind==='vine'){
+        body.rotation.x=-.25*wind+.34*release-.23*recoil+.74*fall;
+        body.rotation.z=.045*Math.sin(t*3)+.19*recoil;
+      }else{
+        body.rotation.x=.09*wind-.1*release-.2*recoil;
+        body.rotation.z=.17*recoil+.43*fall;
+      }
     }
-    body.rotation.x=reduced?0:b.pulse>0?-.16:phase==='warn'?.1*f:kind==='vine'?.045*Math.sin(3*t):0;
-    for(const spinner of spinners)spinner.rotation.y=reduced?0:t*12;
-    base.material.color.set(color);core.material.color.set(color);
-    if(duel){
-      const locked=duel.selected===id;
-      base.material.color.set(phase==='exposed'?mint:locked?ivory:'#a39bff');
-      base.material.opacity=locked?.9:.42;
+    for(let i=0;i<2;i++){
+      const joint=joints[i],sign=i===0?-1:1;
+      if(kind==='drone'){
+        joint.rotation.z=reduced?0:sign*(.52*wind-.24*release+.46*recoil+.7*fall);
+        spinners[i].rotation.y=reduced?0:sign*(t*13+wind*3);
+      }else if(kind==='vine'){
+        joint.rotation.y=reduced?0:-sign*(.95*wind-.31*release+.54*recoil+1.27*fall);
+      }else{
+        const step=reduced||phase==='warn'||down?0:Math.sin(t*12)*sign;
+        joint.rotation.y=.14*step;
+        joint.position.y=Math.max(0,step)*.14;
+      }
     }
-    core.scale.setScalar(phase==='exposed'?1.53:1);
+    drawIris(phase==='warn'||launch<0,phase==='exposed',launch<0?1:f,reduced);
+    const color=down?ink:open||docking?mint:attacking?'#ff4124':gold;
+    base.visible=!down&&phase!=='repair';
+    base.material.color.set(duel&&!open?(duel.selected===id?ivory:'#a39bff'):color);
+    base.material.opacity=duel?(duel.selected===id?.9:.42):1;
+    core.material.color.set(recoil>.2?ivory:color);
+    core.scale.setScalar(down?.48:open?1.53:1+.42*wind);
+    drawSparks(last??p,coreHeight,age,reduced);
     const covered=duel&&(secondary?duel.wingScreen:duel.aimedScreen)>=0;
     lane.visible=attacking&&(!duel||!projectile.result)&&kind!=='vine';
     corridor.visible=lane.visible&&!covered&&kind==='drone';
@@ -317,8 +372,8 @@ function buildAttacker(parent:THREE.Group,b:Patrol|GardenDuel,id:'A'|'B'){
       trail.position.set(o.x,1.85,o.z).lerp(orb.position,.76);
       orb.rotation.y=reduced?0:t*6;
     }
-    const impact=phase==='exposed'||(!!duel&&phase==='chase'&&!!b.defence&&b.defence!=='dodge');
-    flash.visible=impact&&!!(projectile.result||!duel)&&b.elapsed<.52;
+    const landed=phase==='exposed'||(!!duel&&phase==='chase'&&!!b.defence&&b.defence!=='dodge');
+    flash.visible=landed&&!retired&&!!(projectile.result||!duel)&&b.elapsed<.52;
     burst.visible=flash.visible&&kind!=='beetle';
     if(flash.visible){
       const point=kind==='beetle'?a:projectile.position;
@@ -350,12 +405,18 @@ export function patrolView(scene:THREE.Scene,b:Patrol|GardenDuel){
   const countdown=ring(target,radius,ivory,.05);
   const guard=fx(root,new THREE.IcosahedronGeometry(1.15,1),'#32eeff',.22);
   const guardRing=ring(guard,1.12,mint);
+  const lattice=fx(guard,new THREE.IcosahedronGeometry(1.16,1),'#aeffff',.42);
+  lattice.material.wireframe=true;
+  const reaction=buildSparks(root);
   const wave=fx(root,new THREE.TorusGeometry(.55,.09,8,32),mint);
+  const waveCore=fx(wave,new THREE.IcosahedronGeometry(.22,1),'#e6ffed');
+  const echo=fx(wave,new THREE.TorusGeometry(.39,.035,6,24),'#c6fff9',.75);
+  echo.position.z=-.38;
   const spark=fx(root,new THREE.TorusGeometry(.38,.064,6,24),gold);
   root.traverse(n=>n.raycast=()=>{});
   return {
     dispose(){scene.remove(root);disposeRegion(root);},
-    draw(player:Point,reduced:boolean){
+    draw(player:Point,reduced:boolean,outro=0){
       const p=b.enemy,a=b.aim,t=b.time,phase=b.phase,f=b.fraction;
       if(duel&&drawDock)drawDock(duel,player,reduced);
       if(companion){
@@ -363,8 +424,8 @@ export function patrolView(scene:THREE.Scene,b:Patrol|GardenDuel){
         companion.body.rotation.set(-.24,reduced?0:Math.sin(t*1.5)*.34,0);
         companion.eye.material.opacity=b.bonuses.gear==='aurora'&&!b.autoGuard ? .35 : 1;
       }
-      drawLead(player,reduced);
-      drawWing?.(player,reduced);
+      drawLead(player,reduced,outro);
+      drawWing?.(player,reduced,outro);
       const attacking=phase==='warn'||phase==='strike';
       const covered=duel?.protectedAim;
       target.visible=attacking&&!covered;target.position.set(a.x,.175,a.z);
@@ -373,11 +434,21 @@ export function patrolView(scene:THREE.Scene,b:Patrol|GardenDuel){
       }
       edge.material.color.set(b.shield?mint:coral);
       countdown.visible=phase==='warn';countdown.scale.setScalar(1-f*.94);
-      guard.visible=b.shield;guard.position.set(player.x,1.06,player.z);
+      const blocked=b.defence==='shield'||b.defence==='aurora';
+      const recent=(duel?phase==='chase':phase==='exposed')&&!!b.defence&&b.elapsed<.4;
+      const absorb=blocked&&recent;
+      guard.visible=b.shield||absorb;guard.position.set(player.x,1.06,player.z);
+      guard.scale.setScalar(absorb&&!reduced?1+.22*kick(b.elapsed,.1,.4):1);
+      lattice.rotation.y=reduced?0:t;
+      guard.material.opacity=absorb?.4:.19;
+      const hurt=b.defence==='hit'&&recent;
+      reaction(player,1.05,absorb||hurt?b.elapsed:Infinity,reduced,hurt);
       guardRing.position.y=reduced?0:.38*Math.sin(t*4);
       wave.visible=b.pulse>0;
       if(wave.visible){
         const progress=1-b.pulse/.46;
+        waveCore.rotation.y=reduced?0:progress*8;
+        echo.visible=!reduced;
         const pos=duel?.wave;
         wave.position.set(pos?.x??b.shot.x+(p.x-b.shot.x)*progress,1+progress*(duel ? .98 : .45),pos?.z??b.shot.z+(p.z-b.shot.z)*progress);
         wave.lookAt(duel?.pulseTarget.x??p.x,duel?1.98:1.45,duel?.pulseTarget.z??p.z);
@@ -390,6 +461,7 @@ export function patrolView(scene:THREE.Scene,b:Patrol|GardenDuel){
         spark.material.opacity=duel.pulseFlash/.24;
         spark.material.color.set(duel.pulseResult==='blocked'?gold:mint);
       }
+      return playerPose(b,outro);
     }
   };
 }

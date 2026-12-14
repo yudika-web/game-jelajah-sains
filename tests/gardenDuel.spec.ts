@@ -77,3 +77,35 @@ test('A01 supports two thumbs, pause, defeat, retry and exit to exploration',asy
   await expect(page.locator('#phone-missions')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('reduced motion keeps warning, guard, recovery and exit playable',async({page})=>{
+  test.setTimeout(120000);
+  const errors:string[]=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  await expect(page.locator('#world')).toHaveAttribute('data-ready','true',{timeout:30000});
+  await page.locator('#input-mode').selectOption('laptop');
+  await page.locator('#welcome-missions').click();
+  await page.locator('#chapter-next').click();
+  const hud=page.locator('#duel');
+  await expect(hud).toHaveClass(/duel-still/);
+  await page.keyboard.down('w');
+  await expect(page.locator('#duel-dock')).toBeEnabled();
+  await page.keyboard.up('w');
+  await page.keyboard.press('f');
+  await expect(hud).toHaveAttribute('data-phase','warn');
+  await page.keyboard.press('q');
+  await expect(page.locator('#duel-hint')).toContainText('Perisai aktif');
+  await expect(hud).toHaveAttribute('data-phase','chase');
+  await expect(hud).toHaveAttribute('data-hp','3');
+  await expect(hud).toHaveAttribute('data-phase','warn');
+  await page.keyboard.press('Space');
+  await expect(hud).toHaveAttribute('data-phase','exposed');
+  await page.keyboard.press('f');
+  await expect(hud).toHaveAttribute('data-state',/^exposed-3-2-/);
+  await page.keyboard.press('Escape');
+  await page.locator('#duel-exit').click();
+  await expect(hud).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

@@ -61,6 +61,7 @@ export class Patrol {
   time=0;
   shield=false;
   pulse=0;
+  lastPulseAt:number|null=null;
   inRange=false;
   private contact=false;
   constructor(public readonly region:PatrolRegion,private area:NavigationArea,private relaxed=false,
@@ -96,6 +97,7 @@ export class Patrol {
   counter(){
     if(!this.canPulse)return false;
     copy(this.shot,this.lastPlayer!);
+    this.lastPulseAt=this.time;
     this.pulse=.46;
     if(this.doublePulse){this.cores-=2;this.echoed=true;}
     else this.cores--;

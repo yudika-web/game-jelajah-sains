@@ -17,6 +17,7 @@ interface Context {
   cue:(low:boolean)=>void;
 }
 function prompt(b:GardenDuel,near:boolean,mobile:boolean){
+  if(b.phase==='lost')return 'Energi habis';
   if(b.phase==='dock')return near?'Aktifkan dok pengisian':mobile?'Gerakkan joystick ke dok bercahaya':'WASD atau panah ke dok bercahaya';
   if(b.phase==='repair')return near?'Selaraskan sensor drone':'Kembali ke dok bercahaya';
   if(b.phase==='return')return 'Drone kembali ke dok';
@@ -52,6 +53,7 @@ export function createGardenDuel(c:Context){
     const checkpoint=c.checkpoint(),area={...w.navigation,bounds:gardenCourt};
     const b=new GardenDuel(area,bonuses,checkpoint,relaxed);
     const view=patrolView(w.scene,b);
+    let outro=0;
     const framing=new DuelCamera(w.camera);
     framing.focused=focused;
     const yaw=w.yaw;
@@ -102,7 +104,7 @@ export function createGardenDuel(c:Context){
     function stop(){
       observer.disconnect();tapTarget=undefined;
       c.clear();w.onPatrolFrame=null;w.setGardenCombat(null);w.yaw=yaw;
-      w.playerAnimator.patrolAction=null;view.dispose();hud.remove();handle=undefined;
+      w.playerAnimator.combatPose=null;view.dispose();hud.remove();handle=undefined;
       document.body.classList.remove('duelling');
     }
     function finish(){
@@ -187,8 +189,7 @@ export function createGardenDuel(c:Context){
       cooldown(dash,b.dashCooldown,dashDelay);cooldown(guard,b.guardCooldown,guardDelay);cooldown(fire,b.pulseCooldown,pulseDelay);
       const scale='scaleX('+(b.duration?1-b.fraction:0)+')';
       if(clock.style.transform!==scale)clock.style.transform=scale;
-      w.playerAnimator.patrolAction=b.dashTime>0?'dash':b.shield?'guard':b.pulse>0?'pulse':null;
-      view.draw(w.position,w.reducedMotion);
+      w.playerAnimator.combatPose=view.draw(w.position,w.reducedMotion,outro);
     }
     handle=key=>{
       if(w.paused||b.done)return;
@@ -215,7 +216,13 @@ export function createGardenDuel(c:Context){
     w.onPatrolFrame=dt=>{
       const phase=b.phase,cores=b.cores;
       b.step(dt,w.position);
-      if(b.done){finish();return;}
+      if(b.done){
+        if(b.phase==='lost'&&!w.reducedMotion&&outro<.74){
+          if(outro===0){c.clear();button('duel-pause').disabled=true;}
+          outro+=dt;draw();return;
+        }
+        finish();return;
+      }
       if(cores===3&&b.cores===2)void c.save(2);
       if(phase!==b.phase)c.cue(b.phase==='warn'||b.defence==='hit');
       w.facePoint(b.target);draw();

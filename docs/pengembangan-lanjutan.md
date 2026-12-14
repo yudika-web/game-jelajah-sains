@@ -90,11 +90,16 @@ Dalam duel A01, drone B bergabung setelah inti pertama padam. Pilih A atau B den
 
 Kamera secara otomatis mencakup pemain dan kedua drone. Buka Jeda dan pilih **Dekatkan kamera ke target pilihan** untuk memusatkan pandangan. Ketuk penanda di tepi layar untuk beralih ke drone di luar pandangan. Patroli Atlas masih menampilkan satu musuh per wilayah.
 
+## Tahap 39 · Gerakan dan efek pertempuran
+
+Di A01, amati sudut motor drone dan cincin di sekitar intinya. Saat motor terangkat dan cincin merah menyempit, bersiaplah menghindar. Setelah serangan gagal, inti terbuka dan cincin berubah hijau. Drone yang terkena Pulsa tersentak. Saat salah satu dari dua drone dinetralkan, ia turun dan menghilang. Drone terakhir mendarat di dok.
+
+Dalam patroli Atlas, amati perubahan langkah Kumbang Kristal dan gerak kelopak Sulur Spora sebelum menyerang. Untuk mengurangi gerakan, buka **Pengaturan → Kurangi gerakan kamera & animasi**. Petunjuk warna, jalur serangan, dan kontrol tetap tersedia.
+
 ## Rencana tahap berikutnya
 
 | Tahap | Fokus | Cara mengujinya |
 | --- | --- | --- |
-| 39 | Animasi dan tampilan | Uji apakah sikap siap menyerang, terkena, pulih dan kalah dapat dibedakan tanpa teks. |
 | 40 | Ekspedisi di dunia 3D | Sambungkan lebih banyak misi ke lokasi fisik, pertahankan titik simpan dan akses Mode Kelas. |
 | 41 | Bos bertahap | Sediakan pola yang berbeda, jeda pemulihan dan titik ulang per fase. |
 | 42 | Kemampuan dan perlengkapan | Uji pilihan gaya bermain serta hadiah tanpa duplikasi saat misi diulang. |
