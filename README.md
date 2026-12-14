@@ -1,6 +1,8 @@
 # Jelajah Sains
 
-**Tahap 38 · Serangan silang dan kamera dinamis** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=38) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-38/unduhan/Jelajah-Sains-Tahap-38-Windows.zip) · [Panduan dan hasil uji](docs/tahap-38.md)
+**Tahap 39 · Animasi pertarungan di kebun dan Atlas** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=39) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-39/unduhan/Jelajah-Sains-Tahap-39-Windows.zip) · [Panduan dan hasil uji](docs/tahap-39.md)
+
+[Lihat klip duel A01 (MP4)](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-39/docs/evidence/tahap-39/duel.mp4) · Perhatikan motor dan cincin inti drone sebelum menghindar. Reaksi benturan, animasi pulih, dan gerakan musuh juga tersedia di patroli Atlas.
 
 Buka **Pusat Misi → A01 · Penjaga Kebun Siaga** atau **Tinjau A01**. Dekati dan aktifkan dok. Hindari bola energi lalu tembak inti hijau dengan Pulsa. Setelah inti pertama padam, drone kedua datang. Ketuk drone, penanda A/B atau tombol **Target** untuk beralih. Di laptop, gunakan **T** untuk mengganti target, **Spasi** untuk menghindar, **F** untuk Pulsa atau dok, dan **Q** untuk Perisai. Di **Jeda** tersedia kamera dekat dan waktu reaksi lebih panjang.
 
