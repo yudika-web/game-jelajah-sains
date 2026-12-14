@@ -1,6 +1,8 @@
 # Jelajah Sains
 
-**Tahap 39 · Animasi pertarungan di kebun dan Atlas** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=39) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-39/unduhan/Jelajah-Sains-Tahap-39-Windows.zip) · [Panduan dan hasil uji](docs/tahap-39.md)
+**Tahap 40 · Ekspedisi di Rimba 3D** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=40) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-40/unduhan/Jelajah-Sains-Tahap-40-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-40.md)
+
+Di **Pusat Misi → A02**, dekati tiga relai dan pulihkan sinyal suar. Di **A03 → Ikuti cerita**, pilih jalur tanah atau kanopi, hindari serangan drone dan gunakan kipas untuk membuka jalan bagi penjaga. Tekan **Lacak** (R) untuk mengikuti jalur atau bergerak sendiri dengan joystick dan WASD. **Info** menjeda permainan. Jika sudah tamat, buka **Lihat hasil · cerita → Ulangi cerita 3D**.
 
 [Lihat klip duel A01 (MP4)](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-39/docs/evidence/tahap-39/duel.mp4) · Perhatikan motor dan cincin inti drone sebelum menghindar. Reaksi benturan, animasi pulih, dan gerakan musuh juga tersedia di patroli Atlas.
 
