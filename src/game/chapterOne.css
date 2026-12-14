@@ -15,7 +15,7 @@ body.on-trail .topbar,body.on-trail .hud > :not(#trail,#joystick,#zoom-controls)
 #trail #trail-info{background:#244c50;color:#ffe8ad;border-color:var(--rim);box-shadow:none;min-width:58px}
 #trail-note{top:calc(72px + env(safe-area-inset-top));font-weight:650;font-size:14px;line-height:1.25;text-align:center;padding:8px 12px;color:#ffe8ad}
 .trail-actions{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));right:max(14px,env(safe-area-inset-right));display:flex;flex-wrap:wrap;justify-content:end;align-items:end;gap:9px;max-width:min(55vw,360px)}
-#trail #trail-track,#trail #trail-guard{background:#ffdd8c}
+#trail #trail-track,#trail #trail-guard:enabled{background:#ffdd8c}
 #trail #trail-track{display:flex;align-items:center;gap:8px}
 #trail-arrow{font-size:23px;line-height:1}
 #trail-choices{display:grid;gap:9px;width:100%}
