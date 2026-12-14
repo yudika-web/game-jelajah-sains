@@ -3,9 +3,14 @@ import type {World} from '../engine/world';
 import {canopyBossView} from '../engine/canopyBossView';
 import {bossSteps,CanopyBoss,court,guardian,startPoint,type Encounter} from './canopyBoss';
 import {nextCanopy,stepNames,type StoryMode,type CanopyRun} from './canopyMission';
+import {editBossKit} from './bossKitUI';
+import {modules,skills,techniques,type Kit,type Profile} from './explorerKit';
+import {icon} from './kitIcon';
 import './canopyBoss.css';
 
 interface Context{
+  profile():Profile;
+  saveKit(kit:Kit):Promise<boolean>;
   open(title:string,html:string,kicker:string):void;
   close():void;
   clear():void;
@@ -29,8 +34,13 @@ function hint(b:CanopyBoss,w:World){
       if(b.safe(w.position))return 'Aman · Pertahankan posisi';
       return b.pattern==='roots'?'Masuk lingkaran kipas '+side:b.pattern==='pods'?'Kapsul! Maju atau mundur':'Sapuan! Bergerak ke '+side;
     case 'opening':
+      if(b.elapsed<.95){
+        if(b.justHealed)return 'Pulih · +1 hati';
+        if(b.result==='aurora')return 'Aurora menahan serangan!';
+        if(b.result==='gust')return 'Pusaran · Serangan terhenti!';
+      }
       return b.step==='fans'?b.safe(w.position)?'Sulur terbuka · Aktifkan kipas!':'Dekati kipas '+side+'!':'Inti terbuka · Pulsa sekarang!';
-    case 'hit':return b.step==='fans'?'Sulur terlepas!':'Pulsa mengenai inti!';
+    case 'hit':return b.echoed?'Resonansi · Perisai terisi!':b.step==='fans'?'Sulur terlepas!':'Pulsa mengenai inti!';
     case 'recover':return b.result==='hurt'?'Terkena · Hindari agar inti terbuka':'Penjaga memulihkan tenaga';
     case 'won':return 'Fase selesai';
     case 'lost':return 'Energi habis · Coba lagi dari fase ini';
@@ -44,7 +54,8 @@ export function createCanopyBoss(c:Context){
     const previous={yaw:w.yaw,bucket:w.playerRig.tools.bucket.visible};
     w.playerRig.tools.bucket.visible=false;
     const view=canopyBossView(w.scene);
-    let fight=new CanopyBoss(encounter.step,w.reducedMotion);
+    let loadout=c.profile().loadout;
+    let fight=new CanopyBoss(encounter.step,w.reducedMotion,loadout);
     let pending=false,closed=false,failed=false;
     const hud=document.createElement('section');hud.id='guardian';
     hud.innerHTML=`<header>
@@ -53,7 +64,8 @@ export function createCanopyBoss(c:Context){
       <strong id="boss-hint" role="status"></strong><div id="boss-timer"></div>
     </header>
     <div class="boss-buttons">
-      <button id="boss-guard">Perisai</button><button id="boss-act"></button>
+      <button id="boss-kit-open">Bekal</button>
+      <button id="boss-tech"></button><button id="boss-guard">Perisai</button><button id="boss-act"></button>
       <button id="boss-start"></button><button id="boss-back">Kembali ke pilihan mode</button>
     </div>`;
     document.body.classList.add('boss-fight');
@@ -61,6 +73,14 @@ export function createCanopyBoss(c:Context){
     const el=(id:string)=>hud.querySelector<HTMLElement>('#boss-'+id)!;
     const button=(id:string)=>hud.querySelector<HTMLButtonElement>('#boss-'+id)!;
     const begin=button('start'),back=button('back'),act=button('act'),guard=button('guard'),pauseButton=button('pause');
+    const supplies=button('kit-open'),tech=button('tech');
+    function showTechnique(){
+      const id=loadout.technique;
+      tech.innerHTML=icon(id)+'<span>'+techniques[id].name+'</span>';
+      tech.title=techniques[id].effect+' (T)';
+      hud.dataset.technique=id;hud.dataset.module=loadout.gear??'';hud.dataset.skill=loadout.skill??'';
+    }
+    showTechnique();
     const title=el('title'),hp=el('health'),text=el('hint'),meter=el('meter'),timer=el('timer');
     const write=(node:HTMLElement,s:string)=>{if(node.textContent!==s)node.textContent=s;};
     function spawn(){
@@ -90,7 +110,10 @@ export function createCanopyBoss(c:Context){
     }
     function pause(){
       if(w.paused||closed||pending)return;
+      const {technique,gear,skill}=loadout;
       c.open('Penjaga Kanopi',`<p>${help[fight.step]}</p>
+        <p><b>${techniques[technique].name} (T)</b> · ${techniques[technique].rate}. ${techniques[technique].effect}</p>
+        <p>${[gear&&modules[gear].name,skill&&skills[skill].name].filter(Boolean).join(' · ')}</p>
         <p>Gerakkan joystick, ketuk lantai, atau pakai WASD. Tekan F untuk membalas. Perisai (Q) menahan satu serangan dan perlu satu putaran untuk terisi lagi.</p>
         <p>${encounter.mode==='practice'?'Latihan tidak mengubah progres atau XP.':encounter.replay?'Tinjauan mempertahankan catatan pertama.':'Progres disimpan setiap akhir fase.'}</p>
         <label><input type="checkbox" id="boss-slow" ${fight.slow?'checked':''}> Perpanjang waktu reaksi</label>
@@ -109,7 +132,7 @@ export function createCanopyBoss(c:Context){
     function visibility(){if(document.hidden)pause();}
     window.addEventListener('blur',pause);document.addEventListener('visibilitychange',visibility);
     function restart(){
-      fight=new CanopyBoss(encounter.step,fight.slow);failed=false;spawn();render(0);
+      fight=new CanopyBoss(encounter.step,fight.slow,loadout);failed=false;spawn();render(0);
     }
     async function won(){
       if(encounter.mode==='practice'||pending||closed)return;
@@ -127,6 +150,13 @@ export function createCanopyBoss(c:Context){
     handle=key=>{
       if(closed||pending||w.paused)return;
       if(key==='p'||key==='escape'){pause();return;}
+      if(key==='t'){
+        if(fight.useTechnique(w.position,w.move)){
+          if(loadout.technique==='dash'&&w.path.length)w.stop();
+          c.cue(false);
+        }
+        return;
+      }
       if(key==='q'||key==='g'){if(fight.protect())c.cue(false);return;}
       if(!['e','f','space'].includes(key))return;
       if(fight.phase==='lost'||fight.phase==='won'){
@@ -142,10 +172,26 @@ export function createCanopyBoss(c:Context){
         w.goTo({x:Math.min(court.maxX,Math.max(court.minX,point.x)),z:Math.min(court.maxZ,Math.max(court.minZ,point.z))});
       }
     };
+    supplies.onclick=()=>{
+      if(fight.phase!=='ready'||pending||w.paused||closed)return;
+      const trial=encounter.mode==='practice';
+      c.open('Bekal pertarungan','<section id="boss-kit"></section>',trial?'A03 · LATIHAN':'A03 · PENJAGA KANOPI');
+      const root=document.getElementById('boss-kit')!;
+      editBossKit(root,c.profile(),loadout,trial,async(draft,kit)=>{
+        if(closed||pending||fight.phase!=='ready')return false;
+        pending=true;
+        const ok=trial||!!kit&&await c.saveKit(kit);
+        pending=false;
+        if(!ok||closed)return false;
+        loadout=draft;showTechnique();
+        if(root.isConnected)c.close();
+        restart();return true;
+      });
+    };
     begin.onclick=()=>handle?.('f');
     pauseButton.onclick=pause;
     back.onclick=()=>{stop();c.lobby();};
-    for(const [node,key] of [[act,'f'],[guard,'q']] as const){
+    for(const [node,key] of [[act,'f'],[guard,'q'],[tech,'t']] as const){
       node.onpointerdown=e=>{if(!e.button&&!node.disabled){e.preventDefault();handle?.(key);}};
       node.onclick=e=>{if(!e.detail)handle?.(key);};
     }
@@ -155,11 +201,15 @@ export function createCanopyBoss(c:Context){
       const fields={phase:b.phase,step:b.step,pattern:b.pattern,side:b.side<0?'left':'right',safe:String(b.safe(w.position)),hp:String(b.health),hits:String(b.counters)};
       for(const [k,v] of Object.entries(fields))if(hud.dataset[k]!==v)hud.dataset[k]=v;
       write(title,(encounter.mode==='practice'?'Latih ':'')+'Fase '+stage+' · '+['Sapuan','Sulur','Inti'][stage-1]);
-      write(hp,'♥'.repeat(b.health)+'♡'.repeat(3-b.health));
+      write(hp,'♥'.repeat(b.health)+'♡'.repeat(b.maxHealth-b.health));
       write(text,failed?'Gagal menyimpan. Coba lagi.':pending?'Menyimpan fase…':done&&encounter.mode==='practice'?'Pola berhasil dilatih':hint(b,w));
       for(let i=0;i<2;i++)meter.children[i].classList.toggle('spent',i<b.counters);
       timer.style.transform='scaleX('+(1-b.progress)+')';
-      guard.hidden=act.hidden=ready||done||lost;
+      supplies.hidden=!ready;supplies.disabled=pending;
+      guard.hidden=act.hidden=tech.hidden=ready||done||lost;
+      tech.disabled=!b.canUse;
+      tech.classList.toggle('focused',b.focusLeft>0);
+      if(hud.dataset.focus!==String(b.focusLeft>0))hud.dataset.focus=String(b.focusLeft>0);
       pauseButton.disabled=pending;
       guard.disabled=!b.canShield;act.disabled=!b.canCounter(w.position);
       write(act,b.step==='fans'?'Aktifkan kipas':'Pulsa');

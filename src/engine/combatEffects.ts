@@ -52,8 +52,8 @@ export function buildSlipstream(parent:THREE.Group){
     vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide
   }));
   ribbon.name='dash-wake';ribbon.visible=false;parent.add(ribbon);
-  return (duel:GardenDuel,player:Point,reduced:boolean)=>{
-    const age=dashDelay-duel.dashCooldown;
+  return (duel:GardenDuel|{dashAge:number;dashOrigin:Point},player:Point,reduced:boolean)=>{
+    const age='dashAge' in duel?duel.dashAge:dashDelay-duel.dashCooldown;
     const dx=player.x-duel.dashOrigin.x,dz=player.z-duel.dashOrigin.z;
     const length=Math.hypot(dx,dz);
     ribbon.visible=!reduced&&age<.38&&length>.08;

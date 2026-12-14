@@ -47,3 +47,5 @@
   #explorer-kit button {padding:7px 5px}
   .kit-equipped b {font-size:13px}
 }
+#explorer-kit .kit-tabs{grid-template-columns:1.15fr 1fr 1fr;gap:2px}
+@media(max-width:420px){#explorer-kit .kit-tabs button{font-size:12px;padding-inline:1px}}

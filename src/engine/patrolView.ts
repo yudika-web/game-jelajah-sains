@@ -111,7 +111,7 @@ function ring(root:THREE.Object3D,r:number,color:string,width=.075){
   circle.rotation.x=-Math.PI/2;return circle;
 }
 // A small floating companion identifies the equipped module without adding a HUD card.
-function buildCompanion(root:THREE.Group,gear:NonNullable<Patrol['bonuses']['gear']>){
+export function buildCompanion(root:THREE.Group,gear:NonNullable<Patrol['bonuses']['gear']>){
   const kit=new EnvironmentKit(root),body=kit.root;
   body.name='companion-'+gear;
   const tint={lens:'#60deff',bloom:'#93e980',crystal:'#b898ff',aurora:'#71ffdc'}[gear];

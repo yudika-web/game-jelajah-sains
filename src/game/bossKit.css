@@ -1,0 +1,32 @@
+#panel[open]:has(#boss-kit){display:flex;flex-direction:column;width:min(620px,calc(100vw - 20px));max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overscroll-behavior:contain}
+#panel-content:has(#boss-kit){display:flex;min-height:0;padding:10px clamp(10px,3vw,24px) 14px}
+#boss-kit{display:flex;flex-direction:column;min-width:0;flex:1;font-size:14px;color:#153e37}
+.supply-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#boss-kit .supply-slots button{display:flex;align-items:center;flex-direction:column;justify-content:center;gap:3px;background:#173f40;color:#f9f5dc;border-radius:14px;border:2px solid transparent;padding:7px 3px 9px;font-size:13px;line-height:1.2}
+#boss-kit .supply-slots button[aria-pressed=true]{border-color:#ffc363;box-shadow:inset 0 -3px #ffc363;background:#195b52}
+.supply-slots svg,.supply-slots i{width:37px;height:37px;display:grid;place-items:center}
+.supply-slots i{font:26px/1 system-ui;color:#b4d8be}
+.supply-slots small{font-size:11px;color:#a0e6d6}
+#boss-kit .supply-tip{margin:10px 2px;font-size:13px;line-height:1.32}
+.supply-list{display:grid;gap:7px;overflow-y:auto;overscroll-behavior:contain;min-height:72px}
+#boss-kit>*:not(.supply-list){flex-shrink:0}
+#boss-kit .supply-list button{display:grid;grid-template-columns:45px 1fr 23px;gap:9px;padding:10px 12px;align-items:center;border:1px solid #c9d9cd;border-radius:14px;background:#fffef8;color:#1c3f3a;text-align:left;font-weight:400;font-size:13px;line-height:1.3}
+.supply-list svg{width:100%;border-radius:12px;background:radial-gradient(#437e73,#102f38)}
+#boss-kit .supply-list button[aria-pressed=true]{background:#e0f4e7;border-color:#348570}
+#boss-kit .supply-list button:disabled{opacity:1;background:#e9ece2;color:#56645b}
+.supply-list strong,.supply-list small{display:block}
+.supply-list strong{font-size:15px;margin-bottom:2px}
+.supply-list small:not(:empty){font-size:12px;color:#40655a;margin-top:3px;font-weight:bold}
+.supply-list i{height:22px;width:22px;display:grid;place-items:center;border-radius:50%;border:1px solid #b7c7b7;font:700 14px system-ui}
+.supply-list [aria-pressed=true] i{background:#155746;color:white;border-color:transparent}
+#boss-kit #supply-apply{width:100%;margin:10px 0 0;min-height:46px}
+@media(max-width:430px){
+  #boss-kit .supply-list button{grid-template-columns:35px 1fr 22px;gap:7px;padding:8px}
+  #boss-kit .supply-slots button{font-size:12px}
+}
+@media(max-height:540px) and (min-width:560px){
+  #boss-kit .supply-tip{margin:4px 0}
+  #boss-kit #supply-apply{margin-top:6px}
+  #boss-kit .supply-slots button{display:grid;grid-template-columns:34px 1fr;text-align:left;gap:0 5px;padding:5px}
+  .supply-slots svg,.supply-slots i{grid-row:span 2}
+}

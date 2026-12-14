@@ -1,4 +1,5 @@
 import './chapterOne.css';
+import type {PatrolBonuses} from './explorerKit';
 import type {World} from '../engine/world';
 import {rimbaQuestView} from '../engine/rimbaQuestView';
 import {patrolView} from '../engine/patrolView';
@@ -8,6 +9,7 @@ import {nextCanopy,type CanopyRun,type Direction} from './canopyMission';
 import {approachSite,fieldStep,inReach,questArea,relays,rescueSites,siteIndex,spawnPoint,stageSites,WindTrial} from './rimbaQuest';
 
 interface Context {
+  bonuses():PatrolBonuses;
   open(title:string,html:string,kicker:string):void;
   close():void;
   clear():void;
@@ -90,7 +92,7 @@ export function createRimbaQuest(c:Context){
     }
     function drone(){
       const site=sites[0];
-      fight=new Patrol('town',w.navigation,w.reducedMotion,undefined,{x:site.x,z:site.z-4});
+      fight=new Patrol('town',w.navigation,w.reducedMotion,c.bonuses(),{x:site.x,z:site.z-4});
       fight.cores=1;
       opponent=patrolView(w.scene,fight);outro=0;w.yaw=0;w.pitch=.53;
       w.facePoint(fight.enemy);

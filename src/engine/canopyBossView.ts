@@ -1,8 +1,10 @@
 import * as T from 'three';
+import {buildCompanion} from './patrolView';
+import {buildSlipstream} from './combatEffects';
 import {EnvironmentKit} from './environmentKit';
 import {disposeRegion} from './disposeRegion';
 import {ease,kick,type CombatPose} from './combatMotion';
-import {court,guardian,pad,padRadius,podRadius,sweepEdge,type CanopyBoss} from '../game/canopyBoss';
+import {court,guardian,pad,padRadius,podRadius,type CanopyBoss} from '../game/canopyBoss';
 import type {Point} from './navigation';
 
 const ink='#112c38',pine='#12625d',jade='#25b48f',leaf='#77cb55',gold='#ffb739',bone='#ffe5a5';
@@ -154,14 +156,14 @@ export function canopyBossView(scene:T.Scene){
   const safeZone=ground(root,new T.PlaneGeometry(1,7.5),safe,.33);
   const pods=Array.from({length:3},()=>{
     const group=new T.Group();root.add(group);
-    ground(group,new T.CircleGeometry(podRadius,40),red,.52);
+    const disc=ground(group,new T.CircleGeometry(podRadius,40),red,.52);
     const rim=ground(group,new T.RingGeometry(podRadius-.09,podRadius,40),bone);
     rim.position.y=.16;
     const pod=new EnvironmentKit(group);
     oval(pod,gold,0,0,0,.39,.58,.39);
     for(const j of [-1,1])pod.cylinder(.39,.12,ink,0,j*.19,0);
     pod.finish();
-    return {group,rim,pod:pod.root};
+    return {group,rim,disc,pod:pod.root};
   });
   const vines=Array.from({length:10},(_,i)=>{
     const k=new EnvironmentKit(root);
@@ -176,11 +178,43 @@ export function canopyBossView(scene:T.Scene){
   const spark=effect(root,new T.IcosahedronGeometry(.29,1),safe);
   const pulse=effect(root,ring(.45,.087),safe);
   const wave=ground(root,new T.PlaneGeometry(1,.23),gold);
+  const trail=buildSlipstream(root);
+  const aura=ground(root,new T.RingGeometry(.89,1,48),ice,.82);
+  const swirl=[0,1,2].map(i=>{
+    const arc=effect(root,new T.TorusGeometry(1,.046,6,32,Math.PI*1.56),i===1?bone:safe,.82);
+    arc.rotation.x=Math.PI/2;return arc;
+  });
+  let companion:ReturnType<typeof buildCompanion>|undefined;
   let clock=0;
   return {
     dispose(){scene.remove(root);disposeRegion(root);},
     draw(b:CanopyBoss,p:Point,dt:number,still:boolean):CombatPose{
       clock+=dt;
+      const gear=b.loadout.gear;
+      if(companion&&companion.body.name!=='companion-'+gear){
+        companion.body.removeFromParent();disposeRegion(companion.body);companion=undefined;
+      }
+      if(gear&&!companion)companion=buildCompanion(root,gear);
+      if(companion){
+        companion.body.position.set(p.x+.81,1.97+(still?0:.08*Math.sin(clock*3)),p.z+.18);
+        companion.body.rotation.set(-.44,still?0:.29*Math.sin(clock*1.6),0);
+        companion.eye.material.opacity=gear==='aurora'&&!b.autoGuard?.32:1;
+      }
+      trail(b,p,still);
+      const restoring=b.phase==='opening'&&b.justHealed&&b.elapsed<1;
+      aura.visible=restoring||b.focusLeft>0;
+      aura.material.color.set(restoring?leaf:ice);
+      aura.position.set(p.x,.26,p.z);
+      aura.scale.setScalar(still?1:1+.11*Math.sin(8*clock));
+      swirl.forEach((arc,i)=>{
+        arc.visible=b.result==='gust'&&b.phase==='opening'&&b.elapsed<.92;
+        if(!arc.visible)return;
+        const lift=still?.3:b.elapsed;
+        arc.position.set(p.x,.45+i*.56+lift,p.z);
+        arc.rotation.z=i*2+lift*7;
+        arc.scale.setScalar(.88+i*.33+lift*1.36);
+        arc.material.opacity=still?.85:1-lift;
+      });
       const t=b.progress,attack=b.phase==='warning'||b.phase==='strike',strike=b.phase==='strike';
       const impact=b.phase==='hit',open=b.phase==='opening',dead=b.phase==='won';
       const recoil=impact&&!still?kick(t-.34,.15,.64):0;
@@ -198,29 +232,30 @@ export function canopyBossView(scene:T.Scene){
       }
       const mid=(court.minZ+court.maxZ)/2;
       zone.visible=swing||attack&&b.pattern==='roots';
-      zone.scale.x=swing?5.5+sweepEdge:11;
-      zone.position.set(guardian.x-(swing?b.side*(5.5-sweepEdge)/2:0),.105,mid);
+      zone.scale.x=swing?5.5+b.edge:11;
+      zone.position.set(guardian.x-(swing?b.side*(5.5-b.edge)/2:0),.105,mid);
       zone.material.opacity=strike?.72:.45+.19*t;
       stripes.forEach((line,i)=>{
         line.visible=swing;
-        line.position.set(zone.position.x+(i-4)*.74,.13,mid);
+        line.position.set(zone.position.x+(i-4)*zone.scale.x/9,.13,mid);
       });
       edge.visible=safeZone.visible=swing;
-      edge.position.set(guardian.x+b.side*sweepEdge,.14,mid);
-      safeZone.scale.x=5.5-sweepEdge;
-      safeZone.position.set(guardian.x+b.side*(5.5+sweepEdge)/2,.11,mid);
+      edge.position.set(guardian.x+b.side*b.edge,.14,mid);
+      safeZone.scale.x=5.5-b.edge;
+      safeZone.position.set(guardian.x+b.side*(5.5+b.edge)/2,.11,mid);
       wave.visible=strike&&swing;wave.scale.x=zone.scale.x;
       wave.position.set(zone.position.x,.16,mid-3.75+7.5*t);
       for(const item of pads){
         item.group.visible=b.step==='fans';
-        item.rim.visible=item.s===b.side;
+        item.rim.visible=item.s===b.side;item.rim.scale.setScalar(b.fanRadius/padRadius);
         if(item.rim.visible&&!still)item.rotor.rotation.y+=dt*(impact?19:3);
       }
-      pods.forEach(({group,rim,pod},i)=>{
+      pods.forEach(({group,rim,pod,disc},i)=>{
         const q=b.pods[i];group.visible=!!q&&attack&&b.pattern==='pods';
         if(!group.visible)return;
         group.position.set(q.x,0,q.z);
-        rim.scale.setScalar(strike?1:1-t*.86);
+        disc.scale.setScalar(b.podRadius/podRadius);
+        rim.scale.setScalar((strike?1:1-t*.86)*b.podRadius/podRadius);
         pod.visible=strike;pod.position.y=.55+6*(1-t*t);
       });
       vines.forEach((v,i)=>{
@@ -229,7 +264,7 @@ export function canopyBossView(scene:T.Scene){
         v.position.set(guardian.x+b.side*(1.24-i%5*1.46),.12,mid+(i<5?-1.9:2.25));
         v.scale.y=strike?.35+.65*ease(t):.13+.12*t;
       });
-      guard.visible=b.shield;guard.position.set(p.x,1,p.z);
+      guard.visible=b.shield||open&&b.result==='aurora'&&b.elapsed<.75;guard.position.set(p.x,1,p.z);
       spark.visible=pulse.visible=impact&&t<.42;
       if(spark.visible){
         const f=Math.min(1,t/.42);
@@ -238,6 +273,7 @@ export function canopyBossView(scene:T.Scene){
       }
       if(b.phase==='lost')return {action:'spent',strength:1};
       if(b.phase==='recover'&&b.result==='hurt'&&b.elapsed<.48)return {action:'hit',strength:kick(b.elapsed,.09,.48)};
+      if(b.dashAge<.32)return {action:'dash',strength:kick(b.dashAge,.09,.32),dx:b.dashDirection.x,dz:b.dashDirection.z};
       if(impact)return {action:'pulse',strength:kick(t,.12,.72)};
       return {action:b.shield?'guard':'ready',strength:1};
     },

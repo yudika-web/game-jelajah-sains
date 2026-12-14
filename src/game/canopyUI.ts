@@ -105,7 +105,7 @@ export function mountCanopy(root: HTMLElement, options: Options) {
     message.textContent+=' Cerita 3D memulihkan jembatan di dunia Rimba dan memberi 100 XP. Mode mandiri menyimpan hasil latihan tersendiri.';
   }
   function practiceMenu() {
-    panel('Latihan Penjaga Kanopi','Pilih fase untuk berlatih di titian 3D dengan tiga hati. Kamu dapat mengulang setiap fase.');
+    panel('Latihan Penjaga Kanopi','Pilih fase untuk berlatih di titian 3D dengan bekal pilihanmu. Kamu dapat mengulang setiap fase.');
     caption.textContent='Arena latihan · Penjaga Kanopi';status.textContent='Latihan pola';
     foe.src=guardianArt;foe.hidden=false;foe.alt='Penjaga Kanopi';moveTo(50,80);
     for(const step of bossSteps) button(stepNames[step],()=>options.boss({mode:'practice',step}));
@@ -243,7 +243,7 @@ export function mountCanopy(root: HTMLElement, options: Options) {
         moveTo(50,80);marker('Dekati konsol',28,48,()=>{moveTo(28,58);markers.replaceChildren();button('Turunkan jembatan',()=>void commit(nextCanopy(r)),actions,true);});
         break;
       case 'complete':
-        panel('Penjaga kembali ke pos',mode==='campaign'?'Suar menyala dan titian barat terhubung ke jalan timur. Hadiah cerita pertama tercatat · 100 XP Ekspedisi.':'Penyelamatan mandiri selesai. Ikuti cerita untuk membuka jembatan di Rimba.');
+        panel('Penjaga kembali ke pos',mode==='campaign'?'Suar menyala dan titian barat terhubung ke jalan timur. Hadiah cerita pertama tercatat · 100 XP Ekspedisi. Teknik Pusaran terbuka di Profil penjelajah → Teknik A03.':'Penyelamatan mandiri selesai. Ikuti cerita untuk membuka jembatan di Rimba.');
         const stats=options.stats();status.textContent+=' · Lv. '+stats.level+' · '+stats.xp+' XP';
         caption.textContent='Jurnal penyelamatan · Jalur '+r.route;moveTo(66,68);
         if(mode==='campaign'){

@@ -22,7 +22,7 @@ import { openMissionCenter } from './game/missionCenter';
 import { showChapterReader } from './game/chapterReader';
 import { createFieldAudio } from './game/fieldAudio';
 import { riverCards } from './data/riverContent';
-import {profile} from './game/explorerKit';
+import {profile,type Kit} from './game/explorerKit';
 import {openExplorerKit} from './game/explorerKitUI';
 import {createGardenDuel} from './game/gardenDuelUI';
 import {createPatrolUI} from './game/patrolUI';
@@ -843,18 +843,21 @@ async function saveExplorer(){
   persist();await saveChain;
   return !storageBlocked;
 }
+async function saveKit(kit:Kit){
+  if(classroom||storageBlocked||importBusy||travelling||classBusy)return false;
+  const previous=fieldNotes.kit;
+  fieldNotes.kit=kit;
+  const ok=await saveExplorer();
+  if(!ok&&fieldNotes.kit===kit)fieldNotes.kit=previous;
+  if(ok)fieldAudio.cue(preferences.effects);
+  return ok;
+}
 function showKit(back:()=>void){
   if(!world||classroom||storageBlocked||importBusy||travelling||classBusy)return;
   world.endInteraction();
   openExplorerKit({
     profile:explorerProfile,open:openPanel,back,
-    save:async kit=>{
-      if(classroom||storageBlocked||importBusy||travelling||classBusy)return false;
-      fieldNotes.kit=kit;
-      const ok=await saveExplorer();
-      if(ok)fieldAudio.cue(preferences.effects);
-      return ok;
-    },
+    save:saveKit,
     route:region=>{
       if(!world||world.locomotionMode!=='land'||world.pushing||travelling||storageBlocked||classroom)return false;
       if(!started)startPlaying();
@@ -1925,6 +1928,7 @@ function showCanopy(resume?:StoryMode|CanopyRun,solo=false) {
   });
 }
 const canopyBoss=createCanopyBoss({
+  profile:explorerProfile,saveKit,
   open:openPanel,close:closePanel,clear:()=>clearInput(),exit:showMissionCenter,lobby:()=>showCanopy(),
   save:saveCanopy,cue:low=>fieldAudio.cue(preferences.effects,low),
   finish:(mode,run)=>showCanopy(run,mode==='solo'),
@@ -1954,6 +1958,7 @@ async function enterGardenDuel(){
   if(world.region==='garden'&&!storageBlocked&&!classroom)gardenDuel.start(world,explorerProfile().bonuses);
 }
 const rimbaQuest=createRimbaQuest({
+  bonuses:()=>explorerProfile().bonuses,
   open:openPanel,close:closePanel,clear:()=>clearInput(),center:showMissionCenter,
   cue:low=>fieldAudio.cue(preferences.effects,low),
   canopy:showCanopy,

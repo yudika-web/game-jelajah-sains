@@ -58,7 +58,7 @@ Hindari tanda merah atau aktifkan **Perisai**. Ketika inti terbuka, gunakan **Pu
 
 Buka **Pusat Misi → Profil penjelajah** untuk memeriksa level 1–10, merakit modul pendamping, dan mengaktifkan kemampuan. Pilih **Buka rute** untuk mencari bahan yang kurang. Kemenangan pertama di setiap wilayah memberi 100 XP Ekspedisi, dua paduan, dan satu bahan khas. Kemenangan yang sudah tercatat pada Tahap 32 ikut dihitung.
 
-Pemain bisa mengganti satu modul dan satu kemampuan sebelum patroli. Mulai level 5, waktu untuk membalas bertambah 0,1 detik per level. Perlengkapan hanya bekerja selama patroli. XP pelajaran serta Koin Sains tetap terpisah.
+Pemain bisa mengganti satu modul dan satu kemampuan sebelum patroli. Mulai level 5, waktu untuk membalas bertambah 0,1 detik per level. Efek modul dan kemampuan untuk Penjaga Kanopi dijelaskan pada Tahap 42. XP pelajaran serta Koin Sains tetap terpisah.
 
 ## Tahap 34 · Kubah Pasang
 
@@ -112,11 +112,22 @@ Untuk langsung berlatih, buka **Pusat Misi → A03 → Latih Penjaga Kanopi** da
 2. **Sulur dan kipas**. Masuk ke lingkaran kipas bercahaya dan aktifkan kipas saat sulur mereda. Kipas aktif berpindah ke sisi lain setiap putaran.
 3. **Inti kanopi**. Hindari sapuan dan kapsul yang bergantian. Maju atau mundur setelah lingkaran muncul. Balas dengan Pulsa.
 
-Tekan F untuk membalas, Q untuk Perisai dan P atau Esc untuk Jeda. Perisai menahan satu serangan lalu perlu satu putaran untuk terisi. Selesaikan dua balasan per fase. Jika tiga hati habis, ulangi fase tersebut. Dalam cerita dan mode mandiri, progres disimpan di awal setiap fase baru. Latihan terpisah dari progres dan hadiah. Setelah memenangkan fase terakhir dalam cerita, datangi konsol untuk menurunkan jembatan.
+Tekan F untuk membalas, Q untuk Perisai dan P atau Esc untuk Jeda. Perisai menahan satu serangan lalu perlu satu putaran untuk terisi. Selesaikan dua balasan per fase. Jika hati habis, ulangi fase tersebut. Dalam cerita dan mode mandiri, progres disimpan di awal setiap fase baru. Latihan terpisah dari progres dan hadiah. Setelah memenangkan fase terakhir dalam cerita, datangi konsol untuk menurunkan jembatan.
+
+## Tahap 42 · Kemampuan dan perlengkapan
+
+Buka **Pusat Misi → A03 → Latih Penjaga Kanopi**, pilih satu fase lalu tekan **Bekal**. Coba kombinasi teknik, modul, dan kemampuan tanpa mengubah profil. Dalam cerita dan mode mandiri, **Simpan & pakai** memperbarui profil. Rakit modul dan periksa level di **Profil penjelajah**. Modul dan kemampuan juga membantu saat menghadapi drone di jalur cerita Rimba.
+
+Tekan tombol teknik di layar atau **T** ketika lawan bersiap menyerang atau sedang menyerang.
+
+- **Melesat** tersedia sekali per putaran. Arahkan joystick atau WASD untuk memilih arah. Tanpa input, pemain bergerak cepat ke arah aman. Lanjutkan berjalan jika kipas masih jauh.
+- **Fokus** memperlambat waktu lawan selama tiga detik, sekali per fase.
+- **Pusaran** membatalkan satu serangan per fase dan menambah satu detik untuk membalas. Gunakan sebelum mengaktifkan Perisai. Pemain tetap harus mendekati kipas di fase kedua.
+
+Menyelesaikan cerita A03 membuka Pusaran, termasuk bagi pemain yang sudah menurunkan jembatan pada versi terdahulu. Mengulang cerita atau mengimpor cadangan profil yang sama mempertahankan satu hadiah dan 100 XP cerita. Latihan dan mode mandiri tidak membuka hadiah cerita.
 
 ## Rencana tahap berikutnya
 
 | Tahap | Fokus | Cara mengujinya |
 | --- | --- | --- |
-| 42 | Kemampuan dan perlengkapan | Uji pilihan gaya bermain serta hadiah tanpa duplikasi saat misi diulang. |
 | 43 | Penyeimbangan dan pengujian perangkat | Ukur kelancaran, suhu, waktu muat dan tingkat kesulitan di HP fisik serta laptop. |
