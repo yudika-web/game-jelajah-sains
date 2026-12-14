@@ -1,8 +1,10 @@
 # Jelajah Sains
 
-**Tahap 41 · Penjaga Kanopi 3D** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=41) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-41/unduhan/Jelajah-Sains-Tahap-41-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-41.md)
+**Tahap 42 · Bekal dan teknik Penjaga Kanopi** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=42) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-42/unduhan/Jelajah-Sains-Tahap-42-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-42.md)
 
-Untuk langsung menghadapi bos, buka **Pusat Misi → A03 → Latih Penjaga Kanopi**, pilih fase lalu tekan **Mulai fase**. Bergerak dengan joystick, ketukan di titian atau WASD. Hindari tanda merah dan balas dengan **Pulsa** (F). Pada fase kedua, masuk ke lingkaran kipas yang menyala dan aktifkan kipas. Pilih **Jeda → Perpanjang waktu reaksi** jika butuh waktu lebih lama.
+Buka **Pusat Misi → A03 → Latih Penjaga Kanopi**. Pilih fase lalu tekan **Bekal** untuk mencoba semua teknik, modul dan kemampuan tanpa mengubah profil. Tekan **Coba di latihan → Mulai fase**. Sentuh tombol teknik atau tekan **T** saat diserang. **Melesat** dan **Fokus** tersedia sejak awal. Tamatkan cerita A03 untuk membuka **Pusaran** di luar latihan.
+
+Gerakkan pemain dengan joystick, ketukan di titian atau WASD. Hindari tanda merah, gunakan Perisai (Q) jika terdesak dan balas dengan Pulsa (F). Pada fase kedua, masuk ke lingkaran yang menyala untuk mengaktifkan kipas. Pilih **Jeda → Perpanjang waktu reaksi** jika butuh waktu lebih lama.
 
 Di **Pusat Misi → A02**, dekati tiga relai dan pulihkan sinyal suar. Di **A03 → Ikuti cerita**, pilih jalur tanah atau kanopi, hindari serangan drone dan gunakan kipas untuk membuka jalan bagi penjaga. Tekan **Lacak** (R) untuk mengikuti jalur atau bergerak sendiri dengan joystick dan WASD. **Info** menjeda permainan. Jika sudah tamat, buka **Lihat hasil · cerita → Ulangi cerita 3D**.
 

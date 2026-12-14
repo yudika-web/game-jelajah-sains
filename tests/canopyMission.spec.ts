@@ -68,7 +68,7 @@ test('campaign restores the actual W03 crossing and resumes boss checkpoints',as
   await reach(page,'console');await btn(page,'Turunkan jembatan').click();
   await expect(page.locator('.canopy-side h3')).toHaveText('Penjaga kembali ke pos');
   await expect(page.locator('.canopy-summary')).toContainText('100 XP');
-  await expect(page.locator('.canopy-summary')).toContainText('Teknik Pusaran terbuka');
+  await expect(page.locator('.canopy-message')).toContainText('Teknik Pusaran terbuka');
   await enter(page);await btn(page,'Lihat hasil · cerita').click();
   await page.locator('.canopy-mission summary').click();
   await expect(page.locator('.canopy-log')).toContainText('Kapsul teramati bergeser ke barat');
