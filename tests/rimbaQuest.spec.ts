@@ -10,11 +10,11 @@ async function launch(page:Page,id:string){
 }
 async function layout(page:Page){
   const problems=await page.evaluate(()=>{
-    const controls=Array.from(document.querySelectorAll('#joystick,#zoom-controls,#trail button'))
+    const controls=Array.from(document.querySelectorAll('#joystick,#zoom-controls,#trail button,#trail-note'))
       .map(el=>({id:el.id||el.textContent,r:el.getBoundingClientRect()})).filter(({r})=>r.width);
     const errors=[];
     for(const [i,{id,r}] of controls.entries()){
-      if(r.width<44||r.height<44||r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight)errors.push(id);
+      if(r.width<44||(id!=='trail-note'&&r.height<44)||r.left<0||r.top<0||r.right>innerWidth||r.bottom>innerHeight)errors.push(id);
       for(const other of controls.slice(i+1)){
         const s=other.r;
         if(r.left<s.right&&r.right>s.left&&r.top<s.bottom&&r.bottom>s.top)errors.push(id+' / '+other.id);
@@ -75,6 +75,9 @@ test('A03 ground route restores the drone in 3D and uses the opposite side of th
   await page.locator('#trail-guard:visible:enabled').tap();
   await page.locator('#trail-act:visible:enabled').tap();
   await follow(page,'ranger');await follow(page,'wind');
+  await page.setViewportSize({width:844,height:390});
+  await layout(page);
+  await expect.poll(()=>page.locator('#trail-note').evaluate(el=>el.getBoundingClientRect().top)).toBeGreaterThan(195);
   await tap('Prediksi ke timur');await tap('Putar kipas ke timur');
   await tap('Dampingi penjaga menyeberang');
   await expect(page.locator('.canopy-summary')).toContainText('Fase 1');

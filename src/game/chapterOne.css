@@ -25,11 +25,13 @@ body.on-trail:is([data-mode=hp],[data-mode=ifp]) .hud #joystick{left:max(10px,en
 @media(max-width:460px){#trail button{font-size:14px;padding:9px 11px}#trail-note{font-size:13px}}
 @media(max-height:500px) and (min-width:530px){
   .trail-top{top:5px;max-width:335px}
-  #trail-note{top:67px;max-width:335px;font-size:13px}
+  #trail-note{top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:none;
+    left:calc(140px + env(safe-area-inset-left));right:calc(202px + env(safe-area-inset-right));
+    width:auto;max-width:335px;margin:auto;font-size:13px}
   .trail-actions{max-width:182px;bottom:max(10px,env(safe-area-inset-bottom))}
   #trail button{font-size:13px;padding:8px 11px;min-height:44px}
   body.on-trail[data-mode=hp] .hud #zoom-controls{bottom:auto;top:9px}
 }
 @media(max-height:500px) and (min-width:530px) and (max-width:680px){
-  .trail-top,#trail-note{left:auto;right:10px;transform:none;max-width:calc(100vw - 180px)}
+  .trail-top{left:auto;right:10px;transform:none;max-width:calc(100vw - 180px)}
 }
