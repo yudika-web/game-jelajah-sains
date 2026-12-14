@@ -1,6 +1,8 @@
 # Jelajah Sains
 
-**Tahap 40 · Ekspedisi di Rimba 3D** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=40) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-40/unduhan/Jelajah-Sains-Tahap-40-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-40.md)
+**Tahap 41 · Penjaga Kanopi 3D** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=41) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-41/unduhan/Jelajah-Sains-Tahap-41-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-41.md)
+
+Untuk langsung menghadapi bos, buka **Pusat Misi → A03 → Latih Penjaga Kanopi**, pilih fase lalu tekan **Mulai fase**. Bergerak dengan joystick, ketukan di titian atau WASD. Hindari tanda merah dan balas dengan **Pulsa** (F). Pada fase kedua, masuk ke lingkaran kipas yang menyala dan aktifkan kipas. Pilih **Jeda → Perpanjang waktu reaksi** jika butuh waktu lebih lama.
 
 Di **Pusat Misi → A02**, dekati tiga relai dan pulihkan sinyal suar. Di **A03 → Ikuti cerita**, pilih jalur tanah atau kanopi, hindari serangan drone dan gunakan kipas untuk membuka jalan bagi penjaga. Tekan **Lacak** (R) untuk mengikuti jalur atau bergerak sendiri dengan joystick dan WASD. **Info** menjeda permainan. Jika sudah tamat, buka **Lihat hasil · cerita → Ulangi cerita 3D**.
 
