@@ -147,11 +147,18 @@ Di layar awal atau Pusat Misi, pilih **Rimba Liar**. Ketuk **Peta** untuk pindah
 
 Setiap suar memberi 25 XP dan kemenangan atas Ratu Geoda memberi 75 XP pada penyelesaian pertama. Progres suar disimpan di profil. Mengulang setelah menang memulai perjalanan baru tanpa menghapus XP. Mode Kelas dan eksperimen tetap dapat diakses terpisah.
 
+## Big Update 2.0 · Tahap 45 · Gua Kristal
+
+Layar awal menempatkan kontrol di samping pengantar pada jendela laptop. Pada HP tegak, kontrol berada di bawah judul. Pilih **Gua Kristal** di layar awal atau Pusat Misi.
+
+Pilih gerbang **Azur** atau **Kecubung**. Gerakkan pemain dengan WASD atau joystick. Ketuk nomor cermin agar pemain berjalan mendekat. Gunakan tombol **Putar** atau F untuk mengubah arah sinar. Setiap putaran dan perpindahan ruang disimpan di profil. Gunakan **Simpang** untuk berpindah cabang.
+
+Satu cabang yang menyala membuka **Jantung Surya**. Azur dan Kecubung bernilai masing-masing 50 XP. Jantung Surya bernilai 100 XP. Ruang yang telah selesai bisa dicoba kembali melalui **Jeda → Latih ulang**. Latihan tidak mengubah progres dan XP.
+
 ## Usulan lanjutan 2.0
 
 | Tahap | Pengembangan | Sasaran uji |
 | --- | --- | --- |
-| 45 | Gua bercabang dengan teka-teki cahaya dan titik simpan | Tiap rute bisa diselesaikan dan dilanjutkan setelah keluar |
 | 46 | Bos wilayah dengan pola gerak dan fase berbeda | Semua serangan dapat dihindari dengan kontrol sentuh |
 | 47 | Pohon kemampuan dan pilihan gaya bermain | Pilihan bisa diubah tanpa menggandakan hadiah |
 | 48 | Detail lingkungan serta optimasi HP dan laptop | Uji 10 menit di Safari iPhone 13, Android dan laptop, termasuk rotasi layar |

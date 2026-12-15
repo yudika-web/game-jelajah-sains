@@ -1,0 +1,71 @@
+/* Use the actual browser viewport, including when the game is embedded. */
+.welcome:has(.welcome-card){
+  display:flex;align-items:safe center;pointer-events:auto;overscroll-behavior:contain;
+  inset:clamp(68px,11dvh,98px) 0 0;padding:12px 4vw max(16px,env(safe-area-inset-bottom));
+  background:linear-gradient(100deg,#153c3840,transparent 84%);
+}
+.welcome .welcome-card{
+  margin:0;display:grid;grid-template-columns:1fr 1.1fr;align-items:center;
+  width:min(745px,100%);gap:clamp(18px,2vw,32px);padding:clamp(18px,3dvh,32px);
+  background:linear-gradient(120deg,#fffdf4fb,#f3f6e8f7);border:1px solid #fffef2;
+  box-shadow:0 15px 46px #173e3633;border-radius:24px;
+}
+.welcome .welcome-world-label{display:none}
+.welcome-copy .eyebrow{font-size:10px;letter-spacing:1.35px}
+.welcome .welcome-copy h1{font-size:clamp(34px,min(4vw,6.5dvh),48px);line-height:1.06;margin:16px 0;letter-spacing:-1.6px}
+.welcome-copy p{font-size:13px;line-height:1.45;color:#496153;margin:0}
+.welcome-copy .welcome-mission{margin:16px 0 0;padding:12px 0 0;border-bottom:0}
+.welcome-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;align-items:center}
+.welcome-actions :is(.mode-label,#input-mode,#start,.check-label,.welcome-footnote){grid-column:1/-1;margin:0}
+.welcome-actions .check-label{min-height:26px}
+.welcome-actions #input-mode{font-size:16px;padding:9px}
+.welcome-actions :is(#welcome-class,#welcome-missions,#welcome-wild,#welcome-cave){
+  display:flex;justify-content:center;width:100%;grid-column:auto;margin:0;padding:5px 3px;
+  min-height:48px;gap:3px;border-radius:12px;font-size:14px;font-weight:700;
+}
+.welcome-actions :is(#welcome-wild,#welcome-cave){flex-direction:column;color:#fff6da;min-height:61px}
+.welcome-actions .wild-entry small{display:none}
+.welcome-actions #welcome-wild span,.welcome-actions #welcome-cave span{font:600 11px/1.25 system-ui;margin:0;color:#9cf4d1}
+#welcome-cave,#center-cave{background:linear-gradient(110deg,#232d55,#544380);color:#fff9df}
+.welcome-actions #welcome-cave span{color:#e4d4ff}
+#center-cave{display:flex;align-items:center;min-height:50px;width:100%;font-size:15px;font-weight:700;text-align:left;border-radius:13px;gap:9px;padding:8px 13px;margin-bottom:10px}
+#center-cave span{color:#e3daff}
+@media(max-height:600px){
+  .welcome:has(.welcome-card){top:68px;padding-block:6px}
+  .welcome .welcome-card{padding:14px 20px}
+  .welcome-actions{gap:6px}
+  .welcome-actions :is(#start,#input-mode,#welcome-class,#welcome-missions){padding-block:6px;min-height:44px}
+  .welcome-actions #start{justify-content:space-between}
+  .welcome-actions :is(#welcome-wild,#welcome-cave){min-height:52px}
+  .welcome-copy .welcome-mission{margin-top:9px;padding-top:8px}
+}
+@media(max-height:415px) and (min-width:580px){
+  .welcome:has(.welcome-card){top:60px;padding-block:4px}
+  .welcome .welcome-card{padding:8px 14px}
+  .welcome-copy p,.welcome-actions .mode-label,.welcome-actions .welcome-footnote{display:none}
+  .welcome-actions{gap:4px}
+  .welcome .welcome-copy h1{font-size:30px}
+  .welcome-actions #input-mode{padding:5px;font-size:14px}
+}
+@media(max-width:579px),(max-width:720px) and (min-height:550px){
+  .welcome:has(.welcome-card){top:64px;padding:8px 12px max(8px,env(safe-area-inset-bottom))}
+  .welcome .welcome-card{grid-template-columns:1fr;width:min(410px,100%);margin:auto;gap:14px;padding:18px}
+  .welcome .welcome-copy h1{font-size:clamp(30px,5dvh,42px);margin:8px 0}
+  .welcome-copy p{font-size:12px}
+  .welcome-copy .welcome-mission{display:none}
+  .welcome-actions{gap:7px}
+  .welcome-actions #input-mode{font-size:16px}
+}
+@media(max-width:579px) and (max-height:680px){
+  .welcome .welcome-card{padding:12px;gap:6px}
+  .welcome-copy p,.welcome-actions .welcome-footnote{display:none}
+  .welcome .welcome-copy h1{font-size:28px;line-height:1;margin:5px 0}
+  .welcome-copy h1 br{display:none}
+  .welcome-copy h1 br+em{margin-left:6px}
+}
+@media(min-width:1140px){
+  .welcome:has(.welcome-card){padding-left:2.5vw}
+  .welcome .welcome-card{width:clamp(604px,50vw,745px);gap:18px}
+  .welcome .welcome-copy h1{font-size:clamp(34px,min(3.1vw,6.5dvh),46px)}
+  .welcome-copy p{font-size:12px}
+}

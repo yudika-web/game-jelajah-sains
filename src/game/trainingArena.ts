@@ -1,3 +1,4 @@
+import {caveXP,parseCave,mergeCave,type CaveProgress} from './crystalCave';
 import {parseWild,wildXP,type WildId} from './wildProgress';
 import {mergeVault,parseVault,vaultXP,type VaultProgress} from './tideVault';
 import type {PatrolRegion} from './patrol';
@@ -9,7 +10,7 @@ import { mergeCanopy, parseCanopyHistory, type CanopyHistory } from './canopyMis
 // A checkpoint is the next encounter available to this adventure profile.
 export type Checkpoint = 'new' | 'drone' | 'sulur' | 'complete';
 export type Opponent = 'drone' | 'sulur';
-export type Expedition = { version: 1; checkpoint: Checkpoint; wild?:WildId[]; canopy?: CanopyHistory; chapterOne?: ChapterProgress; estuary?: EstuaryProgress; ridge?: RidgeProgress; orbit?: OrbitProgress; vault?: VaultProgress };
+export type Expedition = { version: 1; checkpoint: Checkpoint; wild?:WildId[]; cave?:CaveProgress; canopy?: CanopyHistory; chapterOne?: ChapterProgress; estuary?: EstuaryProgress; ridge?: RidgeProgress; orbit?: OrbitProgress; vault?: VaultProgress };
 const order: Checkpoint[] = ['new', 'drone', 'sulur', 'complete'];
 export const initialExpedition = (): Expedition => ({ version: 1, checkpoint: 'new' });
 
@@ -17,6 +18,7 @@ export function parseExpedition(raw: unknown): Expedition {
   const value = raw as Expedition | null;
   if (value?.version !== 1 || !order.includes(value.checkpoint)) throw Error('Checkpoint ekspedisi tidak valid.');
   const result:Expedition={version:1,checkpoint:value.checkpoint};
+  if(value.cave!==undefined)result.cave=parseCave(value.cave);
   if(value.wild!==undefined)result.wild=parseWild(value.wild);
   if(value.vault!==undefined) result.vault=parseVault(value.vault);
   if(value.estuary!==undefined) result.estuary=parseEstuary(value.estuary);
@@ -33,6 +35,7 @@ export function mergeExpedition(current: Expedition, incoming: Expedition): Expe
   const merged = advanceExpedition(current,incoming.checkpoint);
   return {
     ...merged,
+    ...(incoming.cave?{cave:mergeCave(current.cave,incoming.cave)}:{}),
     ...(incoming.wild?{wild:[...new Set([...(current.wild??[]),...incoming.wild])]}:{}),
     ...(incoming.vault ? {vault:mergeVault(current.vault,incoming.vault)} : {}),
     ...(incoming.orbit ? {orbit:mergeOrbit(current.orbit,incoming.orbit)} : {}),
@@ -50,7 +53,7 @@ export function explorerStats(progress: Expedition, wins:readonly PatrolRegion[]
   const estuaryXP=100*estuaryIds.filter(id=>estuaryComplete(progress.estuary,id)).length;
   const ridgeXP=100*ridgeIds.filter(id=>ridgeComplete(progress.ridge,id)).length;
   const orbitXP=100*orbitIds.filter(id=>orbitComplete(progress.orbit,id)).length;
-  const xp = wildXP(progress.wild) + vaultXP(progress.vault) + new Set(wins).size*patrolXP + orbitXP + ridgeXP + (progress.estuary?.buoy ? 25 : 0) + estuaryXP + chapterXP + (progress.checkpoint === 'complete' ? 100 : 0) + (progress.canopy?.campaign?.step === 'complete' ? 100 : 0);
+  const xp = caveXP(progress.cave) + wildXP(progress.wild) + vaultXP(progress.vault) + new Set(wins).size*patrolXP + orbitXP + ridgeXP + (progress.estuary?.buoy ? 25 : 0) + estuaryXP + chapterXP + (progress.checkpoint === 'complete' ? 100 : 0) + (progress.canopy?.campaign?.step === 'complete' ? 100 : 0);
   return { xp, level: levelThresholds.filter(threshold=>xp>=threshold).length };
 }
 

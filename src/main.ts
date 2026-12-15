@@ -1,3 +1,5 @@
+import {mountCrystal} from './game/crystalUI';
+import {caveXP,newCave} from './game/crystalCave';
 import {createWildUI} from './game/wildUI';
 import {performancePanel} from './game/performanceUI';
 import {mountVault} from './game/tideVaultUI';
@@ -166,6 +168,7 @@ import type { InteractionPose } from './engine/characterAnimator';
 import {stepCamera,zoomLabels,type CameraDistance} from './engine/cameraController';
 import type {ResolutionMode} from './engine/screenResolution';
 import './game/cameraControls.css';
+import './game/welcome.css';
 import { regions, regionOf } from './data/regions';
 import { initialGarden, gardenTransition, gardenSteps, type GardenEvent } from './game/gardenMission';
 import { BACKUP_VERSION, importBackup, makeBackup, type TravelState, type RegionId, type MissionId } from './game/gameState';
@@ -236,18 +239,20 @@ app.innerHTML = `
     <div class="ifp-camera"><button id="rotate-left" aria-label="Putar kamera kiri">↶</button><button id="rotate-right" aria-label="Putar kamera kanan">↷</button><button id="stop-walk">Berhenti</button></div>
   </main>
   <section class="welcome" aria-labelledby="welcome-title">
-    <div class="welcome-card"><div class="eyebrow"><span class="live-dot"></span> SELAMAT DATANG, PENJELAJAH</div>
-      <h1 id="welcome-title">Rasa ingin tahu.<br>Awal sebuah<br><em>penemuan.</em></h1>
+    <div class="welcome-card"><div class="welcome-copy"><div class="eyebrow"><span class="live-dot"></span> SELAMAT DATANG, PENJELAJAH</div>
+      <h1 id="welcome-title">Rasa ingin tahu. <br>Awal sebuah <br><em>penemuan.</em></h1>
       <p>Jelajahi Kota Sains, Kebun Kehidupan, Pos Rimba, Sungai dan Danau, Pesisir, Bengkel dan Energi, Geopark, serta simulasi Antariksa untuk memahami dunia. Siap mencari bukti pertamamu?</p>
       <div class="welcome-mission"><span class="mission-tag">M01</span><div><strong>Detektif Air Kota</strong><small>Metode ilmiah · Dua sampel · Satu penyelidikan</small></div></div>
+      </div><div class="welcome-actions">
       <label class="mode-label" for="input-mode">Saya bermain dengan</label>
       <select id="input-mode"><option value="laptop">Laptop · keyboard & mouse</option><option value="hp">HP · analog & sentuh</option><option value="ifp">IFP · satu sentuhan & tombol besar</option></select>
       <button class="primary start-button" id="start">Mulai menjelajah ${icon('arrow')}</button>
       <button id="welcome-wild" class="wild-entry" type="button"><small>2.0</small> Rimba Liar <span>Petualangan 3D ›</span></button>
+      <button id="welcome-cave" class="wild-entry" type="button"><small>2.0</small> Gua Kristal <span>Dungeon ›</span></button>
       <button type="button" class="secondary" id="welcome-missions">Pusat Misi</button>
       <button type="button" class="secondary" id="welcome-class">Mode Kelas</button>
       <label class="check-label"><input type="checkbox" id="fullscreen"> Gunakan layar penuh</label>
-      <small class="welcome-footnote">Tanpa akun · Progres tersimpan di perangkat ini</small>
+      <small class="welcome-footnote">Tanpa akun · Progres tersimpan di perangkat ini</small></div>
     </div>
     <div class="welcome-world-label"><span class="live-dot"></span> W01 / KOTA SAINS <span>Lingkungan belajar 3D</span></div>
   </section>
@@ -1889,6 +1894,28 @@ function showVault(secret=false,leave:()=>void=showMissionCenter){
     },
   });
 }
+function caveLabel(){
+  const xp=caveXP(expedition.cave);
+  return xp===200?'Tuntas':expedition.cave?'Lanjut · '+xp+' XP':'Dungeon';
+}
+function showCrystal(){
+  if(!world||classroom||storageBlocked||importBusy||travelling||classBusy||world.onPatrolFrame)return;
+  if(!started)startPlaying();
+  openPanel('Gua Kristal','','EKSPEDISI 2.0');
+  panel.classList.remove('character-interaction','npc-conversation');
+  world.arenaOpen=true;
+  disposeArena=mountCrystal($('panel-content'),{
+    progress:expedition.cave??newCave(),appearance:appearance??undefined,
+    resolution:preferences.resolution,reduced:preferences.reducedMotion,
+    cue:ok=>fieldAudio.cue(preferences.effects,!ok),leave:showMissionCenter,
+    save:async cave=>{
+      if(classroom||storageBlocked||importBusy)return false;
+      expedition={...expedition,cave};
+      return saveExplorer();
+    },
+  });
+}
+$('welcome-cave').onclick=showCrystal;
 function showMissionCenter() {
   if (!world || storageBlocked || importBusy || travelling || classBusy || classPaused()) return;
   const choices = Array.from($<HTMLSelectElement>('active-mission').options, option =>
@@ -1904,7 +1931,11 @@ function showMissionCenter() {
     entry.id='center-wild';entry.className='wild-entry';
     entry.innerHTML='<small>2.0</small> Rimba Liar <span>'+wildLabel()+' ›</span>';
     entry.onclick=enterWild;
-    $('open-kit').after(entry);
+    const cave=document.createElement('button');
+    cave.id='center-cave';cave.className='wild-entry';
+    cave.innerHTML='<small>2.0</small> Gua Kristal <span>'+caveLabel()+' ›</span>';
+    cave.onclick=showCrystal;
+    $('open-kit').after(entry,cave);
   }
 }
 const wildUI=createWildUI({
@@ -2292,6 +2323,8 @@ async function initialize() {
     applyRuntimeGame(settled);
     $('welcome-wild').querySelector('span')!.textContent=wildLabel()+' ›';
     $('welcome-wild').hidden=!!classroom;
+    $('welcome-cave').querySelector('span')!.textContent=caveLabel()+' ›';
+    $('welcome-cave').hidden=!!classroom;
     if (settled !== saved) persist();
     if (classRun) modeSelect.value = classRun.controller;
     if (classroom) $('start').firstChild!.textContent = 'Lanjutkan sesi kelas ';
