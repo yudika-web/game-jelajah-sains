@@ -1,6 +1,10 @@
 # Jelajah Sains
 
-**Big Update 2.0 · Tahap 44 · Rimba Liar** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=44) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-44/unduhan/Jelajah-Sains-Tahap-44-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-44.md)
+**Big Update 2.0 · Tahap 45 · Gua Kristal** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=45) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-45/unduhan/Jelajah-Sains-Tahap-45-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-45.md)
+
+Di laptop, pilihan kontrol dan tombol permainan berada di samping pengantar. Pilih **Gua Kristal** dari layar awal atau Pusat Misi. Selesaikan **Galeri Azur** atau **Lorong Kecubung** untuk membuka **Jantung Surya**. Ketuk nomor cermin agar pemain mendekat, lalu tekan **Putar** atau F. Progres tersimpan setiap kali cermin diputar atau pemain berpindah ruang.
+
+[Panduan Rimba Liar Tahap 44](docs/tahap-44.md)
 
 Pilih **Rimba Liar** di layar awal atau Pusat Misi. Buka **Peta** untuk pindah ke pos aman, lalu berjalan atau tekan **Lacak**. Pulihkan tiga suar dalam urutan bebas dan hadapi Ratu Geoda di Reruntuhan Gema.
 
