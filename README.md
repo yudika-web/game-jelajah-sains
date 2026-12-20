@@ -1,6 +1,10 @@
 # Jelajah Sains
 
-**Big Update 2.0 · Tahap 45 · Gua Kristal** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=45) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-45/unduhan/Jelajah-Sains-Tahap-45-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-45.md)
+**Big Update 2.0 · Tahap 46 · Bos Wilayah** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=46) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-46/unduhan/Jelajah-Sains-Tahap-46-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-46.md)
+
+Pilih **Bos Wilayah** di layar awal atau Pusat Misi. Hadapi Ratu Duri, Pari Badai dan Elang Dinamo dalam urutan bebas. Hindari tanda merah dengan joystick, WASD atau ketuk arena. Gunakan **Hindar** (Spasi) jika perlu, lalu balas dengan **Pulsa** (F) saat inti hijau. Setiap fase yang selesai tersimpan otomatis.
+
+[Panduan Gua Kristal Tahap 45](docs/tahap-45.md)
 
 Di laptop, pilihan kontrol dan tombol permainan berada di samping pengantar. Pilih **Gua Kristal** dari layar awal atau Pusat Misi. Selesaikan **Galeri Azur** atau **Lorong Kecubung** untuk membuka **Jantung Surya**. Ketuk nomor cermin agar pemain mendekat, lalu tekan **Putar** atau F. Progres tersimpan setiap kali cermin diputar atau pemain berpindah ruang.
 
