@@ -155,10 +155,21 @@ Pilih gerbang **Azur** atau **Kecubung**. Gerakkan pemain dengan WASD atau joyst
 
 Satu cabang yang menyala membuka **Jantung Surya**. Azur dan Kecubung bernilai masing-masing 50 XP. Jantung Surya bernilai 100 XP. Ruang yang telah selesai bisa dicoba kembali melalui **Jeda → Latih ulang**. Latihan tidak mengubah progres dan XP.
 
+## Big Update 2.0 · Tahap 46 · Bos Wilayah
+
+Mulai dari **Bos Wilayah** di layar awal atau Pusat Misi. Tiga arena dapat dipilih sejak awal. Setiap bos memiliki tiga fase. Setiap fase yang diselesaikan pertama kali memberi 50 XP Ekspedisi. Progres disimpan terpisah per bos. Jika kalah atau keluar sebelum menuntaskan fase, pemain dapat mencoba lagi dari awal fase tersebut.
+
+| Bos | Wilayah | Cara menghindar |
+| --- | --- | --- |
+| Ratu Duri | Kebun Kehidupan | Keluar dari lingkaran spora dan bergerak melintasi jalur akar |
+| Pari Badai | Pesisir | Cari celah dan bertahan di sana sampai ombak lewat |
+| Elang Dinamo | Bengkel dan Energi | Bergerak ke samping atau diagonal untuk keluar dari kisi laser |
+
+Gunakan joystick, ketuk arena, atau tekan WASD. Tombol **Hindar** (Spasi) tersedia sekali saat peringatan muncul. Tanpa input arah, tombol ini mencoba mencari tempat aman. Balas dengan **Pulsa** (F) setelah inti berubah hijau. Dua balasan menyelesaikan satu fase. Tempo dapat diatur di menu Bos Wilayah. Setelah kalah, pilih **Ulangi · Santai** untuk memperpanjang waktu reaksi.
+
 ## Usulan lanjutan 2.0
 
 | Tahap | Pengembangan | Sasaran uji |
 | --- | --- | --- |
-| 46 | Bos wilayah dengan pola gerak dan fase berbeda | Semua serangan dapat dihindari dengan kontrol sentuh |
 | 47 | Pohon kemampuan dan pilihan gaya bermain | Pilihan bisa diubah tanpa menggandakan hadiah |
 | 48 | Detail lingkungan serta optimasi HP dan laptop | Uji 10 menit di Safari iPhone 13, Android dan laptop, termasuk rotasi layar |

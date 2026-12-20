@@ -1,3 +1,5 @@
+import {mountBosses} from './game/regionalUI';
+import {newRecord} from './game/regionalBoss';
 import {mountCrystal} from './game/crystalUI';
 import {caveXP,newCave} from './game/crystalCave';
 import {createWildUI} from './game/wildUI';
@@ -247,8 +249,10 @@ app.innerHTML = `
       <label class="mode-label" for="input-mode">Saya bermain dengan</label>
       <select id="input-mode"><option value="laptop">Laptop · keyboard & mouse</option><option value="hp">HP · analog & sentuh</option><option value="ifp">IFP · satu sentuhan & tombol besar</option></select>
       <button class="primary start-button" id="start">Mulai menjelajah ${icon('arrow')}</button>
-      <button id="welcome-wild" class="wild-entry" type="button"><small>2.0</small> Rimba Liar <span>Petualangan 3D ›</span></button>
+      <div class="adventure-picks">
+      <button id="welcome-wild" class="wild-entry" type="button"><small>2.0</small> Rimba Liar <span>Jelajah 3D ›</span></button>
       <button id="welcome-cave" class="wild-entry" type="button"><small>2.0</small> Gua Kristal <span>Dungeon ›</span></button>
+      <button id="welcome-boss" class="wild-entry" type="button">Bos Wilayah <span>3 bos ›</span></button></div>
       <button type="button" class="secondary" id="welcome-missions">Pusat Misi</button>
       <button type="button" class="secondary" id="welcome-class">Mode Kelas</button>
       <label class="check-label"><input type="checkbox" id="fullscreen"> Gunakan layar penuh</label>
@@ -1894,6 +1898,28 @@ function showVault(secret=false,leave:()=>void=showMissionCenter){
     },
   });
 }
+function bossLabel(){
+  const count=Object.values(expedition.bosses??newRecord()).filter(n=>n===3).length;
+  return count?count+'/3 tuntas':'3 bos';
+}
+function showBosses(){
+  if(!world||classroom||storageBlocked||importBusy||travelling||classBusy||world.onPatrolFrame)return;
+  if(!started)startPlaying();
+  openPanel('Bos wilayah','','EKSPEDISI 2.0');
+  panel.classList.remove('character-interaction','npc-conversation');
+  world.arenaOpen=true;
+  disposeArena=mountBosses($('panel-content'),{
+    record:expedition.bosses??newRecord(),appearance:appearance??undefined,
+    resolution:preferences.resolution,reduced:preferences.reducedMotion,tempo:preferences.combatTempo,
+    bonuses:explorerProfile().bonuses,cue:low=>fieldAudio.cue(preferences.effects,low),leave:showMissionCenter,
+    save:async bosses=>{
+      if(classroom||storageBlocked||importBusy)return false;
+      expedition={...expedition,bosses};
+      return saveExplorer();
+    },
+  });
+}
+$('welcome-boss').onclick=showBosses;
 function caveLabel(){
   const xp=caveXP(expedition.cave);
   return xp===200?'Tuntas':expedition.cave?'Lanjut · '+xp+' XP':'Dungeon';
@@ -1935,7 +1961,11 @@ function showMissionCenter() {
     cave.id='center-cave';cave.className='wild-entry';
     cave.innerHTML='<small>2.0</small> Gua Kristal <span>'+caveLabel()+' ›</span>';
     cave.onclick=showCrystal;
-    $('open-kit').after(entry,cave);
+    const boss=document.createElement('button');
+    boss.id='center-boss';boss.className='wild-entry';
+    boss.innerHTML='<small>2.0</small> Bos Wilayah <span>'+bossLabel()+' ›</span>';
+    boss.onclick=showBosses;
+    $('open-kit').after(entry,cave,boss);
   }
 }
 const wildUI=createWildUI({
@@ -1950,7 +1980,7 @@ const wildUI=createWildUI({
 });
 function wildLabel(){
   const count=expedition.wild?.length??0;
-  return count===4?'Main lagi':count?'Lanjut · '+count+'/3 suar':'Petualangan 3D';
+  return count===4?'Main lagi':count?'Lanjut · '+count+'/3 suar':'Jelajah 3D';
 }
 async function enterWild(){
   if(!world||world.onPatrolFrame||classBusy||classroom||storageBlocked||importBusy||travelling)return;
@@ -2325,6 +2355,8 @@ async function initialize() {
     $('welcome-wild').hidden=!!classroom;
     $('welcome-cave').querySelector('span')!.textContent=caveLabel()+' ›';
     $('welcome-cave').hidden=!!classroom;
+    $('welcome-boss').querySelector('span')!.textContent=bossLabel()+' ›';
+    $('welcome-boss').hidden=!!classroom;
     if (settled !== saved) persist();
     if (classRun) modeSelect.value = classRun.controller;
     if (classroom) $('start').firstChild!.textContent = 'Lanjutkan sesi kelas ';
