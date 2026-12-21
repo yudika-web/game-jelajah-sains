@@ -2,14 +2,14 @@ import {Plane,Raycaster,Vector2,Vector3,WebGLRenderer} from 'three';
 import {crystalView} from '../engine/crystalView';
 import {MovementController,analogInput} from '../engine/movement';
 import {findPath,type Point} from '../engine/navigation';
-import {renderRatio,type ResolutionMode} from '../engine/screenResolution';
+import {AdventureDisplay,type DisplayOptions} from '../engine/adventureDisplay';
 import {approach,caveArea,caveXP,chambers,doors,openSun,rotate,routes,solved,spawn,traceBeam,
   type CaveProgress,type Room,type Route} from './crystalCave';
 import type {Appearance} from './appearance';
 import './crystal.css';
 
-interface Options{
-  progress:CaveProgress;appearance?:Appearance;resolution:ResolutionMode;reduced:boolean;
+interface Options extends DisplayOptions{
+  progress:CaveProgress;appearance?:Appearance;reduced:boolean;
   leave():void;save(p:CaveProgress):Promise<boolean>;cue(positive:boolean):void;
 }
 const dist=(p:Point,q:Point)=>Math.hypot(p.x-q.x,p.z-q.z);
@@ -28,6 +28,7 @@ export function mountCrystal(root:HTMLElement,c:Options){
   const events=new AbortController(),{signal}=events;
   const view=crystalView(c.appearance);
   const renderer=new WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'});
+  const display=new AdventureDisplay(renderer,c);
   const mover=new MovementController(),keys=new Set<string>();
   let practice:CaveProgress|undefined;
   let state=c.progress,pos=spawn(),area=caveArea(state.room),path:Point[]=[];
@@ -39,7 +40,7 @@ export function mountCrystal(root:HTMLElement,c:Options){
   const complete=()=>state.room!=='hall'&&solved(state,state.room);
   function stop(){
     keys.clear();input={x:0,z:0};stickId=-1;stick.firstElementChild!.removeAttribute('style');
-    path=[];arrival=-1;mover.stop();
+    path=[];arrival=-1;mover.stop();dirty=true;
   }
   function positions(){
     const hall=state.room==='hall';
@@ -51,8 +52,7 @@ export function mountCrystal(root:HTMLElement,c:Options){
   }
   function resize(){
     const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
-    renderer.setPixelRatio(renderRatio(c.resolution,devicePixelRatio,w,h,matchMedia('(pointer:coarse)').matches,false));
-    renderer.setSize(w,h,false);view.resize(w/h);positions();dirty=true;
+    display.resize(w,h,devicePixelRatio,matchMedia('(pointer:coarse)').matches);view.resize(w/h);positions();dirty=true;
   }
   function layout(){
     const room=state.room,hall=room==='hall';
@@ -217,11 +217,14 @@ export function mountCrystal(root:HTMLElement,c:Options){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)menu();},{signal});
   function animate(now:number){
     frame=requestAnimationFrame(animate);
-    const dt=last?Math.min(.15,(now-last)/1000):0;
-    last=now;
-    if(paused()&&!dirty)return;
+    if(paused()){display.pause();last=0;if(!dirty)return;}
     const x=input.x+Number(keys.has('d'))-Number(keys.has('a'));
     const z=input.z+Number(keys.has('s'))-Number(keys.has('w'));
+    const idle=!x&&!z&&!path.length&&!mover.speed&&arrival<0;
+    if(!dirty&&idle&&c.reduced){last=0;display.pause();return;}
+    if(!dirty&&!display.tick(now,idle))return;
+    const dt=last?Math.min(.15,(now-last)/1000):0;
+    last=now;
     const step=mover.step(pos,{x,z},0,false,path,paused()?0:dt,area);
     if(arrival>=0&&(step.arrived||step.blocked)){
       const i=arrival;arrival=-1;

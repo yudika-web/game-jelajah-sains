@@ -397,7 +397,8 @@ export class World {
   private mobileDisplay=false;
   private syncResolution(){
     const ratio=renderRatio(this.resolution,devicePixelRatio,innerWidth,innerHeight,this.mobileDisplay,this.lowQuality,this.resolutionScale);
-    if(this.renderer.getPixelRatio()!==ratio)this.renderer.setPixelRatio(ratio);
+    if(this.renderer.getPixelRatio()!==ratio||this.canvas.width!==Math.floor(innerWidth*ratio)||
+      this.canvas.height!==Math.floor(innerHeight*ratio))this.renderer.setDrawingBufferSize(innerWidth,innerHeight,ratio);
     this.canvas.dataset.pixelRatio=String(ratio);
     this.canvas.dataset.resolution=this.resolution;
   }
@@ -883,7 +884,7 @@ export class World {
   private resize() {
     this.followCamera.resize(innerWidth, innerHeight);
     this.syncResolution();
-    this.renderer.setSize(innerWidth, innerHeight);
+    this.sampler.reset();
     this.redraw=true;
   }
   private metric(key:string,value:string) {

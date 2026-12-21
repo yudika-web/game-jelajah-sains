@@ -181,8 +181,14 @@ Tiap pemulihan dan perlindungan otomatis dari pohon berlaku sekali per fase bos 
 
 **Gaya cepat** membagi seluruh poin secara otomatis. Pilih **Atur ulang** untuk merancang kombinasi sendiri. Pilih **Simpan** untuk mengaktifkan pilihan atau **Kembali** untuk membatalkan. Mengubah susunan gratis dan tidak mengubah hadiah. Pilihan disertakan dalam cadangan progres.
 
+## Big Update 2.0 · Tahap 48 · Lingkungan dan kinerja
+
+Dari layar awal, coba **Bos Wilayah → Pari Badai**. Mercusuar, perahu dan pelampung mengelilingi arena. Garis emas menandai batas gerak. Hindari jalur merah, lalu gunakan **Pulsa** saat inti terbuka. Ratu Duri bertarung di antara air mancur dan teratai. Turbin dan kumparan mengelilingi arena Elang Dinamo.
+
+Di **Rimba Liar**, cari jejak kaki satwa di jalur menuju suar. Di **Gua Kristal**, amati gugus mineral di tepi simpang. Petunjuk, hadiah dan progres lama tetap berlaku.
+
+Buka **Pengaturan → Resolusi**. Pilih **Otomatis** untuk menyesuaikan beban gambar, **HD** untuk mengutamakan ketajaman, atau **Hemat** untuk mengurangi jumlah piksel. **Hemat baterai** membatasi pembaruan tampilan hingga 30 kali per detik saat bermain. **Kurangi gerakan kamera & animasi** juga menghentikan penggambaran berulang saat pemain diam di Gua Kristal.
+
 ## Usulan lanjutan 2.0
 
-| Tahap | Pengembangan | Sasaran uji |
-| --- | --- | --- |
-| 48 | Detail lingkungan serta optimasi HP dan laptop | Uji 10 menit di Safari iPhone 13, Android dan laptop, termasuk rotasi layar |
+Tahap 48 menutup pengembangan fitur dalam rencana ini. Validasi perangkat fisik masih diperlukan. Mainkan selama 10 menit di Safari iPhone 13, Chrome Android dan laptop Windows. Putar layar HP dan ubah ukuran jendela laptop. Catat respons kontrol, keterbacaan, suhu dan penggunaan baterai. Periksa juga peluncur Windows dan progres setelah membuka ulang permainan.

@@ -1,3 +1,4 @@
+import {basin,surround} from './arenaScenery';
 import * as T from 'three';
 import {EnvironmentKit} from './environmentKit';
 import {disposeRegion} from './disposeRegion';
@@ -36,7 +37,8 @@ function landscape(scene:T.Scene,id:BossId){
   let seed=42;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   scene.background=new T.Color(garden?'#102f37':sea?'#09324a':'#162238');
-  k.box(60,.3,60,garden?'#12473e':sea?'#087890':'#152738',0,-.87,0);
+  basin(scene,id);
+  surround(k,id);
   // Distinct play surface and border shared by the hit tests and controls.
   const tiles=garden?['#4e7967','#517967','#557969']:sea?['#527d88','#55818e','#527e87']:['#42596d','#455e70','#485d71'];
   for(let i=0;i<12;i++)for(let j=0;j<8;j++){

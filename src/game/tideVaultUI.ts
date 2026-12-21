@@ -1,4 +1,4 @@
-import {renderRatio,type ResolutionMode} from '../engine/screenResolution';
+import {AdventureDisplay,type DisplayOptions} from '../engine/adventureDisplay';
 import {WebGLRenderer} from 'three';
 import {framing,vaultScene} from '../engine/tideVaultView';
 import type {Appearance} from './appearance';
@@ -6,7 +6,7 @@ import {adjacent,cells,Chamber,col,floorAt,Guardian,melody,mergeVault,pearlCells
   routeTo,row,seals,secretOpen,switches,vaultNames,type VaultProgress} from './tideVault';
 import './tideVault.css';
 
-interface Options{
+interface Options extends DisplayOptions{
   progress:VaultProgress;
   secret:boolean;
   exitLabel:string;
@@ -14,7 +14,6 @@ interface Options{
   leave:()=>void;
   appearance?:Appearance;
   reduced:boolean;
-  resolution:ResolutionMode;
   bonus:number;
   cue:(success:boolean,note?:number)=>void;
 }
@@ -44,6 +43,7 @@ export function mountVault(root:HTMLElement,c:Options){
   </section>`;
   const canvas=root.querySelector('canvas')!,grid=get('grid'),sheet=get('sheet'),controls=get('controls');
   const renderer=new WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'});
+  const display=new AdventureDisplay(renderer,c);
   const view=vaultScene(c.appearance);
   const {width,height,depth,top}=framing;
   Object.assign(grid.style,{left:50-250/width+'%',top:(top-depth*2.5)*100/height+'%',width:500/width+'%',height:500*depth/height+'%'});
@@ -56,8 +56,7 @@ export function mountVault(root:HTMLElement,c:Options){
   let frame=0,last=0,dirty=true;
   function resize(){
     const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
-    renderer.setPixelRatio(renderRatio(c.resolution,devicePixelRatio,w,h,true,false));
-    renderer.setSize(w,h,false);
+    display.resize(w,h,devicePixelRatio,matchMedia('(pointer:coarse)').matches);
     dirty=true;
   }
   const observer=new ResizeObserver(resize);
@@ -244,6 +243,8 @@ export function mountVault(root:HTMLElement,c:Options){
   }
   function animate(now:number){
     frame=requestAnimationFrame(animate);
+    if(paused||busy||!path.length&&!boss){display.pause();last=0;if(!dirty)return;}
+    if(!dirty&&!display.tick(now))return;
     const dt=last?Math.min(.12,(now-last)/1000):0;last=now;
     if(!paused&&!busy){
       if(path.length){

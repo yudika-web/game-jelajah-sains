@@ -1,3 +1,5 @@
+import {wildTrail} from './wildTrail';
+import {rosette} from './arenaScenery';
 import * as T from 'three';
 import {echoRadius,pillars,sites,tower,type WildRun} from '../game/wildRun';
 import {wildIds,type WildId} from '../game/wildProgress';
@@ -45,6 +47,12 @@ function ruin(root:T.Group){
         const w=j===0||j===7-i*2?1.62:1.2;
         k.box(w,.49,w,j%2?stone:'#506967',x,.25+j*.5,z,0,Math.sin(j)*.08);
       }
+      const top=4-i;
+      for(const y of [.56,top-.32]){
+        k.box(1.05,.09,1.09,brass,x,y,z);
+        k.box(1.16,.09,1.16,'#274653',x,y+.1,z);
+      }
+      k.shape(new T.TorusGeometry(.49,.045,5,18),brass,x,top+.45,z);
       k.shape(new T.OctahedronGeometry(.5),violet,x,4.45-i,z,.63,1.7,.63);
   }
   for(const s of [-1,1]){
@@ -74,6 +82,7 @@ function forestEdge(root:T.Group){
       const a=j*1.26;
       k.shape(new T.OctahedronGeometry(.42),j%2?'#8ec94d':'#4c9b4c',x+.34*Math.sin(a),.8,z+.34*Math.cos(a),.39,1.28,.23,.85,a);
     }
+    if(i%3===0)rosette(k,x,1.28,z,.46,i%2?'#feb74d':'#fa80ac');
     if(i%3===0)for(let j=0;j<4;j++)
       k.rock(x+random()-.5,1.12+random()*.18,z+random()-.5,.15,.15,.15,i%2?'#ffe266':'#ff85ad',j);
     if(z>-39){
@@ -82,12 +91,19 @@ function forestEdge(root:T.Group){
         ['#bd935e','#cfaf79','#d9c58e','#a1a851'][j%4],j);
     }
   }
+  // Understory behind the canopy rail on either side of the ruins.
+  for(let i=0;i<32;i++){
+    const x=-75+i%16,z=(i<16?-84:-64)+(random()-.5);
+    k.rock(x,.42,z,1.28,1.22,1.39,i%2?'#215744':'#416c47',i);
+    for(let j=0;j<5;j++)k.shape(new T.OctahedronGeometry(.76),j%2?'#4a9a59':'#699f46',x,1.33,z,.36,1.6,.3,1.14,j*1.26);
+    rosette(k,x,1.94,z,.53,i%2?'#fa97af':'#f7ce63');
+  }
   k.finish();
 }
 export function wildView(scene:T.Scene){
   const root=new T.Group();root.name='rimba-liar';scene.add(root);
   const lights=wildIds.map(id=>lantern(root,id));
-  ruin(root);forestEdge(root);
+  ruin(root);forestEdge(root);wildTrail(root);
   const foes=new Map<WildId,{b:Patrol;view:ReturnType<typeof patrolView>}>();
   const ring=new T.Mesh(new T.RingGeometry(echoRadius-.17,echoRadius,64),new T.MeshBasicMaterial({color:'#f7ccff'}));
   ring.rotation.x=-Math.PI/2;

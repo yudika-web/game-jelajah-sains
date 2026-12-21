@@ -1899,6 +1899,7 @@ function showVault(secret=false,leave:()=>void=showMissionCenter){
   world.arenaOpen=true;
   disposeArena=mountVault($('panel-content'),{
     progress:expedition.vault??newVault(),secret,leave,exitLabel:leave===showMissionCenter?'Pusat Misi':'Kembali ke Atlas',appearance:appearance??undefined,
+    batterySaver:preferences.batterySaver,lowQuality:preferences.lowQuality,
     resolution:preferences.resolution,reduced:preferences.reducedMotion,bonus:explorerProfile().bonuses.extraTime,
     cue:(ok,note)=>fieldAudio.cue(preferences.effects,!ok,note),
     save:async vault=>{
@@ -1920,6 +1921,7 @@ function showBosses(tempo:CombatTempo=preferences.combatTempo){
   world.arenaOpen=true;
   disposeArena=mountBosses($('panel-content'),{
     record:expedition.bosses??newRecord(),appearance:appearance??undefined,
+    batterySaver:preferences.batterySaver,lowQuality:preferences.lowQuality,
     resolution:preferences.resolution,reduced:preferences.reducedMotion,tempo,
     profile:explorerProfile,tree:current=>showTree(()=>showBosses(current)),cue:low=>fieldAudio.cue(preferences.effects,low),leave:showMissionCenter,
     save:async bosses=>{
@@ -1942,6 +1944,7 @@ function showCrystal(){
   world.arenaOpen=true;
   disposeArena=mountCrystal($('panel-content'),{
     progress:expedition.cave??newCave(),appearance:appearance??undefined,
+    batterySaver:preferences.batterySaver,lowQuality:preferences.lowQuality,
     resolution:preferences.resolution,reduced:preferences.reducedMotion,
     cue:ok=>fieldAudio.cue(preferences.effects,!ok),leave:showMissionCenter,
     save:async cave=>{

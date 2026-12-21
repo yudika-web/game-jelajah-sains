@@ -1,7 +1,7 @@
 import {Plane,Raycaster,Vector2,Vector3,WebGLRenderer} from 'three';
 import {analogInput} from '../engine/movement';
 import {portrait,regionalView} from '../engine/regionalView';
-import {renderRatio,type ResolutionMode} from '../engine/screenResolution';
+import {AdventureDisplay,type DisplayOptions} from '../engine/adventureDisplay';
 import type {Appearance} from './appearance';
 import {budget,treeLabel,spent,blankTree} from './talentTree';
 import type {Profile} from './explorerKit';
@@ -9,8 +9,8 @@ import {bosses,bossIds,bossXP,limit,RegionalDuel,type BossId,type BossRecord} fr
 import {tempoLabels,type CombatTempo} from './combatTempo';
 import './regional.css';
 
-interface Context{
-  record:BossRecord;appearance?:Appearance;resolution:ResolutionMode;reduced:boolean;
+interface Context extends DisplayOptions{
+  record:BossRecord;appearance?:Appearance;reduced:boolean;
   tempo:CombatTempo;profile():Profile;tree(tempo:CombatTempo):void;
   save(record:BossRecord):Promise<boolean>;leave():void;cue(warning:boolean):void;
 }
@@ -37,6 +37,7 @@ export function mountBosses(root:HTMLElement,c:Context){
   const play=el('play'),sheet=el('sheet'),lobby=el('lobby'),stick=el('stick');
   const dash=el('dash') as HTMLButtonElement,pulse=el('pulse') as HTMLButtonElement;
   const renderer=new WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+  const display=new AdventureDisplay(renderer,c);
   const images=new Map(bossIds.map(id=>[id,portrait(renderer,id)]));
   const events=new AbortController(),{signal}=events;
   const keys=new Set<string>();
@@ -46,7 +47,7 @@ export function mountBosses(root:HTMLElement,c:Context){
   function clear(){
     pointer=-1;keys.clear();joy={x:0,z:0};stick.firstElementChild!.removeAttribute('style');
     if(duel)duel.target=undefined;
-    last=0;
+    last=0;display.pause();
   }
   function openLobby(){
     clear();cancelAnimationFrame(frame);play.hidden=sheet.hidden=true;lobby.hidden=false;
@@ -79,8 +80,7 @@ export function mountBosses(root:HTMLElement,c:Context){
   function resize(){
     if(!view||!duel)return;
     const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
-    renderer.setPixelRatio(renderRatio(c.resolution,devicePixelRatio,w,h,matchMedia('(pointer:coarse)').matches,false));
-    renderer.setSize(w,h,false);view.resize(w/h);
+    display.resize(w,h,devicePixelRatio,matchMedia('(pointer:coarse)').matches);view.resize(w/h);
     view.draw(duel,0,c.reduced);renderer.render(view.scene,view.camera);
   }
   function start(id:BossId,phase:number){
@@ -147,6 +147,7 @@ export function mountBosses(root:HTMLElement,c:Context){
   }
   function loop(now:number){
     if(!active()||!duel||!view)return;
+    if(!display.tick(now)){frame=requestAnimationFrame(loop);return;}
     const b=duel,beat=b.beat;
     const dt=last?Math.min(.12,(now-last)/1000):0;
     last=now;b.advance(dt,input());

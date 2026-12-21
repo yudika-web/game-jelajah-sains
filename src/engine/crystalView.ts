@@ -1,3 +1,4 @@
+import {basin,crystalShelf} from './arenaScenery';
 import * as T from 'three';
 import {chambers,doors,openSun,routes,solved,traceBeam,type CaveProgress} from '../game/crystalCave';
 import type {Appearance} from '../game/appearance';
@@ -19,7 +20,7 @@ function cavern(scene:T.Scene){
   const k=new EnvironmentKit(scene);
   let seed=97;
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  k.box(80,.3,80,'#061626',0,-1,0);
+  basin(scene,'cave');crystalShelf(k);
   // Interlocking slate beds and brass inlay around the central compass.
   for(let i=-7;i<7;i++)for(let j=-6;j<6;j++){
     const x=i+.5,z=j+.5;
