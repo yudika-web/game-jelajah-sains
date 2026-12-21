@@ -1,6 +1,10 @@
 # Jelajah Sains
 
-**Big Update 2.0 · Tahap 46 · Bos Wilayah** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=46) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-46/unduhan/Jelajah-Sains-Tahap-46-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-46.md)
+**Big Update 2.0 · Tahap 47 · Pohon kemampuan** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=47) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-47/unduhan/Jelajah-Sains-Tahap-47-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-47.md)
+
+Pilih **Pusat Misi → Pohon kemampuan**. Tekan **Penjaga** di bagian Gaya cepat, lalu **Simpan** untuk mendapat satu hati tambahan di Rimba Liar dan Bos Wilayah. Coba juga Gesit, Pemburu, atau susun sendiri kombinasi hingga lima poin. Poin dapat diatur ulang gratis.
+
+**Tahap 46 · Bos Wilayah** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=46) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-46/unduhan/Jelajah-Sains-Tahap-46-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-46.md)
 
 Pilih **Bos Wilayah** di layar awal atau Pusat Misi. Hadapi Ratu Duri, Pari Badai dan Elang Dinamo dalam urutan bebas. Hindari tanda merah dengan joystick, WASD atau ketuk arena. Gunakan **Hindar** (Spasi) jika perlu, lalu balas dengan **Pulsa** (F) saat inti hijau. Setiap fase yang selesai tersimpan otomatis.
 
