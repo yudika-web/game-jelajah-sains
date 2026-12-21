@@ -1,6 +1,12 @@
 # Jelajah Sains
 
-**Big Update 2.0 · Tahap 47 · Pohon kemampuan** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=47) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-47/unduhan/Jelajah-Sains-Tahap-47-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-47.md)
+**Big Update 2.0 · Tahap 48 · Lingkungan dan kinerja** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=48) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-48/unduhan/Jelajah-Sains-Tahap-48-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-48.md)
+
+Coba **Bos Wilayah → Pari Badai**. Cari celah di antara ombak, lalu tekan **Pulsa** saat inti berubah hijau. Putar layar untuk melihat kapal riset dan kedua mercusuar. Di **Pengaturan**, pilih **Otomatis** agar resolusi mengikuti beban perangkat atau **HD** untuk mengutamakan ketajaman.
+
+![Pertarungan melawan Pari Badai dalam posisi mendatar](docs/evidence/tahap-48/mantawide.png)
+
+**Tahap 47 · Pohon kemampuan** [Mainkan di HP atau laptop](https://yudika-web.github.io/game-jelajah-sains/?v=47) · [Unduh ZIP Windows/HTML](https://raw.githubusercontent.com/yudika-web/game-jelajah-sains/tahap-47/unduhan/Jelajah-Sains-Tahap-47-Windows.zip) · [Panduan bergambar dan hasil uji](docs/tahap-47.md)
 
 Pilih **Pusat Misi → Pohon kemampuan**. Tekan **Penjaga** di bagian Gaya cepat, lalu **Simpan** untuk mendapat satu hati tambahan di Rimba Liar dan Bos Wilayah. Coba juga Gesit, Pemburu, atau susun sendiri kombinasi hingga lima poin. Poin dapat diatur ulang gratis.
 

@@ -1,0 +1,600 @@
+{
+  "renderer": "SwiftShader",
+  "concurrent": true,
+  "results": [
+    {
+      "id": "phone-390",
+      "dpr": 3,
+      "browser": "156.0.8078.79",
+      "samples": [
+        {
+          "scene": "town",
+          "ms": 60042,
+          "draws": 76,
+          "fps": 1.27,
+          "p95ms": 1526,
+          "resolution": "auto",
+          "buffer": [
+            585,
+            1266
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        {
+          "scene": "town",
+          "ms": 60034,
+          "draws": 89,
+          "fps": 1.48,
+          "p95ms": 1338,
+          "resolution": "auto",
+          "buffer": [
+            1266,
+            585
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            844,
+            390
+          ]
+        },
+        {
+          "scene": "wild",
+          "ms": 60001,
+          "draws": 85,
+          "fps": 1.42,
+          "p95ms": 1244,
+          "resolution": "auto",
+          "buffer": [
+            1266,
+            585
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            844,
+            390
+          ]
+        },
+        {
+          "scene": "wild",
+          "ms": 60003,
+          "draws": 112,
+          "fps": 1.87,
+          "p95ms": 1186,
+          "resolution": "auto",
+          "buffer": [
+            585,
+            1266
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        {
+          "scene": "cave",
+          "ms": 60001,
+          "draws": 59,
+          "fps": 0.98,
+          "p95ms": 1845,
+          "resolution": "auto",
+          "buffer": [
+            585,
+            915
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        {
+          "scene": "cave",
+          "ms": 60002,
+          "draws": 65,
+          "fps": 1.08,
+          "p95ms": 1893,
+          "resolution": "auto",
+          "buffer": [
+            1266,
+            453
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            844,
+            390
+          ]
+        },
+        {
+          "scene": "boss",
+          "ms": 60003,
+          "draws": 37,
+          "fps": 0.62,
+          "p95ms": 4878,
+          "resolution": "hd",
+          "buffer": [
+            2532,
+            879
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            844,
+            390
+          ]
+        },
+        {
+          "scene": "boss",
+          "ms": 60000,
+          "draws": 47,
+          "fps": 0.78,
+          "p95ms": 2293,
+          "resolution": "hd",
+          "buffer": [
+            1170,
+            1839
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        {
+          "scene": "boss",
+          "ms": 60001,
+          "draws": 42,
+          "fps": 0.7,
+          "p95ms": 3448,
+          "resolution": "hd",
+          "buffer": [
+            2532,
+            879
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            844,
+            390
+          ]
+        },
+        {
+          "scene": "boss",
+          "ms": 60003,
+          "draws": 46,
+          "fps": 0.77,
+          "p95ms": 2481,
+          "resolution": "hd",
+          "buffer": [
+            1170,
+            1839
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            390,
+            844
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "phone-360",
+      "dpr": 2,
+      "browser": "156.0.8078.79",
+      "samples": [
+        {
+          "scene": "town",
+          "ms": 60006,
+          "draws": 87,
+          "fps": 1.45,
+          "p95ms": 1251,
+          "resolution": "auto",
+          "buffer": [
+            540,
+            1200
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            360,
+            800
+          ]
+        },
+        {
+          "scene": "town",
+          "ms": 60001,
+          "draws": 88,
+          "fps": 1.47,
+          "p95ms": 1325,
+          "resolution": "auto",
+          "buffer": [
+            1200,
+            540
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            800,
+            360
+          ]
+        },
+        {
+          "scene": "wild",
+          "ms": 60003,
+          "draws": 108,
+          "fps": 1.8,
+          "p95ms": 1096,
+          "resolution": "auto",
+          "buffer": [
+            1200,
+            540
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            800,
+            360
+          ]
+        },
+        {
+          "scene": "wild",
+          "ms": 60000,
+          "draws": 99,
+          "fps": 1.65,
+          "p95ms": 1425,
+          "resolution": "auto",
+          "buffer": [
+            540,
+            1200
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            360,
+            800
+          ]
+        },
+        {
+          "scene": "cave",
+          "ms": 60001,
+          "draws": 57,
+          "fps": 0.95,
+          "p95ms": 1962,
+          "resolution": "auto",
+          "buffer": [
+            540,
+            849
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            360,
+            800
+          ]
+        },
+        {
+          "scene": "cave",
+          "ms": 60031,
+          "draws": 60,
+          "fps": 1,
+          "p95ms": 2174,
+          "resolution": "auto",
+          "buffer": [
+            1200,
+            408
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            800,
+            360
+          ]
+        },
+        {
+          "scene": "boss",
+          "ms": 60001,
+          "draws": 60,
+          "fps": 1,
+          "p95ms": 2159,
+          "resolution": "hd",
+          "buffer": [
+            1600,
+            526
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            800,
+            360
+          ]
+        },
+        {
+          "scene": "boss",
+          "ms": 60001,
+          "draws": 68,
+          "fps": 1.13,
+          "p95ms": 1700,
+          "resolution": "hd",
+          "buffer": [
+            720,
+            1138
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            360,
+            800
+          ]
+        },
+        {
+          "scene": "boss",
+          "ms": 60003,
+          "draws": 63,
+          "fps": 1.05,
+          "p95ms": 2260,
+          "resolution": "hd",
+          "buffer": [
+            1600,
+            526
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            800,
+            360
+          ]
+        },
+        {
+          "scene": "boss",
+          "ms": 60002,
+          "draws": 76,
+          "fps": 1.27,
+          "p95ms": 1837,
+          "resolution": "hd",
+          "buffer": [
+            720,
+            1138
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            360,
+            800
+          ]
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "laptop",
+      "dpr": 1,
+      "browser": "156.0.8078.79",
+      "samples": [
+        {
+          "scene": "town",
+          "ms": 60021,
+          "draws": 55,
+          "fps": 0.92,
+          "p95ms": 2995,
+          "resolution": "auto",
+          "buffer": [
+            517,
+            280
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            940,
+            510
+          ]
+        },
+        {
+          "scene": "town",
+          "ms": 60006,
+          "draws": 89,
+          "fps": 1.48,
+          "p95ms": 1258,
+          "resolution": "auto",
+          "buffer": [
+            704,
+            321
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            1280,
+            585
+          ]
+        },
+        {
+          "scene": "wild",
+          "ms": 60028,
+          "draws": 122,
+          "fps": 2.03,
+          "p95ms": 1033,
+          "resolution": "auto",
+          "buffer": [
+            704,
+            321
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            1280,
+            585
+          ]
+        },
+        {
+          "scene": "wild",
+          "ms": 60002,
+          "draws": 108,
+          "fps": 1.8,
+          "p95ms": 1197,
+          "resolution": "auto",
+          "buffer": [
+            517,
+            280
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            940,
+            510
+          ]
+        },
+        {
+          "scene": "cave",
+          "ms": 60002,
+          "draws": 59,
+          "fps": 0.98,
+          "p95ms": 1652,
+          "resolution": "auto",
+          "buffer": [
+            517,
+            211
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            940,
+            510
+          ]
+        },
+        {
+          "scene": "cave",
+          "ms": 60001,
+          "draws": 47,
+          "fps": 0.78,
+          "p95ms": 2362,
+          "resolution": "auto",
+          "buffer": [
+            704,
+            253
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            1280,
+            585
+          ]
+        },
+        {
+          "scene": "boss",
+          "ms": 60000,
+          "draws": 49,
+          "fps": 0.82,
+          "p95ms": 2294,
+          "resolution": "hd",
+          "buffer": [
+            1280,
+            449
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            1280,
+            585
+          ]
+        },
+        {
+          "scene": "boss",
+          "ms": 60000,
+          "draws": 48,
+          "fps": 0.8,
+          "p95ms": 2317,
+          "resolution": "hd",
+          "buffer": [
+            940,
+            413
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            940,
+            510
+          ]
+        },
+        {
+          "scene": "boss",
+          "ms": 60023,
+          "draws": 59,
+          "fps": 0.98,
+          "p95ms": 1763,
+          "resolution": "hd",
+          "buffer": [
+            1280,
+            449
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            1280,
+            585
+          ]
+        },
+        {
+          "scene": "boss",
+          "ms": 60001,
+          "draws": 48,
+          "fps": 0.8,
+          "p95ms": 2201,
+          "resolution": "hd",
+          "buffer": [
+            940,
+            413
+          ],
+          "losses": 0,
+          "focused": true,
+          "visible": true,
+          "viewport": [
+            940,
+            510
+          ]
+        }
+      ],
+      "errors": []
+    }
+  ]
+}
