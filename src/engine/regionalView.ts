@@ -3,7 +3,7 @@ import {EnvironmentKit} from './environmentKit';
 import {disposeRegion} from './disposeRegion';
 import {createCharacter} from './character';
 import {CharacterAnimator,turnToward} from './characterAnimator';
-import {buildSparks,buildSlipstream} from './combatEffects';
+import {buildSparks,buildSlipstream,buildTwinPulse} from './combatEffects';
 import {kick} from './combatMotion';
 import {createBoss} from './regionalCreatures';
 import type {Appearance} from '../game/appearance';
@@ -188,6 +188,9 @@ export function regionalView(id:BossId,appearance?:Appearance){
   shadow.rotation.x=flat;shadow.scale.set(2.2,1.08,1);
   const pulse=light(scene,new T.IcosahedronGeometry(.26,2),'#e5ffff');
   light(pulse,torus(.46,.062),'#60ffdb');
+  let twin:ReturnType<typeof buildTwinPulse>|undefined;
+  const barrier=light(scene,new T.IcosahedronGeometry(1.18,1),gold,.22);
+  light(barrier,new T.IcosahedronGeometry(1.19,1),'#fff3ae',.6).material.wireframe=true;
   const sparks=buildSparks(scene),wake=buildSlipstream(effects);
   let fields:Zone[]|undefined,drawers:ReturnType<typeof warning>[]=[],time=0;
   return {scene,camera,
@@ -223,12 +226,19 @@ export function regionalView(id:BossId,appearance?:Appearance){
       animator.update(dt,dt?travelled:0,still);
       marker.visible=!!b.target;if(b.target)marker.position.set(b.target.x,.14,b.target.z);
       wake(b,p,still);
+      barrier.visible=b.shielded&&beat==='exposed'&&b.age<.65;
+      if(barrier.visible){
+        barrier.position.set(p.x,1,p.z);
+        barrier.scale.setScalar(still?1:1+.15*Math.sin(Math.PI*b.age/.65));
+      }
       pulse.visible=beat==='pulse'&&f<.64;
       if(pulse.visible){
         const q=f/.64;
         pulse.position.set(b.shot.x+(e.x-b.shot.x)*q,1+q,b.shot.z+(e.z-b.shot.z)*q);
         pulse.lookAt(e.x,2,e.z);
       }
+      if(b.twinPulse&&!twin)twin=buildTwinPulse(scene,pulse);
+      twin?.(b.twinPulse,f/.64,still);
       sparks(beat==='hurt'?p:e,beat==='hurt'?1:2,beat==='hurt'?b.age:beat==='pulse'?b.age-.43:Infinity,still,beat==='hurt');
     },
     dispose(){disposeRegion(scene);scene.clear();}

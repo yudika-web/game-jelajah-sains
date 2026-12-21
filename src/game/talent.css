@@ -1,0 +1,120 @@
+#panel:has(#talents){
+  width:min(850px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 16px);
+  overflow:auto;overscroll-behavior:contain;background:#0d2130;border:1px solid #497078;border-radius:24px;
+}
+#panel:has(#talents) .dialog-header{display:none}
+#panel #panel-content:has(#talents){padding:0}
+#talents{
+  --tint:#7cf1d1;color:#fff6db;font:500 14px/1.35 system-ui;
+  background:radial-gradient(ellipse at 20% 5%,#184648,transparent 72%),linear-gradient(145deg,#122939,#081525);
+  padding:clamp(14px,2.5vw,26px)
+}
+#talents header,.tree-score,.tree-footer,.tree-auto>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#talents header{margin-bottom:16px}
+#talents h2{font:normal clamp(24px,4vw,36px)/1.1 Georgia;margin:3px 0 0;color:#fff3d5}
+#talents small{display:block;color:#99e0d4;letter-spacing:.09em;font:700 11px/1.35 system-ui;text-transform:uppercase}
+#talents button{
+  font:700 14px/1.25 system-ui;min-height:44px;padding:8px 13px;border-radius:13px;
+  background:#1b394b;color:#efffff;border:1px solid #507380;touch-action:manipulation
+}
+#talents button:focus-visible{outline:3px solid white;outline-offset:1px}
+#talents button:disabled{opacity:.6;cursor:default}
+.tree-body{display:grid;grid-template-columns:1.25fr 1fr;gap:22px}
+.tree-tools{align-self:center;min-width:0}
+.tree-map{
+  display:grid;grid-template-rows:auto 1fr;isolation:isolate;border:1px solid #447573;border-radius:19px;overflow:hidden;
+  background:linear-gradient(170deg,#072a36e8,#0b162ee6),url(../assets/arena/pos-rimba.webp) 50% 45%/cover
+}
+.tree-score{padding:12px 16px;border-bottom:1px solid #45797a;color:#ebfffe}
+.tree-score strong{color:#ffe2a0}
+.tree-stems{display:grid;grid-template-columns:repeat(3,1fr);padding:12px 4px}
+.tree-stems>div{display:grid;grid-template-rows:auto repeat(3,1fr);text-align:center;color:var(--tint)}
+.tree-stems b{font:600 17px Georgia}
+#talents [data-node]{display:grid;justify-items:center;align-content:end;position:relative;background:transparent;border:none;padding:17px 0 0;gap:5px;font-size:13px;color:#dfefed}
+#talents [data-node]::before{
+  content:'';position:absolute;z-index:-1;bottom:67px;height:calc(100% - 66px);width:2px;background:#567780
+}
+#talents [data-node] i{
+  display:grid;place-items:center;position:relative;border-radius:50%;width:50px;height:50px;
+  background:#142b3a;border:2px solid #567780;box-shadow:inset 0 0 0 3px #112331
+}
+#talents [data-node] svg{width:88%;height:88%;opacity:.8}
+#talents [data-node][aria-current=true] i{outline:2px solid var(--tint);outline-offset:3px}
+#talents [data-node][aria-current=true] span,#tree-info small{color:var(--tint)}
+#talents [data-node][aria-pressed=true]::before{background:var(--tint)}
+#talents [data-node][aria-pressed=true] i{border-color:var(--tint);background:color-mix(in srgb,var(--tint) 36%,#0d2640);box-shadow:0 0 21px color-mix(in srgb,var(--tint) 50%,transparent)}
+#talents [data-node][aria-pressed=true] svg{opacity:1}
+#talents [data-node][aria-pressed=true] i::after{
+  content:'✓';position:absolute;bottom:-1px;right:-5px;font:900 12px/17px system-ui;background:var(--tint);color:#102439;width:17px;border-radius:50%
+}
+#tree-info{min-height:128px}
+#tree-info strong{display:block;font:normal 28px Georgia;margin:5px 0}
+#tree-info span{color:#d4e5ee}
+#talents #tree-edit{width:100%;margin-top:6px;color:var(--tint);border-color:var(--tint)}
+.tree-auto{margin-top:18px}
+.tree-auto>div{margin-top:8px;gap:5px}
+#talents [data-style]{flex:1;padding-inline:3px;color:var(--tint)}
+#talents [data-style][aria-pressed=true]{background:var(--tint);color:#0c2432}
+.tree-summary{text-align:center;margin:14px 0 9px;font-size:13px;color:#ffde9a}
+#talents #tree-save{background:#91f7ce;color:#07263b;flex:1}
+#talents footer{font-size:13px;color:#b9d7db;margin-top:14px;text-align:center}
+@media(max-width:690px) and (orientation:portrait),(max-width:580px){
+  #panel:has(#talents){width:calc(100vw - 10px);max-height:calc(100dvh - 10px);border-radius:18px}
+  #talents{padding:12px}
+  .tree-body{grid-template-columns:1fr;gap:12px}
+  #tree-info{min-height:94px}
+  #tree-info strong{font-size:22px;margin:2px 0}
+  #talents button{font-size:13px}
+}
+@media(max-height:529px),(max-width:690px){
+  #talents{padding:10px;font-size:13px}
+  #talents small{font-size:10px;letter-spacing:.045em}
+  #talents header{margin-bottom:8px}
+  #talents h2{font-size:23px}
+  #talents #tree-back{padding:6px 10px}
+  .tree-body{gap:9px}
+  .tree-stems{padding:6px 0}
+  .tree-stems b{font-size:15px}
+  .tree-score{padding:6px 10px}
+  #talents [data-node]{padding-top:10px;font-size:12px}
+  #talents [data-node] i{width:40px;height:40px}
+  #talents [data-node]::before{bottom:57px;height:calc(100% - 55px)}
+  #tree-info{min-height:90px}
+  #tree-info strong{font-size:20px;margin:2px 0}
+  .tree-auto,.tree-summary,#talents footer{margin:6px 0 0}
+  .tree-footer{margin-top:5px}
+  .tree-auto>div{margin-top:4px}
+  #talents footer{font-size:12px}
+}
+@media(max-height:435px) and (min-width:581px){
+  #talents{padding:7px 12px}
+  #talents header{margin-bottom:4px}
+  #talents footer{display:none}
+  #tree-info{min-height:83px}
+  .tree-body{grid-template-columns:1fr 1fr}
+}
+#center-tree,#explorer-kit #kit-tree{background:linear-gradient(110deg,#183448,#235665);color:#ffeaad}
+#explorer-kit #kit-tree{margin:0 0 10px}
+@media(max-width:580px) and (max-height:670px){
+  #talents{padding:7px 9px}
+  #talents header{margin-bottom:5px}
+  .tree-body{gap:6px}
+  .tree-stems{padding:5px 0}
+  #talents [data-node]{gap:4px;padding-top:8px}
+  #tree-info{min-height:80px}
+  #talents [data-node]::before{bottom:56px;height:calc(100% - 55px)}
+  #talents #tree-edit{margin-top:4px}
+}
+@media(max-width:580px) and (max-height:610px){
+  .tree-stems{padding:3px 0}
+  .tree-score{padding:4px 8px}
+  #talents [data-node]{gap:3px;font-size:11px}
+  #talents [data-node] i{width:30px;height:30px}
+  #talents [data-node]::before{bottom:45px;height:calc(100% - 44px)}
+  #tree-info{font-size:12px;min-height:70px}
+  #tree-info strong{font-size:17px;margin:0}
+  #talents h2{font-size:21px}
+  #talents #tree-back{padding-inline:7px}
+  .tree-auto,.tree-summary,.tree-footer,#talents footer{margin-top:3px}
+  .tree-auto>div,#talents #tree-edit{margin-top:2px}
+}

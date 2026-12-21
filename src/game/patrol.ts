@@ -1,3 +1,4 @@
+import {Talents} from './talentTree';
 import {combatWindow} from './combatTempo';
 import type {PatrolBonuses} from './explorerKit';
 import type {RegionId} from './gameState';
@@ -48,13 +49,17 @@ export class Patrol {
   get pursuing(){return this.phase==='chase'&&this.route.length>0;}
   phase:Phase='patrol';
   defence:Defence=null;
+  readonly talents:Talents;
   readonly maxHealth:number;
+  get quickShot(){
+    return this.canPulse&&this.cores>1&&(this.defence==='dodge'||this.defence==='mend')&&this.talents.quickShot(this.elapsed);
+  }
   health:number;
   autoGuard:boolean;
   healed=false;
   echoed=false;
   get doublePulse(){return this.bonuses.skill==='echo'&&!this.echoed&&this.defence==='shield'&&this.cores>1;}
-  private get reach(){return this.bonuses.gear==='lens'?10.5:8.5;}
+  private get reach(){return (this.bonuses.gear==='lens'?10.5:8.5)+(this.talents.precise?2:0);}
   cores=3;
   blocked=0;
   dodged=0;
@@ -62,12 +67,14 @@ export class Patrol {
   time=0;
   shield=false;
   pulse=0;
+  twinPulse=false;
   lastPulseAt:number|null=null;
   inRange=false;
   private contact=false;
   constructor(public readonly region:PatrolRegion,private area:NavigationArea,private relaxed=false,
     readonly bonuses:PatrolBonuses={gear:null,skill:null,extraTime:0},origin?:Point,readonly challenge=false){
-    this.health=this.maxHealth=bonuses.gear==='crystal'?4:3;
+    this.talents=new Talents(bonuses.tree);
+    this.health=this.maxHealth=(bonuses.gear==='crystal'?4:3)+this.talents.extraHeart;
     this.autoGuard=bonuses.gear==='aurora';
     this.site=origin?{...patrols[region],x:origin.x,z:origin.z}:patrols[region];
     this.enemy={x:this.site.x,z:this.site.z};
@@ -82,9 +89,9 @@ export class Patrol {
   get done(){return this.phase==='won'||this.phase==='lost';}
   get duration(){
     switch(this.phase){
-      case 'warn':return combatWindow(2.1,3.6,this.relaxed,this.challenge)+(this.bonuses.skill==='alert' ? .8 : 0);
+      case 'warn':return combatWindow(2.1,3.6,this.relaxed,this.challenge)+this.talents.warning+(this.bonuses.skill==='alert' ? .8 : 0);
       case 'strike':return this.site.kind==='beetle'?.62:.78;
-      case 'exposed':return combatWindow(2.45,4,this.relaxed,this.challenge)+this.bonuses.extraTime+(this.bonuses.gear==='bloom'?1.2:0);
+      case 'exposed':return combatWindow(2.45,4,this.relaxed,this.challenge)+this.talents.exposure+this.bonuses.extraTime+(this.bonuses.gear==='bloom'?1.2:0);
       default:return 0;
     }
   }
@@ -99,9 +106,11 @@ export class Patrol {
     if(!this.canPulse)return false;
     copy(this.shot,this.lastPlayer!);
     this.lastPulseAt=this.time;
+    this.twinPulse=this.quickShot;
+    this.health=this.talents.heal('pulse',this.health,this.maxHealth);
     this.pulse=.46;
     if(this.doublePulse){this.cores-=2;this.echoed=true;}
-    else this.cores--;
+    else this.cores-=this.twinPulse?2:1;
     this.change(this.cores===0?'won':'return');
     return true;
   }
@@ -189,9 +198,10 @@ export class Patrol {
             this.defence='dodge';this.dodged++;
             if(this.bonuses.skill==='mend'&&!this.healed&&this.health<this.maxHealth){
               this.defence='mend';this.health++;this.healed=true;
-            }
+            }else this.health=this.talents.heal('dodge',this.health,this.maxHealth);
           }
           else if(this.shield){this.defence='shield';this.blocked++;}
+          else if(this.talents.shield()){this.defence='aurora';this.blocked++;}
           else if(this.autoGuard){this.defence='aurora';this.autoGuard=false;this.blocked++;}
           else {this.defence='hit';this.health--;}
           this.shield=false;

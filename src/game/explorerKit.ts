@@ -1,3 +1,4 @@
+import {parseTree,type Tree} from './talentTree';
 import {vaultXP} from './tideVault';
 import type {PatrolRegion} from './patrol';
 import type {FieldNotes} from './fieldNotes';
@@ -40,8 +41,8 @@ export type SkillId=keyof typeof skills;
 export const moduleIds=Object.keys(modules) as ModuleId[];
 export const skillIds=Object.keys(skills) as SkillId[];
 export const sites=Object.keys(materials) as PatrolRegion[];
-export type Kit={crafted:ModuleId[];technique?:TechniqueId;gear:ModuleId|null;skill:SkillId|null};
-export type PatrolBonuses=Pick<Kit,'gear'|'skill'>&{extraTime:number};
+export type Kit={tree?:Tree;crafted:ModuleId[];technique?:TechniqueId;gear:ModuleId|null;skill:SkillId|null};
+export type PatrolBonuses=Pick<Kit,'gear'|'skill'>&{extraTime:number;tree?:Tree};
 export type BossLoadout=PatrolBonuses&{technique:TechniqueId};
 export const emptyKit=():Kit=>({crafted:[],gear:null,skill:null});
 
@@ -57,7 +58,8 @@ export function profile(expedition:Expedition,notes:FieldNotes){
   // No separate inventory receipt: a campaign clear permanently grants Gust.
   const gustUnlocked=expedition.canopy?.campaign?.step==='complete';
   const loadout:BossLoadout={...bonuses,technique:kit.technique??'dash'};
-  return {level,xp,start,next,alloy,wins,unused,kit,bonuses,loadout,gustUnlocked,vault:vaultXP(expedition.vault)};
+  const adventure:PatrolBonuses={...bonuses,tree:kit.tree};
+  return {level,xp,adventure,start,next,alloy,wins,unused,kit,bonuses,loadout,gustUnlocked,vault:vaultXP(expedition.vault)};
 }
 export type Profile=ReturnType<typeof profile>;
 export function missingSite(id:ModuleId,wins:readonly PatrolRegion[]){
@@ -99,7 +101,8 @@ export function parseKit(raw:unknown,wins:PatrolRegion[],expedition:Expedition):
     (kit.gear!==null&&!kit.crafted.includes(kit.gear))||
     (kit.skill!==null&&(!skillIds.includes(kit.skill)||explorerStats(expedition,wins).level<skills[kit.skill].level)))
     throw Error('Perlengkapan atau kemampuan penjelajah tidak valid.');
-  return {crafted:[...kit.crafted],gear:kit.gear,skill:kit.skill,...(kit.technique?{technique:kit.technique}:{})};
+  const tree=kit.tree===undefined?undefined:parseTree(kit.tree,explorerStats(expedition,wins).level);
+  return {...(tree?{tree}:{}),crafted:[...kit.crafted],gear:kit.gear,skill:kit.skill,...(kit.technique?{technique:kit.technique}:{})};
 }
 
 // Same-profile imports preserve first clears and recipes even if the backup
@@ -107,7 +110,8 @@ export function parseKit(raw:unknown,wins:PatrolRegion[],expedition:Expedition):
 export function mergeKit(current:FieldNotes,incoming:FieldNotes):FieldNotes{
   const wins=[...new Set([...(current.patrols??[]),...(incoming.patrols??[])])];
   const selection=incoming.kit??current.kit;
+  const tree=selection?.tree??current.kit?.tree;
   const technique=selection?.technique??current.kit?.technique;
   const crafted=[...new Set([...(current.kit?.crafted??[]),...(incoming.kit?.crafted??[])])];
-  return {...incoming,...(wins.length?{patrols:wins}:{}),...(selection?{kit:{...selection,crafted,...(technique?{technique}:{})}}:{})};
+  return {...incoming,...(wins.length?{patrols:wins}:{}),...(selection?{kit:{...selection,crafted,...(tree?{tree}:{}),...(technique?{technique}:{})}}:{})};
 }

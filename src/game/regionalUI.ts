@@ -3,14 +3,15 @@ import {analogInput} from '../engine/movement';
 import {portrait,regionalView} from '../engine/regionalView';
 import {renderRatio,type ResolutionMode} from '../engine/screenResolution';
 import type {Appearance} from './appearance';
-import type {PatrolBonuses} from './explorerKit';
+import {budget,treeLabel,spent,blankTree} from './talentTree';
+import type {Profile} from './explorerKit';
 import {bosses,bossIds,bossXP,limit,RegionalDuel,type BossId,type BossRecord} from './regionalBoss';
 import {tempoLabels,type CombatTempo} from './combatTempo';
 import './regional.css';
 
 interface Context{
   record:BossRecord;appearance?:Appearance;resolution:ResolutionMode;reduced:boolean;
-  tempo:CombatTempo;bonuses:PatrolBonuses;
+  tempo:CombatTempo;profile():Profile;tree(tempo:CombatTempo):void;
   save(record:BossRecord):Promise<boolean>;leave():void;cue(warning:boolean):void;
 }
 const button=(id:string,text:string)=>`<button type="button" id="rb-${id}">${text}</button>`;
@@ -50,6 +51,7 @@ export function mountBosses(root:HTMLElement,c:Context){
   function openLobby(){
     clear();cancelAnimationFrame(frame);play.hidden=sheet.hidden=true;lobby.hidden=false;
     view?.dispose();view=undefined;duel=undefined;hud.dataset.beat='lobby';
+    const p=c.profile(),free=budget(p.level)-spent(p.kit.tree??blankTree());
     lobby.innerHTML=`<section>
       <div class="rb-top"><div><small>EKSPEDISI 2.0 · ${bossXP(record)} XP</small><h2>Bos wilayah</h2></div>
       ${button('leave','Pusat Misi')}</div>
@@ -61,11 +63,13 @@ export function mountBosses(root:HTMLElement,c:Context){
           <b>${n===3?'✓ Tuntas · Main lagi':n?'Lanjut fase '+(n+1):'Mulai fase 1'} ›</b></span>
         </button>`;
       }).join('')}</div>
-      <div class="rb-rules"><span>Hindari bidang merah, lalu balas dengan <b>Pulsa</b> saat inti hijau. Dua balasan menyelesaikan satu fase.</span>
+      <div class="rb-rules">
+      <button id="rb-tree">Pohon kemampuan<span>${free?free+' poin tersisa':treeLabel(p.kit.tree)} ›</span></button>
+      <span>Hindari bidang merah, lalu balas dengan <b>Pulsa</b> saat inti hijau.</span>
       <label>Tempo <select id="rb-tempo">${Object.entries(tempoLabels).map(([key,name])=>`<option value="${key}">${name}</option>`).join('')}</select></label></div></section>`;
     const select=el('tempo') as HTMLSelectElement;
     select.value=tempo;select.onchange=()=>tempo=select.value as CombatTempo;
-    bind('leave',c.leave);
+    bind('leave',c.leave);bind('tree',()=>c.tree(tempo));
     lobby.querySelectorAll<HTMLButtonElement>('[data-boss]').forEach((btn,i)=>{
       const id=bossIds[i];
       btn.onclick=()=>start(id,record[id]===3?1:record[id]+1);
@@ -82,7 +86,7 @@ export function mountBosses(root:HTMLElement,c:Context){
   function start(id:BossId,phase:number){
     if(disposed||busy)return;
     clear();cancelAnimationFrame(frame);lobby.hidden=sheet.hidden=true;play.hidden=play.inert=false;
-    duel=new RegionalDuel(id,phase,tempo,c.bonuses);
+    duel=new RegionalDuel(id,phase,tempo,c.profile().adventure);
     view??=regionalView(id,c.appearance);
     hud.dataset.boss=id;hud.dataset.phase=String(phase);
     set(el('title'),bosses[id].name);set(el('phase'),'FASE '+phase+'/3 · '+bosses[id].phases[phase-1]);
@@ -98,10 +102,12 @@ export function mountBosses(root:HTMLElement,c:Context){
     cancelAnimationFrame(frame);clear();play.inert=true;
     const won=b.beat==='clear',lost=b.beat==='lost',meta=bosses[b.id];
     const title=lost?'Energi habis':won?b.phase===3?meta.name+' ditaklukkan':'Fase '+b.phase+' selesai':'Pertarungan dijeda';
-    const info=won?(reward?'+50 XP tersimpan. ':'Fase ini sudah pernah diselesaikan. ')+(b.phase<3?'Berikutnya, '+meta.phases[b.phase]+'.':'Ketiga fase sudah selesai.'):
-      meta.hint+' Gerakkan pemain dengan joystick, WASD atau ketuk lantai. Hindar (Spasi) tersedia sekali tiap serangan. Tanpa arah, pemain mencari ruang aman. Tekan Pulsa (F) saat inti terbuka.';
+    const p=c.profile(),free=budget(p.level)-spent(p.kit.tree??blankTree());
+    const reminder=free?' '+free+' poin tersedia di Pohon kemampuan.':'';
+    const info=won?(reward?'+50 XP tersimpan. ':'Fase ini sudah pernah diselesaikan. ')+(b.phase<3?'Berikutnya, '+meta.phases[b.phase]+'.':'Ketiga fase sudah selesai.')+reminder:
+      meta.hint+' Gerakkan pemain dengan joystick, WASD atau ketuk lantai. Hindar (Spasi) tersedia '+(b.talents.agile?'dua kali':'sekali')+' tiap serangan. Tanpa arah, pemain mencari ruang aman. Tekan Pulsa (F) saat inti terbuka.';
     sheet.innerHTML=`<section><small>${meta.place} · ${tempoLabels[tempo]}</small><strong>${title}</strong>
-      <p>${info}</p>${button('next',lost?'Coba lagi':won?b.phase===3?'Pilih bos':'Lanjut fase '+(b.phase+1):'Lanjut bermain')}
+      <p>${info}</p>${p.kit.tree&&spent(p.kit.tree)?'<p>'+treeLabel(p.kit.tree)+'</p>':''}${button('next',lost?'Coba lagi':won?b.phase===3?'Pilih bos':'Lanjut fase '+(b.phase+1):'Lanjut bermain')}
       ${lost&&tempo!=='relaxed'?button('slow','Ulangi · Santai'):''}
       ${won&&b.phase===3?'':button('select','Pilih bos')}
       ${button('exit','Ke Pusat Misi')}</section>`;
@@ -128,8 +134,10 @@ export function mountBosses(root:HTMLElement,c:Context){
     set(el('vitals'),'♥'.repeat(b.health)+'♡'.repeat(b.maxHealth-b.health)+'  '+'◆'.repeat(b.cores)+'◇'.repeat(2-b.cores));
     const tip=beat==='approach'?'Bersiap · Gerak dengan joystick atau WASD':
       beat==='warn'?bosses[b.id].tips[b.phase-1]:beat==='strike'?b.id==='manta'?'Tunggu ombak lewat!':'Serangan masuk!':
-      beat==='exposed'?'Inti terbuka · Pulsa sekarang!':beat==='hurt'?'Terkena serangan · Hindari tanda merah':
+      beat==='exposed'?b.quickShot?'Kilatan · Pulsa ganda sekarang!':b.shielded?'Serangan tertahan · Balas sekarang!':'Inti terbuka · Pulsa sekarang!':beat==='hurt'?'Terkena serangan · Hindari tanda merah':
       beat==='pulse'?'Pulsa meluncur!':beat==='lost'?'Energi habis':'Fase selesai!';
+    const label=b.talents.agile&&beat==='warn'?'Hindar · '+b.dashesLeft:'Hindar';
+    if(dash.lastChild!.textContent!==label)dash.lastChild!.textContent=label;
     set(el('tip'),tip);if(dash.disabled===b.canDash)dash.disabled=!b.canDash;
     if(pulse.disabled===b.canShoot)pulse.disabled=!b.canShoot;
     el('time').style.transform='scaleX('+(beat==='warn'||beat==='exposed'?1-b.fraction:0)+')';

@@ -1,3 +1,4 @@
+import {treeLabel,spent} from './talentTree';
 import {wildMap} from './wildMap';
 import {Plane,Raycaster,Vector2,Vector3} from 'three';
 import type {World} from '../engine/world';
@@ -102,6 +103,7 @@ export function createWildUI(c:Context){
         <p>${active?'Mundur menjauh dari musuh untuk mengakhiri pertarungan.':map?'Pilih pos aman, lalu berjalan atau tekan Lacak.':'Pulihkan tiga suar dalam urutan bebas untuk membangunkan Ratu Geoda.'}</p>
         ${map?wildMap(run,w.position)+rows:`<button class="secondary" id="wild-zoom" aria-pressed="${wide}">${wide?'Kamera standar':'Perluas pandangan'}</button><p>Pakai joystick, WASD atau ketuk tanah. Lacak (R) mengikuti jalan. Saat tanda merah muncul, bergerak atau tekan Hindar (Spasi). Perisai (Q) menahan satu serangan. Balas dengan Pulsa (F) saat inti terbuka.</p>
           <p>${run.active?sites[run.active].hint+'. ':''}Jauhi lingkaran ungu Ratu Geoda setelah membalas. Gema menembus Perisai.</p>
+          ${bonuses.tree&&spent(bonuses.tree)?'<p>Pohon kemampuan · '+treeLabel(bonuses.tree)+'</p>':''}
           <p>Tempo ${tempoLabels[w.combatTempo]} · Setiap suar disimpan otomatis. Pengulangan tidak memberi XP tambahan.</p>`}
         <button id="wild-resume" class="primary">Lanjutkan</button>
         <button id="wild-leave" class="secondary">Ke Pusat Misi</button></section>`,'EKSPEDISI 2.0 · W03');
@@ -176,7 +178,7 @@ export function createWildUI(c:Context){
         echo?'Gema! Keluar dari lingkaran ungu':
         b.shield?'Perisai aktif':phase==='warn'||phase==='strike'?s.hint:
         phase==='patrol'?'Dekati musuh atau mundur untuk keluar':phase==='chase'?'Musuh mendekat · Siap menghindar':
-        phase==='exposed'?b.inRange?'Inti terbuka · Pulsa sekarang!':'Dekati inti untuk membalas':
+        phase==='exposed'?b.quickShot?'Kilatan · Pulsa ganda sekarang!':b.inRange?'Inti terbuka · Pulsa sekarang!':'Dekati inti untuk membalas':
         phase==='won'?'Suar pulih!':phase==='lost'?'Energi habis':b.pulse>0?'Pulsa mengenai inti!':'Bersiap untuk serangan berikutnya';
       write(el('tip'),tip);
       el('time').style.transform='scaleX('+(echo?run.echoLeft/run.echoDuration:b?.duration?1-b.fraction:0)+')';

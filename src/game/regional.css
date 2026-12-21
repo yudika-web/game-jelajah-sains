@@ -85,3 +85,20 @@
   #rb-sheet button{margin-top:4px}
   #rb #rb-sheet p{margin:5px 0}
 }
+#rb #rb-tree{flex:none;display:grid;justify-items:start;gap:2px;font-size:14px;line-height:1.15;padding:7px 12px;color:#ffe5a5}
+#rb-tree span{color:#9df6d6;font-size:12px}
+@media(max-width:720px) and (orientation:portrait){
+  .rb-rules{grid-template-columns:1fr auto}
+  .rb-rules>span{grid-column:1/-1;grid-row:1}
+  .rb-rules label{font-size:0;gap:0}
+  .rb-rules label select{max-width:39vw}
+  #rb #rb-tree{padding:5px 8px}
+}
+@media(max-height:530px) and (orientation:landscape){
+  #rb #rb-tree{padding:4px 8px;font-size:13px}
+}
+@media(max-width:380px){
+  #rb-play header{gap:4px;padding-left:6px}
+  #rb-vitals{font-size:12px}
+  #rb-pad button{font-size:12px}
+}

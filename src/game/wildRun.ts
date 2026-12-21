@@ -116,7 +116,7 @@ export class WildRun{
     const length=Math.hypot(x,z);
     this.dashOrigin={x:p.x,z:p.z};
     this.direction={x:x/length,z:z/length};
-    this.dashLeft=this.clears.includes('mist')?1.65:2.6;this.dashAge=0;
+    this.dashLeft=(this.clears.includes('mist')?1.65:2.6)*(this.current.talents.agile?.65:1);this.dashAge=0;
     return true;
   }
   step(dt:number,p:Point){
@@ -137,9 +137,9 @@ export class WildRun{
     if(enemy&&this.echoLeft>0){
       this.echoLeft=Math.max(0,this.echoLeft-dt);
       if(!this.echoLeft&&distance(p,this.echoPoint)<=echoRadius){
-        if(enemy.autoGuard)enemy.autoGuard=false;
-        else if(--enemy.health<=0)enemy.phase='lost';
-        enemy.defence='hit';
+        if(enemy.talents.shield())enemy.defence='aurora';
+        else if(enemy.autoGuard){enemy.autoGuard=false;enemy.defence='aurora';}
+        else {if(--enemy.health<=0)enemy.phase='lost';enemy.defence='hit';}
       }
       return;
     }

@@ -84,3 +84,21 @@ export function buildIris(body:THREE.Group,core:THREE.Mesh){
     iris.scale.setScalar(reduced?1:warn?1.58-.65*clamp01(f):1+.22*Math.sin(Math.PI*f));
   };
 }
+
+// The two projectiles diverge along the local horizontal axis, then meet
+// again at the same impact time. No extra meshes for ordinary encounters.
+export function buildTwinPulse(parent:THREE.Object3D,pulse:THREE.Object3D){
+  const twin=pulse.clone();
+  twin.name='kilatan';
+  twin.visible=false;
+  parent.add(twin);
+  return (active:boolean,progress:number,reduced:boolean)=>{
+    twin.visible=pulse.visible&&active;
+    if(!twin.visible)return;
+    twin.position.copy(pulse.position);
+    twin.quaternion.copy(pulse.quaternion);
+    twin.scale.copy(pulse.scale);
+    const side=reduced?.48:Math.sin(progress*Math.PI)*.92;
+    pulse.translateX(side);twin.translateX(-side);
+  };
+}

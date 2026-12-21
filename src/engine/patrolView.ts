@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {GardenDuel,dock,gardenCourt,screens,wingDelay} from '../game/gardenDuel';
-import {buildIris,buildSlipstream,buildSparks} from './combatEffects';
+import {buildIris,buildSlipstream,buildSparks,buildTwinPulse} from './combatEffects';
 import {ease,kick,playerPose} from './combatMotion';
 import {EnvironmentKit} from './environmentKit';
 import {disposeRegion} from './disposeRegion';
@@ -426,6 +426,7 @@ export function patrolView(scene:THREE.Scene,b:Patrol|GardenDuel,queen=false){
   const waveCore=fx(wave,new THREE.IcosahedronGeometry(.22,1),'#e6ffed');
   const echo=fx(wave,new THREE.TorusGeometry(.39,.035,6,24),'#c6fff9',.75);
   echo.position.z=-.38;
+  const twin=b.bonuses.tree?.pulse===3?buildTwinPulse(root,wave):null;
   const spark=fx(root,new THREE.TorusGeometry(.38,.064,6,24),gold);
   root.traverse(n=>n.raycast=()=>{});
   return {
@@ -472,6 +473,7 @@ export function patrolView(scene:THREE.Scene,b:Patrol|GardenDuel,queen=false){
         wave.lookAt(duel?.pulseTarget.x??p.x,duel?1.98:1.45,duel?.pulseTarget.z??p.z);
         wave.scale.setScalar(.56+progress*.46);
       }
+      twin?.('twinPulse' in b&&b.twinPulse,1-b.pulse/.46,reduced);
       spark.visible=!!duel&&duel.pulseFlash>0&&duel.pulseResult!=='miss';
       if(spark.visible&&duel){
         spark.position.set(duel.wave.x,duel.pulseResult==='blocked'?1.35:1.8,duel.wave.z);

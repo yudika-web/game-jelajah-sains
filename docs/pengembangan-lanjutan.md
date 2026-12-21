@@ -167,9 +167,22 @@ Mulai dari **Bos Wilayah** di layar awal atau Pusat Misi. Tiga arena dapat dipil
 
 Gunakan joystick, ketuk arena, atau tekan WASD. Tombol **Hindar** (Spasi) tersedia sekali saat peringatan muncul. Tanpa input arah, tombol ini mencoba mencari tempat aman. Balas dengan **Pulsa** (F) setelah inti berubah hijau. Dua balasan menyelesaikan satu fase. Tempo dapat diatur di menu Bos Wilayah. Setelah kalah, pilih **Ulangi · Santai** untuk memperpanjang waktu reaksi.
 
+## Big Update 2.0 · Tahap 47 · Pohon kemampuan
+
+Buka **Pusat Misi → Pohon kemampuan** atau gunakan pintasan dari Profil penjelajah dan menu Bos Wilayah. Pilih kemampuan untuk melihat efeknya. **Ambil jalur** mengaktifkan semua tingkat sebelumnya dalam cabang yang sama. **Lepas** juga mengembalikan poin dari semua tingkat di bawah pilihan tersebut.
+
+| Cabang | Tingkat 1 | Tingkat 2 | Tingkat 3 |
+| --- | --- | --- | --- |
+| Gesit | Peringatan +0,5 detik | Dua Hindar saat melawan bos, jeda Hindar berkurang 35% di Rimba | Pulihkan 1 hati saat menghindar dalam keadaan terluka |
+| Penjaga | Tambah 1 hati | Pulihkan 1 hati saat membalas dalam keadaan terluka | Tahan satu serangan otomatis |
+| Pemburu | Waktu balas +0,7 detik | Zona bahaya bos menyempit, jangkauan Pulsa di Rimba +2 satuan | Hindari tanpa perisai lalu tekan Pulsa dalam 1,2 detik sejak inti terbuka untuk memecahkan 2 inti |
+
+Tiap pemulihan dan perlindungan otomatis dari pohon berlaku sekali per fase bos atau per lawan di Rimba Liar. Poin tersedia mulai level 1 dan bertambah satu tiap level hingga lima poin di level 5. Level berikutnya tetap memberi bonus waktu membalas seperti sebelumnya.
+
+**Gaya cepat** membagi seluruh poin secara otomatis. Pilih **Atur ulang** untuk merancang kombinasi sendiri. Pilih **Simpan** untuk mengaktifkan pilihan atau **Kembali** untuk membatalkan. Mengubah susunan gratis dan tidak mengubah hadiah. Pilihan disertakan dalam cadangan progres.
+
 ## Usulan lanjutan 2.0
 
 | Tahap | Pengembangan | Sasaran uji |
 | --- | --- | --- |
-| 47 | Pohon kemampuan dan pilihan gaya bermain | Pilihan bisa diubah tanpa menggandakan hadiah |
 | 48 | Detail lingkungan serta optimasi HP dan laptop | Uji 10 menit di Safari iPhone 13, Android dan laptop, termasuk rotasi layar |

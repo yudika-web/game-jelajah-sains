@@ -1,3 +1,4 @@
+import {Talents} from './talentTree';
 import {combatWindow,type CombatTempo} from './combatTempo';
 import type {PatrolBonuses} from './explorerKit';
 import type {Point} from '../engine/navigation';
@@ -39,8 +40,8 @@ export function clearance(p:Point,zones:Zone[]){
   return Math.min(...zones.map(z=>z.kind==='spore'?distance(z,p)-z.radius:
     Math.max(Math.abs(p.x-z.x)-z.width/2,Math.abs(p.z-z.z)-z.depth/2)));
 }
-export function attack(id:BossId,phase:number,p:Point,round:number,lens=false){
-  const zones:Zone[]=[],extra=lens?.22:0;
+export function attack(id:BossId,phase:number,p:Point,round:number,lens=false,precise=false){
+  const zones:Zone[]=[],extra=(lens?.22:0)+(precise?.35:0);
   const side=p.x===0?(round%2?1:-1):p.x>0?-1:1;
   if(id==='orchid'){
     zones.push({kind:'spore',x:p.x,z:p.z,radius:1.74+phase*.15-extra});
@@ -79,7 +80,14 @@ export class RegionalDuel{
   dashAge=Infinity;
   dashOrigin={x:0,z:0};
   dashEnd={x:0,z:0};
-  dashUsed=false;
+  readonly talents:Talents;
+  private dashes=0;
+  private guarded=false;
+  private damage=1;
+  get dashesLeft(){return (this.talents.agile?2:1)-this.dashes;}
+  get quickShot(){return this.canShoot&&this.cores>1&&!this.guarded&&this.talents.quickShot(this.age);}
+  get twinPulse(){return this.damage===2;}
+  get shielded(){return this.guarded;}
   shot={x:0,z:0};
   target?:Point;
   private hit=false;
@@ -89,7 +97,8 @@ export class RegionalDuel{
   private destination={x:0,z:-4.4};
   constructor(readonly id:BossId,readonly phase:number,public tempo:CombatTempo,
     readonly bonuses:PatrolBonuses={gear:null,skill:null,extraTime:0}){
-    this.health=this.maxHealth=bonuses.gear==='crystal'?4:3;
+    this.talents=new Talents(bonuses.tree);
+    this.health=this.maxHealth=(bonuses.gear==='crystal'?4:3)+this.talents.extraHeart;
     this.aim();
   }
   get done(){return this.beat==='lost'||this.beat==='clear';}
@@ -97,9 +106,9 @@ export class RegionalDuel{
     const slow=this.tempo==='relaxed',fast=this.tempo==='challenge';
     switch(this.beat){
       case 'approach':return this.round?.85:1.3;
-      case 'warn':return combatWindow(2.52-this.phase*.16,3.65,slow,fast)+(this.bonuses.skill==='alert'?.8:0);
+      case 'warn':return combatWindow(2.52-this.phase*.16,3.65,slow,fast)+this.talents.warning+(this.bonuses.skill==='alert'?.8:0);
       case 'strike':return this.id==='manta'?1.05:.52;
-      case 'exposed':return combatWindow(2.6,4.2,slow,fast)+this.bonuses.extraTime+(this.bonuses.gear==='bloom'?1.2:0);
+      case 'exposed':return combatWindow(2.6,4.2,slow,fast)+this.talents.exposure+this.bonuses.extraTime+(this.bonuses.gear==='bloom'?1.2:0);
       case 'hurt':return .78;
       case 'pulse':return .68;
       default:return 0;
@@ -107,7 +116,7 @@ export class RegionalDuel{
   }
   get fraction(){return this.duration?Math.min(1,this.age/this.duration):0;}
   get waveZ(){return -2.7+9.4*this.fraction;}
-  get canDash(){return this.beat==='warn'&&!this.dashUsed;}
+  get canDash(){return this.beat==='warn'&&this.dashesLeft>0&&this.dashAge>=dashTime;}
   get canShoot(){return this.beat==='exposed';}
   private change(beat:Beat){this.age=0;this.beat=beat;}
   private aim(){
@@ -133,10 +142,12 @@ export class RegionalDuel{
         if(score>best){best=score;this.dashEnd=p;}
       }
     }
-    this.dashOrigin={...this.pos};this.dashAge=0;this.dashUsed=true;this.target=undefined;return true;
+    this.dashOrigin={...this.pos};this.dashAge=0;this.dashes++;this.target=undefined;return true;
   }
   shoot(){
     if(!this.canShoot)return false;
+    this.damage=this.quickShot?2:1;
+    this.health=this.talents.heal('pulse',this.health,this.maxHealth);
     this.shot={...this.pos};this.change('pulse');return true;
   }
   private step(dt:number,input:Point){
@@ -162,25 +173,28 @@ export class RegionalDuel{
       this.enemy.x=this.start.x+(this.destination.x-this.start.x)*move;
       this.enemy.z=this.start.z+(this.destination.z-this.start.z)*move+(this.id==='manta'?Math.sin(f*Math.PI)*1.1:0);
       if(f===1){
-        this.zones=attack(this.id,this.phase,this.pos,this.round,this.bonuses.gear==='lens');
-        this.hit=false;this.dashUsed=false;this.change('warn');
+        this.zones=attack(this.id,this.phase,this.pos,this.round,this.bonuses.gear==='lens',this.talents.precise);
+        this.hit=this.guarded=false;this.dashes=0;this.change('warn');
       }
     }else if(this.beat==='warn'&&f===1)this.change('strike');
     else if(this.beat==='strike'){
       const contact=this.id==='manta'?Math.abs(this.waveZ-this.pos.z)<.46:f>=.6&&f<=.77;
       if(contact&&clearance(this.pos,this.zones)<=0)this.hit=true;
       if(f===1){
+        this.guarded=this.hit;
+        if(this.hit&&this.talents.shield())this.hit=false;
         if(this.hit&&this.bonuses.gear==='aurora'&&!this.spentGuard){this.hit=false;this.spentGuard=true;}
         if(this.hit){
           this.health--;this.change(this.health?'hurt':'lost');
         }else{
           if(this.bonuses.skill==='mend'&&this.health<this.maxHealth&&!this.healed){this.healed=true;this.health++;}
+          else if(!this.guarded)this.health=this.talents.heal('dodge',this.health,this.maxHealth);
           this.change('exposed');
         }
       }
     }else if((this.beat==='hurt'||this.beat==='exposed')&&f===1)this.next();
     else if(this.beat==='pulse'&&f===1){
-      this.cores--;
+      this.cores-=this.damage;
       if(this.cores===0)this.change('clear');else this.next();
     }
   }

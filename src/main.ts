@@ -1,3 +1,6 @@
+import {mountTree} from './game/talentUI';
+import {budget,spent,blankTree} from './game/talentTree';
+import type {CombatTempo} from './game/combatTempo';
 import {mountBosses} from './game/regionalUI';
 import {newRecord} from './game/regionalBoss';
 import {mountCrystal} from './game/crystalUI';
@@ -865,11 +868,18 @@ async function saveKit(kit:Kit){
   if(ok)fieldAudio.cue(preferences.effects);
   return ok;
 }
+function showTree(back:()=>void){
+  if(!world||classroom||storageBlocked||importBusy||travelling||classBusy||world.onPatrolFrame)return;
+  openPanel('Pohon kemampuan','','EKSPEDISI 2.0');
+  panel.classList.remove('character-interaction','npc-conversation');
+  world.staticMenu=true;
+  mountTree($('panel-content'),explorerProfile(),saveKit,back);
+}
 function showKit(back:()=>void){
   if(!world||classroom||storageBlocked||importBusy||travelling||classBusy)return;
   world.endInteraction();
   openExplorerKit({
-    profile:explorerProfile,open:openPanel,back,
+    profile:explorerProfile,open:openPanel,back,tree:()=>showTree(()=>showKit(back)),
     save:saveKit,
     route:region=>{
       if(!world||world.locomotionMode!=='land'||world.pushing||travelling||storageBlocked||classroom)return false;
@@ -1591,7 +1601,7 @@ function settings() {
     const url = URL.createObjectURL(new Blob([JSON.stringify(makeBackup(currentGame()), null, 2)], { type: 'application/json' }));
     const a = document.createElement('a'); a.href = url; a.download = `jelajah-sains-cadangan-v${BACKUP_VERSION}.json`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    $('settings-feedback').textContent = `Cadangan v${BACKUP_VERSION} dibuat, termasuk checkpoint arena, XP Ekspedisi, modul, kemampuan, catatan jelajah bebas, S01–S12, S17–S24, M20, simulasi lingkungan, profil, dompet dan penampilan. Simpan berkas di tempat yang aman.`;
+    $('settings-feedback').textContent = `Cadangan v${BACKUP_VERSION} dibuat, termasuk checkpoint arena, XP Ekspedisi, modul, kemampuan, pohon kemampuan, catatan jelajah bebas, S01–S12, S17–S24, M20, simulasi lingkungan, profil, dompet dan penampilan. Simpan berkas di tempat yang aman.`;
   };
   $('import').onclick = () => $<HTMLInputElement>('import-file').click();
   async function applyImport(raw:unknown,replaceProfile=false){
@@ -1902,7 +1912,7 @@ function bossLabel(){
   const count=Object.values(expedition.bosses??newRecord()).filter(n=>n===3).length;
   return count?count+'/3 tuntas':'3 bos';
 }
-function showBosses(){
+function showBosses(tempo:CombatTempo=preferences.combatTempo){
   if(!world||classroom||storageBlocked||importBusy||travelling||classBusy||world.onPatrolFrame)return;
   if(!started)startPlaying();
   openPanel('Bos wilayah','','EKSPEDISI 2.0');
@@ -1910,8 +1920,8 @@ function showBosses(){
   world.arenaOpen=true;
   disposeArena=mountBosses($('panel-content'),{
     record:expedition.bosses??newRecord(),appearance:appearance??undefined,
-    resolution:preferences.resolution,reduced:preferences.reducedMotion,tempo:preferences.combatTempo,
-    bonuses:explorerProfile().bonuses,cue:low=>fieldAudio.cue(preferences.effects,low),leave:showMissionCenter,
+    resolution:preferences.resolution,reduced:preferences.reducedMotion,tempo,
+    profile:explorerProfile,tree:current=>showTree(()=>showBosses(current)),cue:low=>fieldAudio.cue(preferences.effects,low),leave:showMissionCenter,
     save:async bosses=>{
       if(classroom||storageBlocked||importBusy)return false;
       expedition={...expedition,bosses};
@@ -1919,7 +1929,7 @@ function showBosses(){
     },
   });
 }
-$('welcome-boss').onclick=showBosses;
+$('welcome-boss').onclick=()=>showBosses();
 function caveLabel(){
   const xp=caveXP(expedition.cave);
   return xp===200?'Tuntas':expedition.cave?'Lanjut · '+xp+' XP':'Dungeon';
@@ -1964,8 +1974,12 @@ function showMissionCenter() {
     const boss=document.createElement('button');
     boss.id='center-boss';boss.className='wild-entry';
     boss.innerHTML='<small>2.0</small> Bos Wilayah <span>'+bossLabel()+' ›</span>';
-    boss.onclick=showBosses;
-    $('open-kit').after(entry,cave,boss);
+    boss.onclick=()=>showBosses();
+    const tree=document.createElement('button'),p=explorerProfile();
+    tree.id='center-tree';tree.className='kit-entry';
+    tree.textContent='Pohon kemampuan · '+(budget(p.level)-spent(p.kit.tree??blankTree()))+' poin tersisa ›';
+    tree.onclick=()=>showTree(showMissionCenter);
+    $('open-kit').after(tree,entry,cave,boss);
   }
 }
 const wildUI=createWildUI({
@@ -1988,7 +2002,7 @@ async function enterWild(){
     const msg=$('mission-launch-feedback');msg.hidden=false;msg.textContent='Kembali ke darat tanpa kendaraan atau gerobak untuk masuk Rimba.';return;
   }
   setFieldMode(false);
-  if(await enterCanopyWorld()&&!classroom&&!storageBlocked)wildUI.start(world,expedition.wild??[],explorerProfile().bonuses);
+  if(await enterCanopyWorld()&&!classroom&&!storageBlocked)wildUI.start(world,expedition.wild??[],explorerProfile().adventure);
 }
 $('welcome-wild').onclick=enterWild;
 async function enterCanopyWorld() {

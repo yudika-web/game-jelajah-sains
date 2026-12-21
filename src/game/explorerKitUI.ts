@@ -1,3 +1,4 @@
+import {treeLabel} from './talentTree';
 import './explorerKit.css';
 import {icon} from './kitIcon';
 import {canBuild,changeKit,materials,missingSite,moduleIds,modules,skillIds,skills,techniqueIds,techniques,bossEffects,type TechniqueId,
@@ -9,6 +10,7 @@ interface Context {
   profile:()=>Profile;
   open:(title:string,html:string,kicker:string)=>void;
   back:()=>void;
+  tree:()=>void;
   save:(kit:Kit)=>Promise<boolean>;
   route:(region:PatrolRegion)=>boolean;
 }
@@ -55,6 +57,7 @@ export function openExplorerKit(c:Context){
       </div></div>
       <div class="kit-equipped"><span>Modul <b>${gear?modules[gear].name:'Belum dipasang'}</b></span>
         <span>Kemampuan <b>${skill?skills[skill].name:'Belum aktif'}</b></span></div>
+      <button id="kit-tree" class="kit-entry">Pohon kemampuan · ${treeLabel(p.kit.tree)} ›</button>
       <div class="kit-tabs"><button data-tab="modules" aria-pressed="${tab==='modules'}">Perlengkapan</button>
       <button data-tab="skills" aria-pressed="${tab==='skills'}">Kemampuan</button>
       <button data-tab="techniques" aria-pressed="${tab==='techniques'}">Teknik A03</button></div>
@@ -71,7 +74,7 @@ export function openExplorerKit(c:Context){
       <div class="kit-list">${skillIds.map(id=>ability(id,p)).join('')}</div>
       <p>Mulai level 5, waktu membalas bertambah 0,1 detik per level. ${p.bonuses.extraTime?'Bonus saat ini +'+p.bonuses.extraTime.toLocaleString('id-ID')+' detik.':''}</p>`}
       <details><summary>Sumber XP dan bahan</summary>
-      <p>A00–A12 dan penemuan dermaga memberi ${p.xp-p.wins.length*patrolXP-p.vault} XP. Kubah Pasang dan misi rahasia memberi ${p.vault} XP. Patroli memberi ${p.wins.length*patrolXP} XP.</p>
+      <p>Petualangan, suar, gua, bos dan penemuan dermaga memberi ${p.xp-p.wins.length*patrolXP-p.vault} XP. Kubah Pasang dan misi rahasia memberi ${p.vault} XP. Patroli memberi ${p.wins.length*patrolXP} XP.</p>
       <p>Kemenangan pertama di setiap wilayah memberi ${patrolXP} XP, 2 paduan dan 1 bahan khas. Rakit keempat modul dengan bahan dari tiga wilayah. Kamu bisa mengganti modul dan kemampuan secara gratis sebelum patroli.</p>
       <p>Efek modul dan kemampuan pada bos dijelaskan di Teknik A03. XP pelajaran dan Koin Sains dihitung terpisah.</p></details>
       <button id="kit-back" class="secondary">Kembali</button>`;
@@ -83,6 +86,7 @@ export function openExplorerKit(c:Context){
   root.onclick=async e=>{
     const b=(e.target as HTMLElement).closest('button');
     if(!b||saving||b.disabled)return;
+    if(b.id==='kit-tree'){c.tree();return;}
     if(b.id==='kit-back'){c.back();return;}
     const d=b.dataset;
     if(d.tab==='modules'||d.tab==='skills'||d.tab==='techniques'){
